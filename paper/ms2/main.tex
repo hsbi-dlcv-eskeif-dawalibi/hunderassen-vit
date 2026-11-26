@@ -1,0 +1,100 @@
+% Station 2 "Compression" - Deep Learning for Computer Vision, HSBI, WS 2026/27
+% Template: CVPR 2026 author kit, https://github.com/cvpr-org/author-kit (tag CVPR2026-v1(latex)).
+% Structure and page budget follow the module requirements (lecture 01, slide 16):
+%   Abstract 100-150 words | Introduction 1/2-3/4 p. | Related Work 3/4-1 p. (>= 5 scientific sources)
+%   Method 1-1 1/2 p. | Results 1-1 1/2 p. | Discussion 1-1 1/2 p.
+%   max. 6 pages; references and appendix do not count.
+% Numbers only from results/ms2/REPORT.md (make station2).
+% Build: make paper-ms2   (or: cd paper/ms2 && latexmk -pdf main.tex)
+
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+%%%%%%%%% PAPER TYPE  (author kit: final = camera-ready, author names, no ruler, no page numbers)
+\usepackage{cvpr}              % To produce the CAMERA-READY version (submission to the module)
+% \usepackage[review]{cvpr}      % To produce the REVIEW version (anonymous, ruler)
+% \usepackage[pagenumbers]{cvpr} % To force page numbers, e.g. for drafts
+
+% Tectonic/XeLaTeX has no Type-1 Times (cvpr.sty loads `times`) and would fall back to Latin Modern
+% without bold. Use the OpenType Times clone TeX Gyre Termes there; pdflatex (latexmk) keeps `times`.
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}
+  \defaultfontfeatures{Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic}
+  \setmainfont{texgyretermes}
+  \setsansfont{texgyreheros}
+  \setmonofont{texgyrecursor}
+\fi
+
+\input{preamble}
+
+% Results produced by `make station2` are included automatically once they exist.
+\newcommand{\resultsdir}{../../results}
+\newcommand{\resultfigure}[3]{% #1 file below results/, #2 width, #3 TODO text
+  \IfFileExists{\resultsdir/#1}{\includegraphics[width=#2]{\resultsdir/#1}}{\fbox{\parbox{0.9\linewidth}{\TODO{#3 (\texttt{results/\detokenize{#1}})}}}}}
+% Same, but limited by height (tall figures).
+\newcommand{\resultfigureh}[3]{%
+  \IfFileExists{\resultsdir/#1}{\includegraphics[height=#2]{\resultsdir/#1}}{\fbox{\parbox{0.9\linewidth}{\TODO{#3 (\texttt{results/\detokenize{#1}})}}}}}
+% Matriculation numbers: local file matrikel.tex (git-ignored, defines \matrline); optional.
+\IfFileExists{matrikel.tex}{\input{matrikel}}{\newcommand{\matrline}{}}
+% Rows of the method table (decided here, because \IfFileExists cannot start a table cell).
+\makeatletter
+\IfFileExists{\resultsdir/ms2/tables.tex}%
+  {\def\mainrows{\@@input \resultsdir/ms2/tables.tex }}%
+  {\def\mainrows{\multicolumn{7}{c}{\TODO{run make station2 -- rows from results/ms2/tables.tex}}\\}}
+\makeatother
+
+% German paper (allowed by the module): babel for hyphenation and "Abbildung/Tabelle/Literatur",
+% German names for \cref (cleveref is loaded by cvpr.sty at the end of the preamble; this hook runs later).
+\usepackage[ngerman]{babel}
+\usepackage{flushend}  % balance the two columns on the last page
+% Allow more floats per page than the LaTeX default (3), so that small figures do not drift to the next page.
+\setcounter{totalnumber}{5}\setcounter{topnumber}{3}\setcounter{bottomnumber}{2}
+\renewcommand{\textfraction}{0.15}
+\AtEndPreamble{%
+  \crefname{section}{Abschn.}{Abschn.}\Crefname{section}{Abschnitt}{Abschnitte}%
+  \crefname{figure}{Abb.}{Abb.}\Crefname{figure}{Abbildung}{Abbildungen}%
+  \crefname{table}{Tab.}{Tab.}\Crefname{table}{Tabelle}{Tabellen}%
+  \crefname{equation}{Gl.}{Gl.}\Crefname{equation}{Gleichung}{Gleichungen}%
+  \crefname{appendix}{Anhang}{Anhang}\Crefname{appendix}{Anhang}{Anhang}%
+  \AtBeginDocument{\def\crefpairconjunction{ und }\def\crefmiddleconjunction{, }%
+    \def\creflastconjunction{ und }\def\crefrangeconjunction{ bis }}%
+}
+
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+\def\paperID{MS2}
+\def\confName{CVPR}
+\def\confYear{2026}
+
+%%%%%%%%% TITLE
+\title{Wie klein kann ein Vision Transformer für Hunderassen werden?\\Knowledge Distillation in DeiT-Ti und DeiT-S}
+
+%%%%%%%%% AUTHORS (same institution: one block, see author kit)
+\author{Wael Eskeif \qquad Mohammad Tarek Dawalibi\\
+{\small\matrline}\\
+Hochschule Bielefeld (HSBI), Campus Minden\\
+{\small Deep Learning for Computer Vision, WS 2026/27}\\
+{\small Code: \url{https://github.com/hsbi-dlcv-eskeif-dawalibi/hunderassen-vit} (Tag \texttt{ms2})}
+}
+
+\begin{document}
+\raggedbottom
+\maketitle
+\input{sec/0_abstract}
+\input{sec/1_intro}
+\input{sec/2_related}
+\input{sec/3_method}
+\input{sec/4_results}
+\input{sec/5_discussion}
+{
+    \small
+    \bibliographystyle{ieeenat_fullname_unsrt}  % kit style, numbered in citation order
+    \bibliography{main}
+}
+
+% Appendix / supplementary material (does not count towards the 6 pages), in the
+% format of the author kit (sec/X_suppl.tex). Remove the line if not needed.
+\input{sec/X_appendix}
+
+\end{document}

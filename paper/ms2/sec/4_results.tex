@@ -1,0 +1,75 @@
+% Ergebnisse: 1-1 1/2 Seiten (Folie 16). Nur Werte aus results/ms2/REPORT.md, Mittelwert +- Std über 3 Seeds.
+\section{Ergebnisse}
+\label{sec:results}
+
+\paragraph{Gewinn durch Distillation.}
+\Cref{tab:main} und \cref{fig:size} vergleichen die Students; die Teacher erreichen
+$96{,}11\pm0{,}21$\,\% (ViT) und $94{,}78\pm0{,}46$\,\% (ConvNeXt-T). Mit dem ViT-Teacher steigert
+Distillation DeiT-Ti von $90{,}06\pm0{,}59$ auf $90{,}61\pm1{,}00$\,\% und DeiT-S von $92{,}73\pm0{,}36$
+auf $93{,}31\pm0{,}19$\,\%. Nach Seed gepaart betragen die Gewinne $+0{,}55\pm0{,}41$ und
+$+0{,}58\pm0{,}36$ Prozentpunkte (pp); beide übersteigen zwei Standardfehler. DeiT-S mit Distillation
+liegt 2,80\,pp unter dem Teacher bei $4{,}0\times$ weniger Parametern, DeiT-Ti 5,50\,pp darunter bei
+$15{,}5\times$ weniger Parametern.
+
+\begin{figure}[t]
+  \centering
+  \resultfigure{paper/ms2/groesse.png}{\linewidth}{Accuracy über Modellgröße}
+  \caption{Test-Accuracy über der Parameterzahl (logarithmische Skala). Punkte: Mittelwert über 3 Seeds,
+  Linien: $\pm$ eine Standardabweichung; Pfeile: Wirkung des ViT-Teachers. Die Students sind je Bedingung
+  leicht versetzt gezeichnet; hellgrau: weitere Modelle aus Station~1.}
+  \label{fig:size}
+\end{figure}
+
+\begin{figure}[!b]
+  \centering
+  \resultfigure{paper/ms2/parameter_daten.png}{\linewidth}{alpha x T und Datenmenge}
+  \caption{Links: Test-Accuracy (\%) von DeiT-Ti mit ViT-Teacher über $\alpha$ und $T$ (ein Seed); fett:
+  besser als ohne Distillation. Rechts: Test-Accuracy von DeiT-Ti über dem Anteil der Trainingsbilder
+  (Mittelwert über 3 Seeds, Band: $\pm$ eine Standardabweichung).}
+  \label{fig:sweep}
+\end{figure}
+
+\paragraph{Distillations-Parameter und Datenmenge.}
+Über $\alpha\in\{0{,}1;\,0{,}5;\,0{,}9\}$ und $T\in\{1,4,8\}$ (DeiT-Ti, Seed 1, ViT-Teacher) reicht die
+Test-Accuracy von 89,18 bis 91,43\,\% (ohne Distillation: 90,19\,\%; \cref{fig:sweep}). Der Mittelwert über
+$\alpha$ ist bei $T=4$ am höchsten, der Vorsprung zu $T=1$ ist aber kleiner als die Seed-Streuung von
+DeiT-Ti. Mit 25\,\% der Trainingsbilder beträgt der Gewinn durch Distillation $-0{,}56\pm1{,}47$\,pp
+(innerhalb des Rauschens), mit 50\,\% $+0{,}71\pm0{,}41$\,pp und mit 100\,\% $+0{,}55\pm0{,}41$\,pp.
+
+\paragraph{Welcher Teacher?}
+Mit dem ConvNeXt-T-Teacher betragen die gepaarten Gewinne $+0{,}47\pm0{,}72$\,pp (DeiT-Ti) und
+$+0{,}90\pm0{,}94$\,pp (DeiT-S), beide innerhalb des Rauschens. Der Unterschied zwischen CNN- und
+ViT-Teacher beträgt $-0{,}08$\,pp für DeiT-Ti und $+0{,}32$\,pp für DeiT-S, ebenfalls innerhalb des
+Rauschens (\cref{fig:gain}).
+
+\begin{figure}[t]
+  \centering
+  \resultfigure{paper/ms2/gewinn.png}{\linewidth}{Gepaarter Gewinn durch Distillation}
+  \caption{Gewinn durch Distillation je Student und Teacher, nach Seed gepaart. Punkte: Mittelwert über
+  3 Seeds, Linien: $\pm$ eine Standardabweichung; links der Nulllinie wäre Distillation schädlich.}
+  \label{fig:gain}
+\end{figure}
+
+\paragraph{Kosten.}
+DeiT-S braucht 9,20 und DeiT-Ti 2,51 GFLOPs pro Bild, der ViT-Teacher 35,13. Bei Batchgröße 1 auf einer
+RTX~5090 beträgt die gemessene Latenz 3,44\,ms (DeiT-S), 3,16\,ms (DeiT-Ti) und 3,38\,ms (Teacher), ist
+also im Rahmen der Messgenauigkeit unverändert: Sechs Modelle aus Station~1 mit identischer
+ViT-B/16-Architektur lagen zwischen 3,38 und 4,56\,ms. Bei Batchgröße 32 braucht DeiT-S 7,82\,ms und
+DeiT-Ti 3,78\,ms gegenüber 25,36\,ms beim Teacher; sie sind also $3{,}2\times$ und $6{,}7\times$
+schneller (\cref{tab:models}).
+
+\paragraph{Ergebnisse je Rasse.}
+\Cref{fig:breeds} zeigt den F1-Wert jeder Rasse für den Teacher und für DeiT-S mit und ohne Distillation.
+Die Reihenfolge der Rassen ist bei allen Modellen fast gleich (Korrelation der F1-Werte von Teacher und
+DeiT-S mit Distillation: 0,99). Bei den vier Bully-Rassen liegt DeiT-S mit Distillation im F1-Wert im
+Mittel 9,6\,pp unter dem Teacher, bei den übrigen 21 Rassen 1,6\,pp. Von den 209 zusätzlichen Fehlern
+gegenüber dem Teacher (3 Seeds) entfallen 106 auf die Bully-Rassen, die 16\,\% der Testbilder stellen.
+
+\begin{figure}[t]
+  \centering
+  \resultfigure{paper/ms2/f1_je_rasse.png}{\linewidth}{F1 je Rasse}
+  \caption{F1-Wert je Rasse auf dem Testsplit (Mittelwert über 3 Seeds), sortiert nach DeiT-S mit
+  Distillation; die graue Linie verbindet DeiT-S ohne und mit Distillation. Hinterlegt: die vier
+  Bully-Rassen. Die x-Achse beginnt bei 60\,\%.}
+  \label{fig:breeds}
+\end{figure}

@@ -1,0 +1,97 @@
+% Diskussion: 1-1 1/2 Seiten (Folie 16) - "Was bedeuten die Ergebnisse? Warum ist eine Methode besser?"
+% Alle Zahlen aus results/ms2/REPORT.md, runs/*/{predictions,classification_report}.csv und results/ms1.
+% Regel: Ein gepaarter Gewinn zählt, wenn |Mittelwert| > 2 Standardfehler der Differenzen je Seed (n = 3).
+\section{Diskussion}
+\label{sec:discussion}
+
+\paragraph{Hauptbefund.}
+Distillation hilft beiden Students konsistent, aber wenig (etwa 0,6\,pp). DeiT-S behält 97\,\% der
+Accuracy des Teachers bei viermal weniger Parametern; alle Variationen des Aufbaus (Teacher, Temperatur,
+Datenmenge) ändern daran nichts Messbares (\cref{tab:hyp}).
+
+\begin{table}[t]
+  \centering
+  \caption{Antworten auf Q1--Q6 (Urteil über die Hypothesen). Kriterium: gepaarter Gewinn größer als zwei
+  Standardfehler (\cref{sec:method}).}
+  \label{tab:hyp}
+  \small
+  \resizebox{\linewidth}{!}{\begin{tabular}{llp{4.5cm}}
+    \toprule
+    Frage & Hypothese & Beleg \\
+    \midrule
+    Q1 & bestätigt & DeiT-Ti $+0{,}55$, DeiT-S $+0{,}58$\,pp, beide $>2$ SE \\
+    Q2 & nicht gestützt & Differenz der Gewinne $-0{,}03$\,pp \\
+    Q3 & teils bestätigt & $-2{,}80$\,pp bei $4\times$ weniger Parametern; schneller nur bei Batchgröße 32 \\
+    Q4 & nicht gestützt & $T=4$ nur 0,03\,pp vor $T=1$ (ein Seed) \\
+    Q5 & nicht gestützt & CNN- minus ViT-Teacher: $-0{,}08$ / $+0{,}32$\,pp \\
+    Q6 & nicht gestützt & 25\,\% Daten: $-0{,}56\pm1{,}47$\,pp \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\paragraph{Warum ist der Gewinn klein? (Q1, Q2)}
+Drei Eigenschaften unseres Aufbaus begrenzen, was der Teacher beitragen kann. Erstens starten die
+Students mit ImageNet-Gewichten, und in Station~1 trennten schon eingefrorene ImageNet-Merkmale unsere
+Rassen bereits weitgehend; viel vom Wissen des Teachers steckt also bereits im Student. Zweitens wirkt
+Distillation am besten mit langen, geduldigen Trainingsplänen~\cite{beyer2022knowledge}. Unser Aufbau ist
+konsistent (Teacher und Student sehen dieselben augmentierten Bilder), aber nicht geduldig: Early Stopping
+beendete die Distillations-Läufe nach 6 bis 15 Epochen (beste Epoche 3--13). Drittens übertragen wir nur
+die Ausgabeverteilung, keine Zwischenmerkmale. Dass beide Students gleich viel gewinnen, spricht gegen
+einen Effekt der Kapazitätslücke~\cite{cho2019efficacy}; der größere Abstand von DeiT-Ti zum Teacher
+(5,5\,pp) liegt eher an seiner Kapazität als am Trainingssignal.
+
+\paragraph{Welche Rassen verlieren die Students?}
+Die Students scheitern an denselben Rassen wie der Teacher (\cref{fig:breeds}), nur stärker: Die vier
+Bully-Rassen American Pit Bull Terrier, Staffordshire Bull Terrier, American Bulldog und Boxer erzeugen
+57\,\% der Fehler von DeiT-S mit Distillation (Teacher: 61\,\%). Ihr F1-Wert liegt bei DeiT-S mit
+Distillation zwischen 64 (Pit Bull) und 91\,\% (Boxer), beim Teacher zwischen 77 und 93\,\%. Gut gelingen
+dagegen Rassen mit auffälligem Fell oder Körperbau wie Leonberger, Pug oder Keeshond (F1 über 98\,\%).
+Der Rest des Abstands zum Teacher steckt also in einer Gruppe sehr ähnlicher Rassen, unter denen
+Station~1 auch zweifelhafte Labels fand; ein kleiner Student lernt diese feinen Unterschiede aus etwa
+90 Bildern pro Rasse schlechter als der große Teacher.
+
+\paragraph{Was übernimmt der Student vom Teacher?}
+Der Gewinn durch Distillation entsteht bei DeiT-S ganz außerhalb der Bully-Rassen: Dort sinkt die Zahl der
+Fehler über drei Seeds von 262 auf 217, bei den Bully-Rassen bleibt sie gleich (280 und 282).
+Außerdem verschiebt Distillation die Fehler in Richtung des Teachers. Ohne Teacher verwechselt DeiT-S
+in 38 von 300 Vorhersagen (3 Seeds mit je 100 Bildern) einen Basset Hound mit einem Beagle, mit Teacher
+in 25 (Teacher selbst: 15); Beagle und Basset Hound gewinnen dadurch 3,8 und 3,7\,pp F1. Andererseits
+übernimmt DeiT-S den Hauptfehler des Teachers: Pit Bull $\rightarrow$ Staffordshire steigt von 67 auf 87
+von 300 Vorhersagen (Teacher: 62), und der F1-Wert des Pit Bull sinkt um 5,8\,pp. Die weichen Vorhersagen
+des Teachers übertragen also nicht nur Wissen über ähnliche Rassen, sondern auch seine
+Verwechslungen. Bei DeiT-Ti zeigt sich dieses Muster nicht; die Änderungen je
+Rasse der beiden Students hängen nicht zusammen (Korrelation $-0{,}02$). Einzelne Rassen mit etwa 100
+Testbildern, bei denen ein Bild etwa einen Punkt F1 ausmacht, sollten daher nicht überinterpretiert werden.
+
+\paragraph{Lohnt sich die Kompression? (Q3)}
+Der Accuracy-Teil von Q3 ist bestätigt: DeiT-S mit Distillation liegt 2,80\,pp unter dem Teacher bei
+$4\times$ weniger Parametern und $3{,}8\times$ weniger GFLOPs. Schneller ist er aber nur bei großen
+Batches (\cref{tab:models}): Bei Batchgröße 1 begrenzt der Aufwand pro Layer die GPU, und alle drei ViTs
+haben 12 Blöcke; erst bei großen Batches zählen die eingesparten GFLOPs. ConvNeXt-T aus
+Station~1 (27,8\,M Parameter) erreicht 94,8\,\%, 1,2\,pp mehr als der beste Student, und ist bei
+Batchgröße 1 schneller (2,50\,ms), bei Batchgröße 32 aber langsamer als DeiT-S (9,54 gegenüber 7,82\,ms).
+Für einzelne Bilder ist bei dieser Aufgabe also ein kompaktes CNN die bessere Wahl, für Batches DeiT-S.
+
+\paragraph{Temperatur, Teacher und Datenmenge (Q4--Q6).}
+Im getesteten Bereich ist Distillation robust gegenüber $\alpha$ und $T$; eine Empfehlung bräuchte mehrere
+Seeds pro Zelle. Der CNN-Teacher hilft nicht mehr als der ViT-Teacher. DeiT~\cite{touvron2021deit} führt
+seinen Vorteil auf die induktive Verzerrung zurück, die zählt, wenn ein ViT von Grund auf lernt; unsere
+Students sind bereits vortrainiert, und unser CNN-Teacher ist weniger genau (94,8 gegenüber 96,1\,\%).
+Bei 25\,\% der Daten ist die Streuung zu groß, um einen Effekt aufzulösen. Dieses Experiment hat zwei
+Störfaktoren: Der Teacher sah alle Trainingsbilder, und die Students erhalten etwa viermal weniger
+Optimierungsschritte; beide Varianten mit 25\,\% sind schlecht kalibriert (ECE 0,18 gegenüber 0,03), was
+eher auf Untertraining hindeutet.
+
+\paragraph{Limitationen.}
+Der Datensatz liegt nah an ImageNet; wir destillieren nur Logits, trainieren höchstens 15 Epochen und
+führen den $\alpha\times T$-Sweep mit einem Seed durch. Latenzen sind Einzelmessungen auf einer GPU;
+identische ViT-B/16-Modelle schwankten bei Batchgröße 1 um mehr als 1\,ms. Mit drei Seeds liegt der
+kleinste auflösbare Unterschied bei etwa 0,5\,pp für die Gewinne mit ViT-Teacher und bei 0,8--1,7\,pp für
+die übrigen Bedingungen.
+
+\paragraph{Fazit und Ausblick.}
+Distillation bringt einen konsistenten, aber kleinen Gewinn von etwa 0,6\,pp; DeiT-S behält 97\,\% der
+Accuracy des Teachers bei viermal weniger Parametern und dreifachem Durchsatz bei Batchgröße 32. Der
+verbleibende Abstand liegt zur Hälfte bei den vier Bully-Rassen; dort hilft Distillation nicht, und der
+Student übernimmt sogar die Verwechslungen des Teachers. Station~3 fragt, ob aufgabenspezifisches Training überhaupt nötig ist, und
+nutzt dafür CLIP ohne Training auf unseren Daten.

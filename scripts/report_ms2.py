@@ -6,7 +6,7 @@ paired by seed (student seed k distils from teacher seed k).
 
 Output in ``results/ms2/``:
 
-``REPORT.md``                 tables, paired distillation gains, hypotheses C1-C6 (start here)
+``REPORT.md``                 tables, paired distillation gains, hypotheses Q1-Q6 (as in the paper) (start here)
 ``runs.csv``                  one row per run
 ``tables.tex``                LaTeX rows of the main table for the paper
 ``accuracy_vs_params.png``    accuracy vs. model size; arrows: without -> with distillation
@@ -91,6 +91,11 @@ def read_run(run: Path) -> dict | None:
 
 def label(student: str, teacher: str) -> str:
     return f"{student} (no KD)" if teacher == "none" else f"{student} + KD ({teacher} teacher)"
+
+
+def tex_label(student: str, teacher: str) -> str:
+    """German row label for the LaTeX table of the paper."""
+    return f"{student} ohne Distillation" if teacher == "none" else f"{student} mit {teacher}-Teacher"
 
 
 def main() -> None:
@@ -208,7 +213,7 @@ def main() -> None:
             ]
             table.append(row)
             cells = [str(x).replace("±", r"$\pm$").replace("%", r"\%").replace("×", r"$\times$") for x in row]
-            tex.append(" & ".join([cells[0], *(decimal_comma(c) for c in cells[1:])]) + r" \\")
+            tex.append(" & ".join([tex_label(s, fam), *(decimal_comma(c) for c in cells[1:])]) + r" \\")
     lines += md_table(
         ["Modell", "Acc (%)", "Macro-F1 (%)", "ECE", "Parameter (M)", "Acc relativ zum Teacher", "Kompression"], table
     )
@@ -533,22 +538,22 @@ def main() -> None:
         return "Tendenz, aber im Rauschen" if good else "nicht bestätigt"
 
     g_ti, g_s = gains.get(("DeiT-Ti", "ViT")), gains.get(("DeiT-S", "ViT"))
-    lines += [f"- **C1** Distillation verbessert beide Students: DeiT-Ti {verdict(g_ti)}, DeiT-S {verdict(g_s)}."]
+    lines += [f"- **Q1** Distillation verbessert beide Students: DeiT-Ti {verdict(g_ti)}, DeiT-S {verdict(g_s)}."]
     if g_ti and g_s:
         lines += [
-            f"- **C2** Gewinn beim kleineren Student größer: {compare_gains(g_ti, g_s)} "
+            f"- **Q2** Gewinn beim kleineren Student größer: {compare_gains(g_ti, g_s)} "
             f"(DeiT-Ti {100 * g_ti['mean']:+.2f} vs. DeiT-S {100 * g_s['mean']:+.2f} pp)."
         ]
     s_kd = cond("DeiT-S", "ViT")
     if t_acc and s_kd in by_cond.index:
         gap = 100 * (t_acc - by_cond.loc[s_kd, "accuracy_mean"])
         lines += [
-            f"- **C3** DeiT-S + KD weniger als 3 pp unter dem Teacher: {'ja' if gap < 3 else 'nein'} "
+            f"- **Q3** DeiT-S + KD weniger als 3 pp unter dem Teacher: {'ja' if gap < 3 else 'nein'} "
             f"(Abstand {gap:.2f} pp bei {t_params / by_cond.loc[s_kd, 'total_params_mean']:.1f}× weniger Parametern)."
         ]
     if best_T is not None:
         lines += [
-            f"- **C4** Mittlere Temperatur am besten: beste Temperatur im Mittel über α ist T = {best_T:g} "
+            f"- **Q4** Mittlere Temperatur am besten: beste Temperatur im Mittel über α ist T = {best_T:g} "
             f"({'bestätigt' if best_T == 4 and t_clear else 'nicht bestätigt'}"
             f"{'' if t_clear else ', Abstand zur zweitbesten Temperatur kleiner als die Seed-Streuung'}; "
             "Einzel-Seed)."
@@ -557,13 +562,13 @@ def main() -> None:
         dv, dc = gains.get((s, "ViT")), gains.get((s, "CNN"))
         if dv and dc:
             lines += [
-                f"- **C5** CNN-Teacher besser als ViT-Teacher ({s}): {compare_gains(dc, dv)} "
+                f"- **Q5** CNN-Teacher besser als ViT-Teacher ({s}): {compare_gains(dc, dv)} "
                 f"(CNN {100 * dc['mean']:+.2f} pp vs. ViT {100 * dv['mean']:+.2f} pp)."
             ]
     small = min((f for f in frac_gain if f < 100), default=None)
     if small is not None and 100 in frac_gain:
         lines += [
-            f"- **C6** Distillation hilft bei wenig Daten mehr: {compare_gains(frac_gain[small], frac_gain[100])} "
+            f"- **Q6** Distillation hilft bei wenig Daten mehr: {compare_gains(frac_gain[small], frac_gain[100])} "
             f"({small} %: {100 * frac_gain[small]['mean']:+.2f} pp, 100 %: {100 * frac_gain[100]['mean']:+.2f} pp)."
         ]
 

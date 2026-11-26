@@ -1,0 +1,37 @@
+% Einleitung: 1/2-3/4 Seite, mit konkreten Beiträgen (Folie 16).
+\section{Einleitung}
+\label{sec:intro}
+Große vortrainierte Vision Transformer (ViTs)~\cite{dosovitskiy2021vit} lassen sich gut an neue Aufgaben
+anpassen, sind aber teuer in Speicher und Rechenzeit. Kleine ViTs sind günstiger, brauchen aber viele
+Trainingsdaten, weil ihnen die induktive Verzerrung von CNNs fehlt~\cite{dosovitskiy2021vit,touvron2021deit}.
+Knowledge Distillation~\cite{hinton2015distilling} verbindet beides: Ein großer Teacher gibt seine weichen
+Vorhersagen, die zeigen, welche Klassen er für ähnlich hält, an einen kleinen Student weiter.
+
+Wir untersuchen das an derselben feinkörnigen Aufgabe wie in Station~1: den 25 Hunderassen von
+Oxford-IIIT Pet~\cite{parkhi2012pets} mit etwa 2\,250 Trainingsbildern. Viele Rassen sehen sich ähnlich,
+die weichen Vorhersagen des Teachers sollten also nützliche Information darüber tragen, welche Rassen
+einander gleichen. Teacher ist der beste ViT aus Station~1 (LoRA $r=4$, 96,1\,\%).
+
+\paragraph{Forschungsfragen.}
+Wie stark lässt sich ein ViT mit Knowledge Distillation verkleinern, ohne viel Genauigkeit zu verlieren?
+Wir untersuchen das in sechs Teilfragen mit je einer Hypothese:
+\begin{itemize}\itemsep0pt
+  \item[\textbf{Q1}] Verbessert Distillation die Students? Hypothese: ja, beide.
+  \item[\textbf{Q2}] Hängt der Gewinn von der Größe des Students ab? Hypothese: beim kleineren größer.
+  \item[\textbf{Q3}] Wie nah kommt DeiT-S an den Teacher? Hypothese: weniger als 3 Prozentpunkte
+        darunter, bei $4\times$ weniger Parametern und geringerer Latenz.
+  \item[\textbf{Q4}] Welche Temperatur ist am besten? Hypothese: $T=4$ besser als $T=1$ und $T=8$.
+  \item[\textbf{Q5}] Welcher Teacher ist besser? Hypothese: ein CNN-Teacher~\cite{touvron2021deit}.
+  \item[\textbf{Q6}] Hilft Distillation bei wenigen Daten mehr? Hypothese: ja.
+\end{itemize}
+
+\paragraph{Beiträge.}
+\begin{itemize}
+  \item Distillation des besten ViT aus Station~1 in DeiT-Ti und DeiT-S mit drei Seeds, gepaart mit
+        identisch trainierten Students ohne Teacher.
+  \item Ein Vergleich von ViT- und CNN-Teacher, eine Analyse von Gewicht $\alpha$ und Temperatur $T$
+        und Distillation mit 25, 50 und 100\,\% der Trainingsbilder.
+  \item Accuracy gegenüber Kosten (Parameter, GFLOPs, Latenz), zusammen mit den Methoden aus Station~1.
+  \item Eine Auswertung je Rasse: wo die Students hinter dem Teacher liegen und was Distillation an
+        ihren Verwechslungen ändert (\cref{sec:discussion}).
+\end{itemize}

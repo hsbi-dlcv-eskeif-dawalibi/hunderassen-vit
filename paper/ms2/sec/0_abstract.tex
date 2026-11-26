@@ -1,0 +1,13 @@
+% Abstract: 100-150 Wörter (Folie 16): Problem -> Vorgehen -> Kernergebnis.
+\begin{abstract}
+In Station~1 erreichte ein mit LoRA angepasster ViT-B/16 auf den 25 Hunderassen von Oxford-IIIT Pet
+96,1\,\% Accuracy, hat aber 86\,M Parameter. Wir untersuchen, wie stark sich dieses Modell mit Knowledge
+Distillation verkleinern lässt. Der auf Validation gewählte Teacher wird in DeiT-Ti (5,5\,M Parameter)
+und DeiT-S (21,7\,M) destilliert; jeder Student wird zusätzlich ohne Teacher trainiert, alle Vergleiche
+sind nach Seed gepaart. Außerdem variieren wir Teacher (ViT oder CNN), Gewicht und Temperatur der
+Distillation sowie die Datenmenge. Distillation verbessert beide Students um etwa 0,6 Prozentpunkte;
+DeiT-S erreicht 93,3\,\%, 2,8 Punkte unter dem Teacher. CNN-Teacher, Temperatur und Datenmenge ändern
+den Gewinn nicht messbar. Die Hälfte des Rückstands entfällt auf vier ähnliche Bully-Rassen, die nur
+16\,\% der Testbilder ausmachen; dort hilft Distillation nicht. Bei Batchgröße 32 sind die
+Students drei- bis siebenmal schneller, bei Batchgröße 1 nicht.
+\end{abstract}

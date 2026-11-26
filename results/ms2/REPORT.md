@@ -90,13 +90,13 @@ Größte Verluste: German Shorthaired (-2.9 pp), Miniature Pinscher (-1.1 pp), W
 
 ## 8. Hypothesen (automatisch geprüft)
 
-- **C1** Distillation verbessert beide Students: DeiT-Ti bestätigt, DeiT-S bestätigt.
-- **C2** Gewinn beim kleineren Student größer: nicht unterscheidbar (Differenz -0.03 pp, im Rauschen) (DeiT-Ti +0.55 vs. DeiT-S +0.58 pp).
-- **C3** DeiT-S + KD weniger als 3 pp unter dem Teacher: ja (Abstand 2.80 pp bei 4.0× weniger Parametern).
-- **C4** Mittlere Temperatur am besten: beste Temperatur im Mittel über α ist T = 4 (nicht bestätigt, Abstand zur zweitbesten Temperatur kleiner als die Seed-Streuung; Einzel-Seed).
-- **C5** CNN-Teacher besser als ViT-Teacher (DeiT-Ti): nicht unterscheidbar (Differenz -0.08 pp, im Rauschen) (CNN +0.47 pp vs. ViT +0.55 pp).
-- **C5** CNN-Teacher besser als ViT-Teacher (DeiT-S): nicht unterscheidbar (Differenz +0.32 pp, im Rauschen) (CNN +0.90 pp vs. ViT +0.58 pp).
-- **C6** Distillation hilft bei wenig Daten mehr: nicht unterscheidbar (Differenz -1.11 pp, im Rauschen) (25 %: -0.56 pp, 100 %: +0.55 pp).
+- **Q1** Distillation verbessert beide Students: DeiT-Ti bestätigt, DeiT-S bestätigt.
+- **Q2** Gewinn beim kleineren Student größer: nicht unterscheidbar (Differenz -0.03 pp, im Rauschen) (DeiT-Ti +0.55 vs. DeiT-S +0.58 pp).
+- **Q3** DeiT-S + KD weniger als 3 pp unter dem Teacher: ja (Abstand 2.80 pp bei 4.0× weniger Parametern).
+- **Q4** Mittlere Temperatur am besten: beste Temperatur im Mittel über α ist T = 4 (nicht bestätigt, Abstand zur zweitbesten Temperatur kleiner als die Seed-Streuung; Einzel-Seed).
+- **Q5** CNN-Teacher besser als ViT-Teacher (DeiT-Ti): nicht unterscheidbar (Differenz -0.08 pp, im Rauschen) (CNN +0.47 pp vs. ViT +0.55 pp).
+- **Q5** CNN-Teacher besser als ViT-Teacher (DeiT-S): nicht unterscheidbar (Differenz +0.32 pp, im Rauschen) (CNN +0.90 pp vs. ViT +0.58 pp).
+- **Q6** Distillation hilft bei wenig Daten mehr: nicht unterscheidbar (Differenz -1.11 pp, im Rauschen) (25 %: -0.56 pp, 100 %: +0.55 pp).
 
 ## 9. Befunde und Erklärungsansätze (Material für die Diskussion)
 

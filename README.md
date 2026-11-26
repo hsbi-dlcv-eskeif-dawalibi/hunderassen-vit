@@ -32,10 +32,15 @@ Wie effizient lässt sich ein auf ImageNet vortrainierter **Vision Transformer**
 mit wenigen Daten anpassen? Wir untersuchen das auf den **25 Hunderassen von
 [Oxford-IIIT Pet](https://www.robots.ox.ac.uk/~vgg/data/pets/)** (≈ 2 250 Trainingsbilder, Segmentierungsmasken).
 
-**Station 1 „Adaptation“** (dieser Stand, Tag `ms1`): Linear Probing · LoRA (Rang 4/8/16, Query/Value vs.
+**Station 1 „Adaptation“** (Tag `ms1`): Linear Probing · LoRA (Rang 4/8/16, Query/Value vs.
 alle Layer) · volles Fine-Tuning des ViT-B/16 im Vergleich mit vortrainierten CNNs (ResNet-50, ConvNeXt-T).
 Zusätzlich: Warum liegen alle Modelle über 90 %? (`make why`) und welche Bildteile tragen die Entscheidung?
-(`make explain`). Die weiteren Stationen folgen in späteren Ständen dieses Repositories.
+(`make explain`).
+
+**Station 2 „Compression“** (dieser Stand, Tag `ms2`): Knowledge Distillation des besten ViT aus Station 1 in
+DeiT-Ti (5,5 M Parameter) und DeiT-S (21,7 M), jeweils gegen denselben Student ohne Teacher; dazu ViT- gegen
+CNN-Teacher, Gewicht und Temperatur der Distillation, weniger Trainingsdaten und die Kosten (`make station2`).
+Station 3 folgt in einem späteren Stand dieses Repositories.
 
 Alle Modelle sind vortrainiert, jede Konfiguration läuft mit **3 Seeds**, ausgewählt wird nur auf dem
 Validierungssplit, und Unterschiede werden nur interpretiert, wenn sie größer als die Seed-Streuung sind.
@@ -87,6 +92,23 @@ Details mit Tabellen, Abbildungen und geprüften Hypothesen: [Report Station 1](
 [Warum > 90 %](results/why/REPORT.md) · [Erklärungen](results/explain/REPORT.md) ·
 [Datenqualität](results/data_quality/README.md) · Paper: `make paper`.
 
+## 📊 Ergebnisse (Station 2)
+
+Testsplit, Mittelwert ± Standardabweichung über 3 Seeds; Teacher: ViT-B/16 mit LoRA r=4 (96,11 %).
+
+| Student | ohne Distillation | mit ViT-Teacher | Parameter |
+|:--|--:|--:|--:|
+| DeiT-S | 92,73 ± 0,36 % | **93,31 ± 0,19 %** | 21,7 M |
+| DeiT-Ti | 90,06 ± 0,59 % | 90,61 ± 1,00 % | 5,5 M |
+
+**Kernaussagen**
+- Distillation hilft beiden Students konsistent, aber wenig (≈ +0,6 Prozentpunkte, nach Seed gepaart).
+- DeiT-S behält 97 % der Accuracy des Teachers bei 4× weniger Parametern; schneller ist er nur bei großen Batches.
+- CNN-Teacher, Temperatur und weniger Trainingsdaten ändern den Gewinn nicht messbar.
+- Die Hälfte des Rückstands zum Teacher liegt bei den vier Bully-Rassen; dort hilft Distillation nicht.
+
+Details: [Report Station 2](results/ms2/REPORT.md) · Paper: `make paper-ms2`.
+
 ---
 
 ## 🚀 Schnellstart
@@ -101,6 +123,7 @@ make all          # Station 1 + why + explain + Reports (GPU, etwa eine Stunde)
 | Ziel | Befehl |
 |:--|:--|
 | Station 1 | `make station1` |
+| Station 2 | `make station2` |
 | Zusatzanalysen | `make why` · `make explain` |
 | Paper bauen | `make paper` (latexmk oder tectonic) |
 | Qualität | `make test` · `make lint` |
@@ -120,6 +143,7 @@ hunderassen-vit/
 ├── configs/          ein YAML pro Experiment: ms1/ why/ extra/
 ├── results/          Reports, Abbildungen und Tabellen (Bilder über Git LFS)
 ├── paper/ms1/        Paper Station 1 (LaTeX, CVPR-Template, Deutsch)
+├── paper/ms2/        Paper Station 2 (LaTeX, CVPR-Template, Deutsch)
 ├── tests/            pytest auf der CPU, ohne Downloads
 └── docs/             Kontext, Architektur, Technik, Anforderungen, Gliederung, RunPod
 ```
@@ -180,7 +204,7 @@ Metadaten in [`CITATION.cff`](CITATION.cff) (GitHub zeigt dafür „Cite this re
   author  = {Eskeif, Wael and Dawalibi, Mohammad Tarek},
   title   = {Hunderassen-ViT: adapting Vision Transformers to 25 dog breeds},
   year    = {2026},
-  version = {ms1},
+  version = {ms2},
   url     = {https://github.com/hsbi-dlcv-eskeif-dawalibi/hunderassen-vit},
   license = {MIT}
 }

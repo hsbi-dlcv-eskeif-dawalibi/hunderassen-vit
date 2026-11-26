@@ -1,0 +1,83 @@
+% Methode: 1-1 1/2 Seiten (Folie 16): Datensatz, Modelle, Parameter.
+\section{Methode}
+\label{sec:method}
+
+\subsection{Daten}
+Die 25 Hunderassen von Oxford-IIIT Pet~\cite{parkhi2012pets} mit den Splits aus Station~1
+(stratifizierter Validierungssplit, offizieller Testsplit einmal verwendet): 2\,242 Trainings-, 250
+Validierungs- und 2\,486 Testbilder, $224\times224$ Pixel Eingabe und Augmentierung \emph{light}
+(zufälliger Ausschnitt mit Skalierung, horizontales Spiegeln).
+
+\begin{table}[t]
+  \centering
+  \caption{Teacher (aus Station~1) und Students. GFLOPs pro Bild (eine Multiply-Accumulate-Operation
+  zählt als zwei); Latenz: eine Messung pro Modell auf einer RTX~5090 bei Batchgröße (BS) 1 und 32.}
+  \label{tab:models}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{llrrrr}
+    \toprule
+    Rolle & Modell & Param. & GFLOPs & \multicolumn{2}{c}{Latenz (ms)} \\
+    \cmidrule(lr){5-6}
+    & & & & BS 1 & BS 32 \\
+    \midrule
+    ViT-Teacher & ViT-B/16, LoRA $r=4$ & 85,8\,M & 35,13 & 3,38 & 25,36 \\
+    CNN-Teacher & ConvNeXt-T & 27,8\,M & 8,91 & 2,50 & 9,54 \\
+    Student & DeiT-S/16 & 21,7\,M & 9,20 & 3,44 & 7,82 \\
+    Student & DeiT-Ti/16 & 5,5\,M & 2,51 & 3,16 & 3,78 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table*}[t]
+  \centering
+  \caption{Testergebnisse (Mittelwert $\pm$ Std über 3 Seeds). Relativ: Accuracy im Verhältnis zum
+  ViT-Teacher; Kompr.: Parameter des ViT-Teachers / Parameter des Students; ECE: Kalibrierungsfehler
+  (kleiner ist besser).}
+  \label{tab:main}
+  \small
+  \begin{tabular}{lcccccc}
+    \toprule
+    Modell & Acc.\ (\%) & Macro-F1 (\%) & ECE & Param.\ (M) & Relativ & Kompr. \\
+    \midrule
+    \mainrows
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\subsection{Teacher und Students}
+Der Teacher wird automatisch als die ViT-Methode aus Station~1 mit der höchsten mittleren
+\emph{Validation}-Accuracy gewählt (\texttt{results/ms1/best\_models.json}): LoRA $r=4$ (Validation
+97,87\,\%, Test $96{,}11\pm0{,}21$\,\%; auf Validation gleichauf mit LoRA $r=8$ auf allen Layern,
+entschieden über den kleineren Validation-Loss). Ein zweiter Teacher ist das beste CNN aus Station~1,
+ConvNeXt-T~\cite{liu2022convnext} (Validation 97,47\,\%, Test $94{,}78\pm0{,}46$\,\%); ResNet-50~\cite{he2016resnet} hat dieselbe
+Validation-Accuracy, der Gleichstand wird ebenfalls über den Validation-Loss entschieden. Die Students
+sind DeiT-Ti und DeiT-S~\cite{touvron2021deit}: dieselbe ViT-Architektur wie der Teacher (12 Blöcke,
+$16\times16$-Patches), nur schmaler (\cref{tab:models}). Sie starten von ImageNet-1k-Checkpoints~\cite{deng2009imagenet}, die
+mit dem DeiT-Rezept ohne Distillation-Token trainiert wurden; neben der Größe unterscheidet sich also auch
+ihr Pretraining von dem des Teachers.
+
+
+\subsection{Distillation}
+Der Student minimiert
+\begin{equation}
+  \mathcal{L} = \alpha\,\mathrm{CE}(s, y) + (1-\alpha)\,T^2\,\mathrm{KL}\!\left(\sigma(t/T)\,\|\,\sigma(s/T)\right)
+\end{equation}
+mit Student-Logits $s$, Teacher-Logits $t$, Labels $y$ und Softmax $\sigma$~\cite{hinton2015distilling};
+$\alpha=0{,}5$, $T=4$. Der Teacher ist eingefroren; die Bilder werden auf die Normalisierung des Teachers
+umgerechnet. Student-Seed $k$ lernt vom Teacher-Lauf mit Seed $k$.
+
+\subsection{Protokoll und Experimente}
+Implementierung in PyTorch~\cite{paszke2019pytorch} mit Hugging Face
+Transformers~\cite{wolf2020transformers}. AdamW~\cite{loshchilov2019adamw} (Lernrate $10^{-4}$, Weight Decay 0,05),
+Cosine-Schedule~\cite{loshchilov2017sgdr} mit 10\,\% Warm-up, höchstens 15 Epochen, Batchgröße 64, Early Stopping und
+Checkpoint-Auswahl auf Validation, drei Seeds; identisch mit und ohne Teacher. Experimente:
+(E1)~Students mit und ohne Distillation; (E2)~ViT- gegen CNN-Teacher; (E3)~$\alpha\in\{0{,}1;\,0{,}5;\,
+0{,}9\}\times T\in\{1,4,8\}$ (DeiT-Ti, Seed 1); (E4)~25\,/\,50\,\% der Trainingsbilder; (E5)~Kosten.
+
+\paragraph{Auswertung.}
+Wir berichten Accuracy, Macro-F1 (jede Rasse zählt gleich) und den Expected Calibration Error (ECE~\cite{guo2017calibration}, Abstand
+zwischen Konfidenz und Trefferquote). Der Gewinn durch Distillation wird je Seed gepaart berechnet
+(Student mit Teacher minus Student ohne Teacher, gleicher Seed). Wir werten einen Gewinn als belastbar, wenn
+sein Mittelwert größer ist als zwei Standardfehler der drei gepaarten Differenzen; sonst sprechen wir von
+\glqq innerhalb des Rauschens\grqq{}. Mit drei Seeds ist das ein grobes Kriterium und kein statistischer Test.

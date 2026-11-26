@@ -194,6 +194,7 @@ paper:           ## Build the station 1 paper (CVPR 2026 template) -> paper/ms1/
 	cd paper/ms1 && $(LATEX)
 
 paper-ms2:       ## Build the station 2 paper (CVPR 2026 template) -> paper/ms2/main.pdf
+	$(PYTHON) scripts/paper_figures_ms2.py
 	cd paper/ms2 && $(LATEX)
 
 tag:             ## Tag the submitted state, e.g. make tag MS=ms1 (git link in the paper), then git push --tags

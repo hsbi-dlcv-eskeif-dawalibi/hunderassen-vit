@@ -1,0 +1,34 @@
+% Stand der Forschung: 3/4-1 Seite, >= 5 wissenschaftliche Quellen, nur relevante Arbeiten (Folie 16).
+\section{Stand der Forschung}
+\label{sec:related}
+\paragraph{Knowledge Distillation.}
+Hinton~\etal~\cite{hinton2015distilling} trainieren einen Student auf den mit einer Temperatur
+geglätteten Ausgaben eines Teachers. Die geglätteten Ausgaben zeigen, welche falschen Klassen der Teacher für
+ähnlich zur richtigen hält (\glqq Dark Knowledge\grqq{}), eine Information, die One-Hot-Labels nicht
+enthalten. Ein größerer Teacher ist nicht immer ein besserer: Ist die Kapazitätslücke zum Student zu
+groß, kann die Distillation leiden~\cite{cho2019efficacy}, was Teacher-Assistenten mittlerer Größe
+überbrücken können~\cite{mirzadeh2020teacher}. Stanton \etal~\cite{stanton2021does} zeigen, dass
+Students die Vorhersageverteilung des Teachers oft nicht treffen, selbst wenn Distillation ihre
+Accuracy verbessert, und Beyer \etal~\cite{beyer2022knowledge} finden, dass Distillation am besten
+funktioniert, wenn sie geduldig (lange Trainingspläne) und konsistent ist (Teacher und Student sehen
+dieselbe augmentierte Ansicht).
+
+\paragraph{Kompakte Vision Transformer.}
+DeiT~\cite{touvron2021deit} trainiert ViTs dateneffizient und destilliert sie über ein
+Distillation-Token aus einem CNN-Teacher; TinyViT~\cite{wu2022tinyvit} destilliert schon während des
+Pretrainings. Wir dagegen beginnen mit Students, die bereits auf ImageNet vortrainiert sind, passen sie
+auf einen kleinen feinkörnigen Datensatz an und destillieren nur die Logits eines feinjustierten
+Teachers, ohne Distillation-Token.
+
+\paragraph{Andere Kompressionsverfahren.}
+Das Entfernen von Attention-Heads~\cite{michel2019sixteen} und Quantisierung~\cite{jacob2018quantization}
+senken die Kosten ohne neue Architektur. Wir wählen Distillation, weil sie eine kleinere
+Architektur liefert, die auf jeder Hardware ohne Spezial-Kernels weniger Operationen braucht; Pruning und
+Quantisierung sind ergänzend und ließen sich anschließend auf den Student anwenden.
+
+\paragraph{Feinkörnige Hunderassen und Vorarbeit.}
+Oxford-IIIT Pet~\cite{parkhi2012pets} und Stanford Dogs~\cite{khosla2011dogs} sind Standard-Benchmarks
+für feinkörnige Klassifikation; die Rassen unterscheiden sich oft nur in Details von Kopf, Fell und Körperbau. Unsere Teacher stammen aus Station~1 dieses Projekts, die ViT-B/16 mit
+LoRA~\cite{hu2022lora} angepasst und CNNs einschließlich ConvNeXt~\cite{liu2022convnext} feinjustiert
+hat. Dieses Projekt baut auf der Vorarbeit von Unruh und Arendt~\cite{unruh2026prior} auf, die unter anderem
+DeiT-S ohne Distillation auf 15 Tierklassen feinjustiert haben.
