@@ -91,7 +91,7 @@ class ModificationConfig:
 
 @dataclass
 class DistillationConfig:
-    """Knowledge distillation from a trained teacher run (MS3, lecture 03)."""
+    """Knowledge distillation from a trained teacher run (station 2, lecture 03)."""
 
     #: Path to a trained teacher (run directory of scripts/train.py, i.e. ``runs/<name>``
     #: or its ``model/`` subfolder). ``None`` disables distillation.

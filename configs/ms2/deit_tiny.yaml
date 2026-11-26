@@ -1,0 +1,18 @@
+# Station 2 "Compression" - student WITHOUT distillation (baseline).
+# DeiT-Ti/16 (5.5 M with our 25-class head, 15.5x smaller than the ViT-B/16 teacher), ImageNet-1k pretrained, trained on the 25 dog breeds with the hard labels only.
+# Compare with deit_tiny_distilled.yaml (same student, same protocol, plus the teacher).
+#
+#   make station2        # all students x SEEDS (with and without distillation)
+name: ms2_deit_tiny
+model:
+  checkpoint: facebook/deit-tiny-patch16-224
+data:
+  augmentation: light
+training:
+  strategy: cosine
+  epochs: 15
+  learning_rate: 1.0e-4
+  batch_size: 64
+  extra:
+    weight_decay: 0.05
+    warmup_ratio: 0.1

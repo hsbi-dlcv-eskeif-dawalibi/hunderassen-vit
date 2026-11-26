@@ -1,9 +1,10 @@
 # Common tasks. Run `make help` for an overview.
 #
 #   make setup        # once: environment, packages, dataset
-#   make all          # EVERYTHING of milestone 1: data, runs, reports, why, explain, summary (resumable)
+#   make all          # EVERYTHING of milestones 1 and 2: data, runs, reports, why, explain, summary (resumable)
 #   make smoke        # the same pipeline in minutes on a tiny subset (checks that everything runs)
 #   make station1     # station 1 (adaptation): runs, augmentation, cost, report, paper
+#   make station2     # station 2 (compression): distillation into DeiT-Ti / DeiT-S, report, paper
 #
 # RunPod: bash scripts/runpod.sh (see docs/RUNPOD.md). Finished runs are always skipped.
 
@@ -30,10 +31,19 @@ MS1_VIT = vit_b16_head vit_b16_lora_r4 vit_b16_lora_r8 vit_b16_lora_r16 vit_b16_
 MS1 = $(MS1_VIT) resnet50 convnext_t
 # Augmentation comparison on one LoRA config ("light" is its main run).
 AUG_CONFIG = vit_b16_lora_r8
+# ---------------------------------------------------------------- station 2
+MS2 = deit_tiny deit_small
+KD_ALPHAS ?= 0.1 0.5 0.9
+KD_TEMPS  ?= 1 4 8
+FRACTIONS ?= 0.25 0.5
+# Teachers: best station-1 ViT and CNN on validation (scripts/select_teacher.py, never the test set).
+VIT_TEACHER = $$($(PYTHON) scripts/select_teacher.py $(RUNS) --print vit)
+CNN_TEACHER = $$($(PYTHON) scripts/select_teacher.py $(RUNS) --print cnn)
 # Optional analyses outside the station tasks (configs/extra).
 EXTRA = pos_embedding_none pos_embedding_shuffled conv_stem swin_t
 
-.PHONY: help setup all smoke station1 install data data-report debug \
+.PHONY: help setup all smoke station1 station2 install data data-report debug \
+	ms2 ms2-cnn-teacher ms2-kd-sweep ms2-data ms2-benchmark report-ms2 paper-ms2 \
 	ms1 ms1-vit ms1-augment ms1-cnn-lr ms1-benchmark report-ms1 best-models why explain extra cue-conflict analysis summary pack paper-figures paper tag \
 	test lint format clean
 
@@ -58,10 +68,11 @@ debug:           ## Smoke-test the training pipeline on a tiny subset
 	$(PYTHON) scripts/train.py configs/debug.yaml
 
 # ================================================================ everything
-all:             ## EVERYTHING of milestone 1: data, station 1, why, explain, summary, results bundle (resumable)
+all:             ## EVERYTHING of milestones 1 and 2: data, stations 1 and 2, why, explain, summary, results bundle (resumable)
 	$(MAKE) data data-report
 	$(MAKE) ms1 ms1-augment ms1-benchmark report-ms1
 	$(MAKE) best-models why explain
+	$(MAKE) ms2 ms2-cnn-teacher ms2-kd-sweep ms2-data ms2-benchmark report-ms2
 	$(MAKE) summary pack
 
 smoke:           ## Whole pipeline on a tiny subset, 1 seed, 1 epoch (minutes; outputs in runs_smoke/)
@@ -114,6 +125,43 @@ report-ms1:      ## Station 1 report: results/ms1/REPORT.md (+ tables.tex, figur
 	$(PYTHON) scripts/report_ms1.py $(RUNS)/ms1_*_s* --out $(RESULTS)/ms1
 
 # ================================================================ station 2 "Compression"
+station2:        ## Station 2: teachers from station 1, students +/- KD, CNN teacher, alpha x T, data share, cost, report, paper
+	$(MAKE) best-models ms2 ms2-cnn-teacher ms2-kd-sweep ms2-data ms2-benchmark report-ms2 paper-ms2
+
+ms2:             ## Station 2 main: DeiT-Ti and DeiT-S x SEEDS, without and with distillation from the ViT teacher
+	@t=$(VIT_TEACHER) && echo "ViT teacher: $$t" && for m in $(MS2); do for s in $(SEEDS); do \
+		$(TRAIN) ms2_$${m}_s$$s configs/ms2/$$m.yaml training.seed=$$s || exit 1; \
+		$(TRAIN) ms2_$${m}_distilled_s$$s configs/ms2/$${m}_distilled.yaml training.seed=$$s \
+			distillation.teacher=$(RUNS)/$${t}_s$$s || exit 1; \
+	done; done
+
+ms2-cnn-teacher: ## Station 2: the same students distilled from the best station-1 CNN ("which teacher?")
+	@t=$(CNN_TEACHER) && echo "CNN teacher: $$t" && for m in $(MS2); do for s in $(SEEDS); do \
+		$(TRAIN) ms2_$${m}_cnnkd_s$$s configs/ms2/$${m}_distilled.yaml training.seed=$$s \
+			distillation.teacher=$(RUNS)/$${t}_s$$s || exit 1; \
+	done; done
+
+ms2-kd-sweep:    ## Station 2: distillation weight alpha x temperature T on DeiT-Ti (seed 1)
+	@t=$(VIT_TEACHER) && for a in $(KD_ALPHAS); do for T in $(KD_TEMPS); do \
+		$(TRAIN) ms2_deit_tiny_kd_a$${a}_t$${T}_s1 configs/ms2/deit_tiny_distilled.yaml training.seed=1 \
+			distillation.alpha=$$a distillation.temperature=$$T distillation.teacher=$(RUNS)/$${t}_s1 || exit 1; \
+	done; done
+
+ms2-data:        ## Station 2: DeiT-Ti with 25 % / 50 % of the training images, without and with KD x SEEDS
+	@t=$(VIT_TEACHER) && for f in $(FRACTIONS); do p=$$(echo "$$f" | awk '{printf "%d", $$1 * 100}'); \
+		for s in $(SEEDS); do \
+		$(TRAIN) ms2_deit_tiny_frac$${p}_s$$s configs/ms2/deit_tiny.yaml training.seed=$$s data.train_fraction=$$f || exit 1; \
+		$(TRAIN) ms2_deit_tiny_distilled_frac$${p}_s$$s configs/ms2/deit_tiny_distilled.yaml training.seed=$$s \
+			data.train_fraction=$$f distillation.teacher=$(RUNS)/$${t}_s$$s || exit 1; \
+	done; done
+
+ms2-benchmark:   ## Station 2: parameters, GFLOPs, latency of both teachers and the students (seed 1)
+	$(PYTHON) scripts/benchmark.py $(RUNS)/$(VIT_TEACHER)_s1 $(RUNS)/$(CNN_TEACHER)_s1 \
+		$(RUNS)/ms2_deit_tiny_s1 $(RUNS)/ms2_deit_small_s1
+
+report-ms2:      ## Station 2 report: results/ms2/REPORT.md (+ tables.tex, figures)
+	$(PYTHON) scripts/report_ms2.py --runs-dir $(RUNS) --out $(RESULTS)/ms2
+
 # ================================================================ station 3 "Generalization"
 # ================================================================ optional
 extra:           ## Optional analyses outside the station tasks (configs/extra) x SEEDS
@@ -144,6 +192,9 @@ paper-figures:   ## German, column-sized figures for the paper -> results/paper/
 
 paper:           ## Build the station 1 paper (CVPR 2026 template) -> paper/ms1/main.pdf
 	cd paper/ms1 && $(LATEX)
+
+paper-ms2:       ## Build the station 2 paper (CVPR 2026 template) -> paper/ms2/main.pdf
+	cd paper/ms2 && $(LATEX)
 
 tag:             ## Tag the submitted state, e.g. make tag MS=ms1 (git link in the paper), then git push --tags
 	git tag -a $(MS) -m "Submission $(MS)" && echo "tagged $(MS) - publish with: git push origin $(MS)"

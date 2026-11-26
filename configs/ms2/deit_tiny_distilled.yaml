@@ -1,0 +1,25 @@
+# Station 2 "Compression" - student WITH knowledge distillation (lecture 03; Hinton et al. 2015).
+# DeiT-Ti/16 (5.5 M with our 25-class head, 15.5x smaller than the ViT-B/16 teacher).
+# Teacher: chosen automatically by `make station2` as the station-1 ViT with the best validation
+# accuracy (results/ms1/best_models.json; in our runs LoRA r=4). The student learns from the labels and
+# from the teacher's temperature-softened predictions:
+#     L = alpha * CE(student, y) + (1 - alpha) * T^2 * KL(softmax(t/T) || softmax(s/T))
+# make station2 pairs student seed k with teacher seed k and passes the teacher via --set; the value
+# below is only the fallback for a manual run (any station-1 run directory works).
+name: ms2_deit_tiny_distilled
+model:
+  checkpoint: facebook/deit-tiny-patch16-224
+distillation:
+  teacher: runs/ms1_vit_b16_s1
+  alpha: 0.5
+  temperature: 4.0
+data:
+  augmentation: light
+training:
+  strategy: cosine
+  epochs: 15
+  learning_rate: 1.0e-4
+  batch_size: 64
+  extra:
+    weight_decay: 0.05
+    warmup_ratio: 0.1
