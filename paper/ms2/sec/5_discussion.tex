@@ -11,7 +11,8 @@
   Anteil je wahrer Rasse in \%, Summe über 3 Seeds). Markiert: Pit Bull $\rightarrow$ Staffordshire, der
   häufigste Fehler des Teachers, den DeiT-S durch Distillation verstärkt übernimmt. Rechts: die drei Pit
   Bulls, die Teacher und DeiT-S mit Distillation in mindestens zwei von drei Seeds für Staffordshire Bull
-  Terrier halten, DeiT-S ohne Teacher aber richtig erkennt (Anzahl der Seeds mit dieser Vorhersage).}
+  Terrier halten, DeiT-S ohne Teacher aber richtig erkennt (Anzahl der Seeds mit dieser Vorhersage).
+  Bilder: Oxford-IIIT Pet~\cite{parkhi2012pets}, CC BY-SA 4.0.}
   \label{fig:bully}
 \end{figure*}
 
@@ -49,7 +50,9 @@ konsistent (Teacher und Student sehen dieselben augmentierten Bilder), aber nich
 beendete die Distillations-Läufe nach 6 bis 15 Epochen (beste Epoche 3--13). Drittens übertragen wir nur
 die Ausgabeverteilung, keine Zwischenmerkmale. Dass beide Students gleich viel gewinnen, spricht gegen
 einen Effekt der Kapazitätslücke~\cite{cho2019efficacy}; der größere Abstand von DeiT-Ti zum Teacher
-(5,5\,pp) liegt eher an seiner Kapazität als am Trainingssignal.
+(5,5\,pp) liegt eher an seiner Kapazität als am Trainingssignal. Dass DeiT-S mit Distillation besser
+kalibriert ist, passt zum Lernen aus weichen Zielverteilungen statt aus One-Hot-Labels~\cite{hinton2015distilling}:
+Der Student lernt, auch bei ähnlichen Rassen nicht übermäßig sicher zu sein.
 
 \paragraph{Welche Rassen verlieren die Students?}
 Die Students scheitern an denselben Rassen wie der Teacher (\cref{fig:breeds}), nur stärker: Die vier
@@ -97,15 +100,12 @@ Optimierungsschritte; beide Varianten mit 25\,\% sind schlecht kalibriert (ECE 0
 eher auf Untertraining hindeutet.
 
 \paragraph{Limitationen.}
-Der Datensatz liegt nah an ImageNet; wir destillieren nur Logits, trainieren höchstens 15 Epochen und
-führen den $\alpha\times T$-Sweep mit einem Seed durch. Latenzen sind Einzelmessungen auf einer GPU;
-identische ViT-B/16-Modelle schwankten bei Batchgröße 1 um mehr als 1\,ms. Mit drei Seeds liegt der
-kleinste auflösbare Unterschied bei etwa 0,5\,pp für die Gewinne mit ViT-Teacher und bei 0,8--1,7\,pp für
-die übrigen Bedingungen.
+Der Datensatz liegt nah an ImageNet; wir destillieren nur Logits, trainieren höchstens 15 Epochen, der
+$\alpha\times T$-Sweep hat einen Seed, und Latenzen sind Einzelmessungen (Schwankung bei Batchgröße 1
+über 1\,ms). Mit drei Seeds sind Unterschiede ab etwa 0,5\,pp (ViT-Teacher) bzw. 0,8--1,7\,pp auflösbar.
 
 \paragraph{Fazit und Ausblick.}
 Distillation bringt einen konsistenten, aber kleinen Gewinn von etwa 0,6\,pp; DeiT-S behält 97\,\% der
-Accuracy des Teachers bei viermal weniger Parametern und dreifachem Durchsatz bei Batchgröße 32. Der
-verbleibende Abstand liegt zur Hälfte bei den vier Bully-Rassen; dort hilft Distillation nicht, und der
-Student übernimmt sogar die Verwechslungen des Teachers. Station~3 fragt, ob aufgabenspezifisches Training überhaupt nötig ist, und
-nutzt dafür CLIP ohne Training auf unseren Daten.
+Accuracy des Teachers bei viermal weniger Parametern. Bei den vier Bully-Rassen hilft Distillation nicht,
+der Student übernimmt dort sogar Verwechslungen des Teachers. Station~3 prüft mit CLIP, ob es ganz ohne
+Training auf unseren Daten geht.

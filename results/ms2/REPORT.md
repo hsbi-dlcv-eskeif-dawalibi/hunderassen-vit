@@ -135,6 +135,15 @@ Anteil der Fehler des ViT-Teachers, die der Student mit derselben falschen Rasse
 | American Bulldog | 7.0 | 5.7 | 82.3 | 2.0 | 3.0 |
 | Boxer | 0.7 | 2.0 | 6.7 | 90.2 | 0.3 |
 
+### 7.4 Kalibrierung: ECE ohne und mit Distillation (gepaart je Seed)
+
+| Bedingung | ECE ohne KD | ECE mit KD | Änderung |
+|---|---|---|---|
+| DeiT-Ti mit ViT-Teacher | 0.026, 0.031, 0.037 | 0.027, 0.022, 0.029 | -0.0054 (im Rauschen) |
+| DeiT-Ti mit CNN-Teacher | 0.026, 0.031, 0.037 | 0.038, 0.026, 0.037 | +0.0022 (im Rauschen) |
+| DeiT-S mit ViT-Teacher | 0.034, 0.032, 0.025 | 0.024, 0.017, 0.021 | -0.0098 (> 2·SE) |
+| DeiT-S mit CNN-Teacher | 0.034, 0.032, 0.025 | 0.032, 0.014, 0.028 | -0.0056 (im Rauschen) |
+
 
 ## 8. Hypothesen (automatisch geprüft)
 

@@ -689,6 +689,24 @@ def teacher_transfer_section(df, paths: dict, teachers: dict, cond) -> list[str]
             *md_table(["wahr \\ vorhergesagt", *cols], [(a, *(f"{100 * rows[a][c]:.1f}" for c in cols)) for a in rows]),
             "",
         ]
+    lines += ["### 7.4 Kalibrierung: ECE ohne und mit Distillation (gepaart je Seed)", ""]
+    ece_rows = []
+    for student in STUDENTS.values():
+        for fam in ("ViT", "CNN"):
+            base = df[df.cond == cond(student)].set_index("seed")["ece"].to_dict()
+            kd = df[df.cond == cond(student, fam)].set_index("seed")["ece"].to_dict()
+            if not base or not kd:
+                continue
+            d = paired_differences(base, kd)
+            ece_rows.append(
+                (
+                    f"{student} mit {fam}-Teacher",
+                    ", ".join(f"{base[s]:.3f}" for s in sorted(base)),
+                    ", ".join(f"{kd[s]:.3f}" for s in sorted(kd)),
+                    f"{d['mean']:+.4f} ({'> 2·SE' if d['robust'] else 'im Rauschen'})",
+                )
+            )
+    lines += [*md_table(["Bedingung", "ECE ohne KD", "ECE mit KD", "Änderung"], ece_rows), ""]
     return lines
 
 
