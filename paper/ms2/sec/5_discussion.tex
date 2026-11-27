@@ -4,6 +4,17 @@
 \section{Diskussion}
 \label{sec:discussion}
 
+\begin{figure*}[t]
+  \centering
+  \resultfigure{paper/ms2/bully_verwechslungen.png}{\textwidth}{Verwechslungen der Bully-Rassen}
+  \caption{Links: Verwechslungen unter den vier Bully-Rassen (Zeilen: wahre Rasse, Spalten: Vorhersage;
+  Anteil je wahrer Rasse in \%, Summe über 3 Seeds). Markiert: Pit Bull $\rightarrow$ Staffordshire, der
+  häufigste Fehler des Teachers, den DeiT-S durch Distillation verstärkt übernimmt. Rechts: die drei Pit
+  Bulls, die Teacher und DeiT-S mit Distillation in mindestens zwei von drei Seeds für Staffordshire Bull
+  Terrier halten, DeiT-S ohne Teacher aber richtig erkennt (Anzahl der Seeds mit dieser Vorhersage).}
+  \label{fig:bully}
+\end{figure*}
+
 \paragraph{Hauptbefund.}
 Distillation hilft beiden Students konsistent, aber wenig (etwa 0,6\,pp). DeiT-S behält 97\,\% der
 Accuracy des Teachers bei viermal weniger Parametern; alle Variationen des Aufbaus (Teacher, Temperatur,
@@ -51,17 +62,20 @@ Station~1 auch zweifelhafte Labels fand; ein kleiner Student lernt diese feinen 
 90 Bildern pro Rasse schlechter als der große Teacher.
 
 \paragraph{Was übernimmt der Student vom Teacher?}
-Der Gewinn durch Distillation entsteht bei DeiT-S ganz außerhalb der Bully-Rassen: Dort sinkt die Zahl der
-Fehler über drei Seeds von 262 auf 217, bei den Bully-Rassen bleibt sie gleich (280 und 282).
-Außerdem verschiebt Distillation die Fehler in Richtung des Teachers. Ohne Teacher verwechselt DeiT-S
-in 38 von 300 Vorhersagen (3 Seeds mit je 100 Bildern) einen Basset Hound mit einem Beagle, mit Teacher
-in 25 (Teacher selbst: 15); Beagle und Basset Hound gewinnen dadurch 3,8 und 3,7\,pp F1. Andererseits
-übernimmt DeiT-S den Hauptfehler des Teachers: Pit Bull $\rightarrow$ Staffordshire steigt von 67 auf 87
-von 300 Vorhersagen (Teacher: 62), und der F1-Wert des Pit Bull sinkt um 5,8\,pp. Die weichen Vorhersagen
-des Teachers übertragen also nicht nur Wissen über ähnliche Rassen, sondern auch seine
-Verwechslungen. Bei DeiT-Ti zeigt sich dieses Muster nicht; die Änderungen je
-Rasse der beiden Students hängen nicht zusammen (Korrelation $-0{,}02$). Einzelne Rassen mit etwa 100
-Testbildern, bei denen ein Bild etwa einen Punkt F1 ausmacht, sollten daher nicht überinterpretiert werden.
+Der Gewinn durch Distillation entsteht außerhalb der Bully-Rassen: Bei den übrigen 21 Rassen sinkt die
+Zahl der Fehler in jedem der drei Seeds, bei DeiT-S von 89, 89 und 84 auf 80, 69 und 68; bei den
+Bully-Rassen ändert sie sich nicht einheitlich (91, 101, 88 gegenüber 81, 101, 100). Gleichzeitig wird
+der Student dem Teacher ähnlicher, auch in dessen Fehlern. Wir zählen, wie viele Fehler des Teachers
+der Student mit derselben falschen Rasse wiederholt: Bei DeiT-Ti steigt dieser Anteil durch
+Distillation von 46 auf 53\,\% ($+6{,}6\pm1{,}6$\,pp gepaart, mehr als zwei Standardfehler), bei DeiT-S
+von 54 auf 60\,\%, dort aber nur in einem der drei Seeds. Am deutlichsten zeigt sich das beim Hauptfehler
+des Teachers (\cref{fig:bully}): Er hält 21\,\% der Pit Bulls für Staffordshire Bull Terrier; DeiT-S ohne
+Teacher tut das bei 22\,\%, mit Teacher bei 29\,\%, und zwar in jedem Seed (19, 30, 18 gegenüber 23, 38,
+26 von 100 Bildern). Mit Distillation sagt DeiT-S insgesamt öfter \glqq Staffordshire\grqq{} und wird
+damit bei dieser Rasse besser (Recall 66 $\rightarrow$ 73\,\%), beim Pit Bull aber schlechter. Die weichen
+Vorhersagen übertragen also nicht nur, welche Rassen sich ähneln, sondern auch die Vorliebe des Teachers
+innerhalb eines ähnlichen Paars. Bei Rassen, die schon der Teacher verwechselt, gleicht Distillation den
+Student daher eher an den Teacher an, statt ihn zu verbessern.
 
 \paragraph{Lohnt sich die Kompression? (Q3)}
 Der Accuracy-Teil von Q3 ist bestätigt: DeiT-S mit Distillation liegt 2,80\,pp unter dem Teacher bei

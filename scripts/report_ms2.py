@@ -30,6 +30,13 @@ from pathlib import Path
 
 import _bootstrap  # noqa: F401
 
+from animal_vit.distillation_analysis import (
+    BULLY_BREEDS,
+    confusion_rows,
+    errors_inside_outside,
+    paired_differences,
+    repeated_teacher_errors,
+)
 from animal_vit.paths import RESULTS_DIR, RUNS_DIR
 from animal_vit.report_tools import (
     STYLES,
@@ -503,6 +510,8 @@ def main() -> None:
         ax.set(xlabel="Δ F1 with KD (pp)", title="DeiT-Ti: per-breed F1 change through distillation")
         save(fig, args.out / "per_breed_kd_gain.png")
 
+    lines += teacher_transfer_section(df, paths, teachers, cond)
+
     # ------------------------------------------------------------------ curves
     curve_runs = [
         paths[n]
@@ -589,6 +598,98 @@ def main() -> None:
     ]
     (args.out / "REPORT.md").write_text("\n".join(lines) + "\n")
     print(f"wrote {args.out / 'REPORT.md'}")
+
+
+def _predictions(run: Path):
+    """``(true, predicted)`` class names of a run's ``predictions.csv`` (``None`` if missing)."""
+    import pandas as pd
+
+    path = run / "predictions.csv"
+    if not path.exists():
+        return None
+    d = pd.read_csv(path)
+    return list(d["true"]), list(d["predicted"])
+
+
+def teacher_transfer_section(df, paths: dict, teachers: dict, cond) -> list[str]:
+    """Report section 7.1-7.3: per image, what does a student take over from the ViT teacher?
+
+    Paired by seed (student seed k vs. teacher seed k, both on the same test images): how many of the
+    teacher's errors the student repeats, where the distillation gain comes from (bully breeds vs. the
+    rest) and the confusions among the bully breeds.
+    """
+    vit = teachers.get("vit")
+    if not vit:
+        return []
+    lines = ["", "### 7.1 Übernimmt der Student die Fehler des Teachers? (gepaart je Seed)", ""]
+    teacher_preds = {int(s): _predictions(Path(p)) for s, p in vit["runs"].items()}
+
+    def seed_preds(c):
+        out = {}
+        for _, r in df[df.cond == c].iterrows():
+            if r.run in paths and (p := _predictions(paths[r.run])) is not None:
+                out[int(r.seed)] = p
+        return out
+
+    table, split_rows = [], []
+    for student in STUDENTS.values():
+        base, kd = seed_preds(cond(student)), seed_preds(cond(student, "ViT"))
+        rep = {}
+        for name, preds in (("ohne", base), ("mit", kd)):
+            rep[name] = {
+                s: 100 * repeated_teacher_errors(t[0], teacher_preds[s][1], t[1])
+                for s, t in preds.items()
+                if teacher_preds.get(s)
+            }
+        if not rep["ohne"] or not rep["mit"]:
+            continue
+        d = paired_differences(rep["ohne"], rep["mit"])
+        table.append(
+            (
+                student,
+                ", ".join(f"{rep['ohne'][s]:.1f}" for s in sorted(rep["ohne"])),
+                ", ".join(f"{rep['mit'][s]:.1f}" for s in sorted(rep["mit"])),
+                f"{d['mean']:+.1f} ± {d['std']:.1f} pp ({'> 2·SE' if d['robust'] else 'im Rauschen'})",
+            )
+        )
+        for name, preds in (("ohne Distillation", base), ("mit ViT-Teacher", kd)):
+            parts = [errors_inside_outside(t, p, BULLY_BREEDS) for _, (t, p) in sorted(preds.items())]
+            split_rows.append(
+                (
+                    f"{student} {name}",
+                    ", ".join(str(i) for i, _ in parts),
+                    ", ".join(str(o) for _, o in parts),
+                )
+            )
+    lines += [
+        "Anteil der Fehler des ViT-Teachers, die der Student mit derselben falschen Rasse wiederholt (%, je Seed).",
+        "",
+        *md_table(["Student", "ohne Distillation", "mit ViT-Teacher", "Änderung (gepaart)"], table),
+        "",
+        "### 7.2 Wo entsteht der Gewinn? Fehler auf den Bully-Rassen und auf den übrigen 21 Rassen (je Seed)",
+        "",
+        *md_table(["Modell", "Fehler Bully-Rassen", "Fehler übrige Rassen"], split_rows),
+        "",
+        "### 7.3 Verwechslungen unter den Bully-Rassen (Summe über die Seeds, Anteil je wahrer Rasse in %)",
+        "",
+    ]
+    models = [("ViT-Teacher", teacher_preds)]
+    students = (("ohne KD", cond("DeiT-S")), ("mit KD", cond("DeiT-S", "ViT")))
+    models += [(f"DeiT-S {n}", seed_preds(c)) for n, c in students]
+    for name, preds in models:
+        true = [y for _, (t, _) in sorted(preds.items()) for y in t]
+        pred = [y for _, (_, p) in sorted(preds.items()) for y in p]
+        if not true:
+            continue
+        rows = confusion_rows(true, pred, BULLY_BREEDS)
+        cols = [*BULLY_BREEDS, "andere"]
+        lines += [
+            f"**{name}**",
+            "",
+            *md_table(["wahr \\ vorhergesagt", *cols], [(a, *(f"{100 * rows[a][c]:.1f}" for c in cols)) for a in rows]),
+            "",
+        ]
+    return lines
 
 
 def compare_gains(a, b) -> str:

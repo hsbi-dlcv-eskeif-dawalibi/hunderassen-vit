@@ -293,6 +293,109 @@ def per_breed(runs_dir: Path, best_json: Path, out: Path) -> None:
     _save(fig, out)
 
 
+SHORT_BULLY = {
+    "American Pit Bull Terrier": "Pit Bull",
+    "Staffordshire Bull Terrier": "Staffordsh.",
+    "American Bulldog": "Am. Bulldog",
+    "Boxer": "Boxer",
+    "andere": "andere",
+}
+
+
+def _seed_predictions(runs_dir: Path, group: str) -> dict[int, tuple[list[str], list[str]]]:
+    """``{seed: (true, predicted)}`` from ``predictions.csv`` of every seed of ``group``."""
+    import pandas as pd
+
+    out = {}
+    for path in sorted(runs_dir.glob(f"{group}_s[0-9]/predictions.csv")):
+        d = pd.read_csv(path)
+        out[int(path.parent.name.rsplit("_s", 1)[1])] = (list(d["true"]), list(d["predicted"]))
+    return out
+
+
+def _test_image_paths() -> list[Path]:
+    """Paths of the dog test images in the order of ``predictions.csv`` (same loader as training)."""
+    from animal_vit.data import _PetsSource
+    from animal_vit.paths import PETS_DIR
+
+    source = _PetsSource(PETS_DIR, "test", False, "dogs")
+    return [Path(source.base._images[pos]) for pos in source.positions]
+
+
+def bully_confusions(runs_dir: Path, best_json: Path, out: Path, n_examples: int = 3) -> None:
+    """Top: confusions among the bully breeds (teacher, DeiT-S without / with distillation, summed over
+    the seeds, share per true breed). Bottom: Pit Bulls that the teacher and the distilled DeiT-S call
+    Staffordshire (at least two of three seeds each) while DeiT-S without teacher gets them right."""
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from PIL import Image
+
+    from animal_vit.distillation_analysis import BULLY_BREEDS, confusion_rows
+
+    teacher = json.loads(best_json.read_text())["vit"]["group"]
+    models = [
+        ("ViT-Teacher", _seed_predictions(runs_dir, teacher)),
+        ("DeiT-S ohne Distillation", _seed_predictions(runs_dir, "ms2_deit_small")),
+        ("DeiT-S mit ViT-Teacher", _seed_predictions(runs_dir, "ms2_deit_small_distilled")),
+    ]
+    cols = [*BULLY_BREEDS, "andere"]
+    fig = plt.figure(figsize=(2 * COLUMN + 0.33, 1.95))
+    grid = fig.add_gridspec(1, 7, width_ratios=[1, 1, 1, 0.12, 1, 1, 1], wspace=0.16,
+                            left=0.07, right=0.995, top=0.9, bottom=0.3)  # fmt: skip
+    for k, (name, preds) in enumerate(models):
+        true = [y for _, (t, _) in sorted(preds.items()) for y in t]
+        pred = [y for _, (_, p) in sorted(preds.items()) for y in p]
+        rows = confusion_rows(true, pred, BULLY_BREEDS)
+        m = np.array([[100 * rows[a][c] for c in cols] for a in BULLY_BREEDS])
+        ax = fig.add_subplot(grid[0, k])
+        ax.imshow(m, cmap="Blues", vmin=0, vmax=100, aspect="auto")
+        for i in range(m.shape[0]):
+            for j in range(m.shape[1]):
+                v = m[i, j]
+                color = "white" if v > 55 else INK
+                weight = "bold" if (i, j) == (0, 1) else "normal"
+                ax.text(j, i, f"{v:.0f}", ha="center", va="center", fontsize=5.2, color=color, fontweight=weight)
+        ax.add_patch(plt.Rectangle((0.5, -0.5), 1, 1, fill=False, edgecolor="#eb6834", lw=1.1))
+        ax.set_title(name, fontsize=6, color=INK, pad=3)
+        ax.set_xticks(range(len(cols)), [SHORT_BULLY[c] for c in cols], rotation=60, ha="right", fontsize=4.8)
+        ax.set_yticks(range(len(BULLY_BREEDS)), [SHORT_BULLY[a] for a in BULLY_BREEDS] if k == 0 else [], fontsize=5)
+        ax.tick_params(length=0)
+        ax.grid(False)
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+
+    # example images: teacher and distilled student say Staffordshire, the student alone says Pit Bull
+    pit, staff = BULLY_BREEDS[0], BULLY_BREEDS[1]
+    t, s, kd = models[0][1], models[1][1], models[2][1]
+    paths = _test_image_paths()
+    true = next(iter(t.values()))[0]
+    chosen = []
+    for i, y in enumerate(true):
+        if y != pit:
+            continue
+        votes_t = sum(p[1][i] == staff for p in t.values())
+        votes_s = sum(p[1][i] == pit for p in s.values())
+        votes_kd = sum(p[1][i] == staff for p in kd.values())
+        if votes_t >= 2 and votes_kd >= 2 and votes_s >= 2:
+            chosen.append((i, votes_t, votes_s, votes_kd))
+    for k, (i, votes_t, votes_s, votes_kd) in enumerate(chosen[:n_examples]):
+        ax = fig.add_subplot(grid[0, 4 + k])
+        image = Image.open(paths[i]).convert("RGB")
+        side = min(image.size)
+        left, top = (image.width - side) // 2, (image.height - side) // 2
+        ax.imshow(image.crop((left, top, left + side, top + side)).resize((256, 256)))
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.set_xlabel(
+            f"Teacher: Staffordsh. {votes_t}/3\nDeiT-S: Pit Bull {votes_s}/3\nDeiT-S + KD: Staffordsh. {votes_kd}/3",
+            fontsize=5.2, color=INK, labelpad=3,
+        )  # fmt: skip
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+    fig.savefig(out, dpi=400)
+    plt.close(fig)
+
+
 def curves(runs_dir: Path, out: Path) -> None:
     """Validation accuracy per epoch of both students with and without distillation (mean over the seeds)."""
     import matplotlib.pyplot as plt
@@ -342,6 +445,7 @@ def main() -> None:
     sweep_and_data(runs_csv, args.out / "parameter_daten.png")
     per_breed(args.runs, best, args.out / "f1_je_rasse.png")
     curves(args.runs, args.out / "lernkurven.png")
+    bully_confusions(args.runs, best, args.out / "bully_verwechslungen.png")
     print("figures written to", args.out)
 
 

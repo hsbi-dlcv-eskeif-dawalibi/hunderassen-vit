@@ -88,6 +88,54 @@ Größte Gewinne: Pomeranian (+3.8 pp), Staffordshire Bull Terrier (+2.7 pp), En
 
 Größte Verluste: German Shorthaired (-2.9 pp), Miniature Pinscher (-1.1 pp), Wheaten Terrier (-0.9 pp), Boxer (-0.8 pp), Havanese (-0.8 pp)
 
+### 7.1 Übernimmt der Student die Fehler des Teachers? (gepaart je Seed)
+
+Anteil der Fehler des ViT-Teachers, die der Student mit derselben falschen Rasse wiederholt (%, je Seed).
+
+| Student | ohne Distillation | mit ViT-Teacher | Änderung (gepaart) |
+|---|---|---|---|
+| DeiT-Ti | 52.0, 42.9, 43.6 | 60.2, 49.5, 48.5 | +6.6 ± 1.6 pp (> 2·SE) |
+| DeiT-S | 50.0, 59.3, 53.5 | 69.4, 57.1, 52.5 | +5.4 ± 12.1 pp (im Rauschen) |
+
+### 7.2 Wo entsteht der Gewinn? Fehler auf den Bully-Rassen und auf den übrigen 21 Rassen (je Seed)
+
+| Modell | Fehler Bully-Rassen | Fehler übrige Rassen |
+|---|---|---|
+| DeiT-Ti ohne Distillation | 89, 112, 111 | 155, 151, 123 |
+| DeiT-Ti mit ViT-Teacher | 100, 121, 95 | 126, 140, 118 |
+| DeiT-S ohne Distillation | 91, 101, 88 | 89, 89, 84 |
+| DeiT-S mit ViT-Teacher | 81, 101, 100 | 80, 69, 68 |
+
+### 7.3 Verwechslungen unter den Bully-Rassen (Summe über die Seeds, Anteil je wahrer Rasse in %)
+
+**ViT-Teacher**
+
+| wahr \ vorhergesagt | American Pit Bull Terrier | Staffordshire Bull Terrier | American Bulldog | Boxer | andere |
+|---|---|---|---|---|---|
+| American Pit Bull Terrier | 69.3 | 20.7 | 8.0 | 2.0 | 0.0 |
+| Staffordshire Bull Terrier | 10.1 | 81.6 | 6.0 | 1.1 | 1.1 |
+| American Bulldog | 1.3 | 0.3 | 94.3 | 3.3 | 0.7 |
+| Boxer | 0.0 | 1.0 | 5.1 | 93.9 | 0.0 |
+
+**DeiT-S ohne KD**
+
+| wahr \ vorhergesagt | American Pit Bull Terrier | Staffordshire Bull Terrier | American Bulldog | Boxer | andere |
+|---|---|---|---|---|---|
+| American Pit Bull Terrier | 64.0 | 22.3 | 11.7 | 0.3 | 1.7 |
+| Staffordshire Bull Terrier | 16.1 | 66.3 | 11.6 | 2.6 | 3.4 |
+| American Bulldog | 3.7 | 8.7 | 84.0 | 2.0 | 1.7 |
+| Boxer | 0.3 | 1.7 | 8.1 | 88.6 | 1.3 |
+
+**DeiT-S mit KD**
+
+| wahr \ vorhergesagt | American Pit Bull Terrier | Staffordshire Bull Terrier | American Bulldog | Boxer | andere |
+|---|---|---|---|---|---|
+| American Pit Bull Terrier | 57.3 | 29.0 | 10.7 | 1.0 | 2.0 |
+| Staffordshire Bull Terrier | 11.6 | 73.0 | 9.7 | 4.1 | 1.5 |
+| American Bulldog | 7.0 | 5.7 | 82.3 | 2.0 | 3.0 |
+| Boxer | 0.7 | 2.0 | 6.7 | 90.2 | 0.3 |
+
+
 ## 8. Hypothesen (automatisch geprüft)
 
 - **Q1** Distillation verbessert beide Students: DeiT-Ti bestätigt, DeiT-S bestätigt.
