@@ -65,7 +65,15 @@ schneller (\cref{tab:models}).
 Die Reihenfolge der Rassen ist bei allen Modellen fast gleich (Korrelation der F1-Werte von Teacher und
 DeiT-S mit Distillation: 0,99). Bei den vier Bully-Rassen liegt DeiT-S mit Distillation im F1-Wert im
 Mittel 9,6\,pp unter dem Teacher, bei den übrigen 21 Rassen 1,6\,pp. Von den 209 zusätzlichen Fehlern
-gegenüber dem Teacher (3 Seeds) entfallen 106 auf die Bully-Rassen, die 16\,\% der Testbilder stellen. Die Verwechslungen unter diesen vier Rassen zeigt \cref{fig:bully}.
+gegenüber dem Teacher (3 Seeds) entfallen 106 auf die Bully-Rassen, die 16\,\% der Testbilder stellen. Die Verwechslungen unter diesen vier Rassen zeigt \cref{fig:bully}, rechts an drei echten Bildern.
+Beim Boxer (links) liegt DeiT-S allein in allen Seeds daneben (American Bulldog); mit den weichen Zielen
+des Teachers erkennt er ihn sicher (0,89). So eindeutig hilft Distillation bei 6 Testbildern. Beim Pit Bull
+(Mitte) ist es umgekehrt: Der Teacher sagt sicher \glqq Staffordshire\grqq{} (0,86), DeiT-S allein liegt
+richtig, mit Distillation übernimmt er den Fehler; das passiert so eindeutig nur bei einem Bild. Den weißen
+Boxer (rechts) halten alle fünf Modelle mit 0,93 bis 0,99 für einen American Bulldog. Vermutlich wiegt hier
+die Fellfarbe schwerer als die Kopfform: American Bulldogs sind überwiegend weiß, Boxer meist rehbraun oder gestromt; belegen
+lässt sich das ohne Erklärungskarten nicht. Solche Bilder, an denen alle Modelle gleich scheitern, gibt es
+12; hier kann auch ein Teacher nichts weitergeben.
 
 \begin{figure}[t]
   \centering
@@ -81,9 +89,9 @@ gegenüber dem Teacher (3 Seeds) entfallen 106 auf die Bully-Rassen, die 16\,\% 
   \resultfigure{paper/ms2/bully_verwechslungen.png}{\textwidth}{Verwechslungen der Bully-Rassen}
   \caption{Links: Verwechslungen unter den vier Bully-Rassen (Zeilen: wahre Rasse, Spalten: Vorhersage;
   Anteil je wahrer Rasse in \%, Summe über 3 Seeds). Markiert: Pit Bull $\rightarrow$ Staffordshire, der
-  häufigste Fehler des Teachers, den DeiT-S durch Distillation verstärkt übernimmt. Rechts: die drei Pit
-  Bulls, die Teacher und DeiT-S mit Distillation in mindestens zwei von drei Seeds für Staffordshire Bull
-  Terrier halten, DeiT-S ohne Teacher aber richtig erkennt (Anzahl der Seeds mit dieser Vorhersage).
-  Bilder: Oxford-IIIT Pet~\cite{parkhi2012pets}, CC BY-SA 4.0.}
+  häufigste Fehler des Teachers, den DeiT-S mit Distillation verstärkt übernimmt. Rechts: drei echte
+  Testbilder, nach festen Regeln ausgewählt (alle Seeds einig, höchste Konfidenz): Vorhersage jedes Modells
+  (Mehrheit über 3 Seeds, $^*$ = nur 2 von 3) und mittlere Konfidenz. Bilder: Oxford-IIIT
+  Pet~\cite{parkhi2012pets}, CC BY-SA 4.0.}
   \label{fig:bully}
 \end{figure*}

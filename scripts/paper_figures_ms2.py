@@ -319,10 +319,75 @@ def _seed_predictions(runs_dir: Path, group: str) -> dict[int, tuple[list[str], 
     return out
 
 
-def bully_confusions(runs_dir: Path, best_json: Path, out: Path, n_examples: int = 3) -> None:
-    """Top: confusions among the bully breeds (teacher, DeiT-S without / with distillation, summed over
-    the seeds, share per true breed). Bottom: Pit Bulls that the teacher and the distilled DeiT-S call
-    Staffordshire (at least two of three seeds each) while DeiT-S without teacher gets them right."""
+CASE_MODELS = (
+    ("Teacher", None),
+    ("DeiT-S", "ms2_deit_small"),
+    ("DeiT-S+KD", "ms2_deit_small_distilled"),
+    ("DeiT-Ti", "ms2_deit_tiny"),
+    ("DeiT-Ti+KD", "ms2_deit_tiny_distilled"),
+)
+RIGHT, WRONG = "#1a7a50", "#c0392b"
+
+
+def _seed_tables(runs_dir: Path, group: str) -> list:
+    import pandas as pd
+
+    return [pd.read_csv(p) for p in sorted(runs_dir.glob(f"{group}_s[0-9]/predictions.csv"))]
+
+
+def _vote(runs_dir: Path, group: str, i: int) -> tuple[str, int, int, float]:
+    """Majority prediction of ``group`` for test image ``i``: label, seeds with it, seeds, mean confidence."""
+    from collections import Counter
+
+    tables = _seed_tables(runs_dir, group)
+    preds = [t.predicted[i] for t in tables]
+    label, votes = Counter(preds).most_common(1)[0]
+    conf = sum(t.confidence[i] for t in tables if t.predicted[i] == label) / votes
+    return label, votes, len(tables), conf
+
+
+def example_cases(runs_dir: Path, teacher: str, labels: list) -> tuple[list, dict]:
+    """Three bully test images, chosen by rule (not by hand), all seeds agreeing:
+
+    1. distillation helps: teacher and DeiT-S + KD right, DeiT-S alone wrong;
+    2. distillation copies a teacher error: teacher and DeiT-S + KD give the same wrong breed, DeiT-S right;
+    3. all five models give the same wrong breed (true breed not Pit Bull, to show a second confusion).
+    Within a rule the image with the highest mean confidence of the decisive model is taken. ``counts`` are
+    the numbers of test images per rule over all 25 breeds.
+    """
+    import numpy as np
+
+    tab = {name: _seed_tables(runs_dir, group or teacher) for name, group in CASE_MODELS}
+    true = np.array(labels)
+    pred = {m: np.array([t.predicted for t in ts]) for m, ts in tab.items()}
+    conf = {m: np.array([t.confidence for t in ts]).mean(0) for m, ts in tab.items()}
+    right = {m: (p == true).all(0) for m, p in pred.items()}
+    wrong = {m: (p != true).all(0) for m, p in pred.items()}
+    same = {m: (p == p[0]).all(0) for m, p in pred.items()}
+    teach = pred["Teacher"][0]
+    helps = right["Teacher"] & wrong["DeiT-S"] & right["DeiT-S+KD"]
+    copies = wrong["Teacher"] & same["Teacher"] & right["DeiT-S"] & (pred["DeiT-S+KD"] == teach).all(0)
+    all_wrong = np.all([wrong[m] & same[m] & (pred[m][0] == teach) for m in pred], axis=0)
+    bully = np.isin(true, BULLY_BREEDS)
+    rules = [
+        ("Distillation hilft", helps, "DeiT-S+KD", np.ones_like(bully)),
+        ("Teacher-Fehler übernommen", copies, "Teacher", np.ones_like(bully)),
+        ("alle Modelle irren", all_wrong, "Teacher", true != BULLY_BREEDS[0]),
+    ]
+    cases = []
+    for title, mask, decisive, extra in rules:
+        idx = np.flatnonzero(mask & bully & extra)
+        if len(idx) == 0:
+            raise ValueError(f"no test image for the rule {title!r}")
+        cases.append((title, int(idx[np.argmax(conf[decisive][idx])])))
+    counts = {title: int(mask.sum()) for title, mask, _, _ in rules}
+    return cases, counts
+
+
+def bully_confusions(runs_dir: Path, best_json: Path, out: Path) -> None:
+    """Left: confusions among the bully breeds (teacher, DeiT-S without / with distillation, summed over
+    the seeds, share per true breed). Right: three real test images chosen by ``example_cases`` with the
+    prediction of every model (majority over the seeds, seeds with that prediction, mean confidence)."""
     import matplotlib.pyplot as plt
     import numpy as np
     from PIL import Image
@@ -332,13 +397,13 @@ def bully_confusions(runs_dir: Path, best_json: Path, out: Path, n_examples: int
     teacher = json.loads(best_json.read_text())["vit"]["group"]
     models = [
         ("ViT-Teacher", _seed_predictions(runs_dir, teacher)),
-        ("DeiT-S ohne Distillation", _seed_predictions(runs_dir, "ms2_deit_small")),
+        ("DeiT-S ohne Teacher", _seed_predictions(runs_dir, "ms2_deit_small")),
         ("DeiT-S mit ViT-Teacher", _seed_predictions(runs_dir, "ms2_deit_small_distilled")),
     ]
     cols = [*BULLY_BREEDS, "andere"]
-    fig = plt.figure(figsize=(2 * COLUMN + 0.33, 1.95))
-    grid = fig.add_gridspec(1, 7, width_ratios=[1, 1, 1, 0.12, 1, 1, 1], wspace=0.16,
-                            left=0.07, right=0.995, top=0.9, bottom=0.3)  # fmt: skip
+    fig = plt.figure(figsize=(2 * COLUMN + 0.33, 2.35))
+    grid = fig.add_gridspec(1, 7, width_ratios=[1, 1, 1, 0.1, 1.25, 1.25, 1.25], wspace=0.2,
+                            left=0.07, right=0.995, top=0.86, bottom=0.33)  # fmt: skip
     for k, (name, preds) in enumerate(models):
         true = [y for _, (t, _) in sorted(preds.items()) for y in t]
         pred = [y for _, (_, p) in sorted(preds.items()) for y in p]
@@ -361,24 +426,10 @@ def bully_confusions(runs_dir: Path, best_json: Path, out: Path, n_examples: int
         for spine in ax.spines.values():
             spine.set_visible(False)
 
-    # example images: teacher and distilled student say Staffordshire, the student alone says Pit Bull
-    pit, staff = BULLY_BREEDS[0], BULLY_BREEDS[1]
-    t, s, kd = models[0][1], models[1][1], models[2][1]
+    # three real test images: what each model predicts in each seed (majority label, seeds, mean confidence)
     paths, labels = pets_test_images()
-    true = next(iter(t.values()))[0]
-    if labels != list(true):  # predictions.csv must follow the order of the test loader
-        raise ValueError("test images and predictions.csv do not match")
-    n_t, n_s, n_kd = len(t), len(s), len(kd)
-    chosen = []
-    for i, y in enumerate(true):
-        if y != pit:
-            continue
-        votes_t = sum(p[1][i] == staff for p in t.values())
-        votes_s = sum(p[1][i] == pit for p in s.values())
-        votes_kd = sum(p[1][i] == staff for p in kd.values())
-        if votes_t >= 2 and votes_kd >= 2 and votes_s >= 2:
-            chosen.append((i, votes_t, votes_s, votes_kd))
-    for k, (i, votes_t, votes_s, votes_kd) in enumerate(chosen[:n_examples]):
+    cases, counts = example_cases(runs_dir, teacher, labels)
+    for k, (title, i) in enumerate(cases):
         ax = fig.add_subplot(grid[0, 4 + k])
         image = Image.open(paths[i]).convert("RGB")
         side = min(image.size)
@@ -386,13 +437,21 @@ def bully_confusions(runs_dir: Path, best_json: Path, out: Path, n_examples: int
         ax.imshow(image.crop((left, top, left + side, top + side)).resize((256, 256)))
         ax.set_xticks([])
         ax.set_yticks([])
-        ax.set_xlabel(
-            f"Teacher: Staffordsh. {votes_t}/{n_t}\nDeiT-S: Pit Bull {votes_s}/{n_s}\n"
-            f"DeiT-S + KD: Staffordsh. {votes_kd}/{n_kd}",
-            fontsize=5.2, color=INK, labelpad=3,
-        )  # fmt: skip
         for spine in ax.spines.values():
             spine.set_visible(False)
+        ax.set_title(f"{title}\nwahr: {SHORT_BULLY.get(labels[i], labels[i])}", fontsize=5.6, color=INK, pad=3)
+        for row, (name, group) in enumerate(CASE_MODELS):
+            label, votes, n, conf = _vote(runs_dir, group if group else teacher, i)
+            right = label == labels[i]
+            ax.text(0.0, -0.08 - 0.135 * row, name, transform=ax.transAxes, ha="left", va="top", fontsize=4.6,
+                    color=INK)  # fmt: skip
+            mark = "✓" if right else "✗"
+            seeds = "" if votes == n else "*"  # * = majority only (not all seeds agree)
+            style = {"transform": ax.transAxes, "va": "top", "fontsize": 4.6, "color": RIGHT if right else WRONG,
+                     "fontweight": "bold" if right else "normal"}  # fmt: skip
+            ax.text(0.37, -0.08 - 0.135 * row, f"{mark} {SHORT_BULLY.get(label, label)}{seeds}", ha="left", **style)
+            ax.text(1.0, -0.08 - 0.135 * row, f"{conf:.2f}".replace(".", ","), ha="right", **style)
+    print("example cases (images, all 25 breeds):", counts)
     fig.savefig(out, dpi=400)
     plt.close(fig)
 
