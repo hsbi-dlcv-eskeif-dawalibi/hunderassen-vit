@@ -43,6 +43,23 @@ SCHEDULERS = {"fixed": None, "linear": "linear", "cosine": "cosine", "constant":
 
 
 # ---------------------------------------------------------------- Trainer
+def distillation_loss(hard_loss, student_logits, teacher_logits, alpha: float, temperature: float):
+    """``alpha * CE + (1 - alpha) * T^2 * KL(softmax(t/T) || softmax(s/T))`` (Hinton et al. 2015).
+
+    ``hard_loss`` is the cross entropy with the labels; the KL term compares the temperature-softened
+    student and teacher distributions. The factor ``T^2`` keeps the gradient scale of the soft term
+    independent of ``T``. ``alpha = 1`` gives plain cross entropy.
+    """
+    import torch.nn.functional as F
+
+    kl = F.kl_div(
+        F.log_softmax(student_logits / temperature, dim=-1),
+        F.softmax(teacher_logits / temperature, dim=-1),
+        reduction="batchmean",
+    )
+    return alpha * hard_loss + (1.0 - alpha) * temperature**2 * kl
+
+
 def _trainer_class():
     from transformers import Trainer
 
@@ -93,13 +110,9 @@ def _trainer_class():
                     if next(self.teacher.parameters()).device != inputs["pixel_values"].device:
                         self.teacher.to(inputs["pixel_values"].device)
                     teacher_logits = self.teacher(pixel_values=self.teacher_norm(inputs["pixel_values"])).logits
-                t = self.distill_temperature
-                kl = F.kl_div(
-                    F.log_softmax(outputs.logits / t, dim=-1),
-                    F.softmax(teacher_logits / t, dim=-1),
-                    reduction="batchmean",
+                loss = distillation_loss(
+                    loss, outputs.logits, teacher_logits, self.distill_alpha, self.distill_temperature
                 )
-                loss = self.distill_alpha * loss + (1.0 - self.distill_alpha) * (t * t) * kl
 
             if self.output_entropy_lambda:
                 log_probs = F.log_softmax(outputs.logits, dim=-1)
@@ -294,9 +307,12 @@ def run_experiment(cfg: ExperimentConfig) -> dict:
 
     teacher_kwargs: dict[str, Any] = {}
     if cfg.distillation.teacher:
-        teacher, _, teacher_classes, (_, t_mean, t_std) = load_run(cfg.distillation.teacher)
+        teacher, _, teacher_classes, (t_size, t_mean, t_std) = load_run(cfg.distillation.teacher)
         if teacher_classes != class_names:
             raise ValueError("Teacher was trained on different classes")
+        if t_size != size:
+            # Only the normalisation is converted; a different input size would silently be wrong.
+            raise ValueError(f"Teacher expects {t_size}px images, the student {size}px")
         for p in teacher.parameters():
             p.requires_grad = False
         teacher_kwargs = dict(

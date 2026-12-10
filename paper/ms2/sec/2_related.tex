@@ -13,6 +13,14 @@ Accuracy verbessert, und Beyer \etal~\cite{beyer2022knowledge} finden, dass Dist
 funktioniert, wenn sie geduldig (lange Trainingspläne) und konsistent ist (Teacher und Student sehen
 dieselbe augmentierte Ansicht).
 
+\paragraph{Was Distillation überträgt.}
+Neben den Ausgaben kann ein Student auch Zwischenmerkmale des Teachers nachbilden; FitNets~\cite{romero2015fitnets}
+nutzen solche \glqq Hints\grqq{}, um schmalere und tiefere Students zu trainieren. Weiche Zielverteilungen
+wirken außerdem auf die Kalibrierung: Müller \etal~\cite{muller2019labelsmoothing} zeigen, dass weiche
+Labels (Label Smoothing) Netze besser kalibrieren, ein so trainierter Teacher aber schlechter destilliert,
+weil die Information über ähnliche Klassen verloren geht. Beides ist für uns relevant, weil wir nur Logits
+übertragen und prüfen, wie sich Kalibrierung und Verwechslungen ähnlicher Rassen durch den Teacher ändern.
+
 \paragraph{Kompakte Vision Transformer.}
 DeiT~\cite{touvron2021deit} trainiert ViTs dateneffizient und destilliert sie über ein
 Distillation-Token aus einem CNN-Teacher; TinyViT~\cite{wu2022tinyvit} destilliert schon während des
@@ -28,7 +36,9 @@ Quantisierung sind ergänzend und ließen sich anschließend auf den Student anw
 
 \paragraph{Feinkörnige Hunderassen und Vorarbeit.}
 Oxford-IIIT Pet~\cite{parkhi2012pets} und Stanford Dogs~\cite{khosla2011dogs} sind Standard-Benchmarks
-für feinkörnige Klassifikation; die Rassen unterscheiden sich oft nur in Details von Kopf, Fell und Körperbau. Unsere Teacher stammen aus Station~1 dieses Projekts, die ViT-B/16 mit
+für feinkörnige Klassifikation; die Rassen unterscheiden sich oft nur in Details von Kopf, Fell und Körperbau.
+Feinkörnige Aufgaben sind schwer, weil sich Klassen untereinander wenig, Bilder einer Klasse aber stark
+unterscheiden~\cite{wei2022finegrained}; gerade hier sollte das Wissen eines Teachers über ähnliche Klassen helfen. Unsere Teacher stammen aus Station~1 dieses Projekts, die ViT-B/16 mit
 LoRA~\cite{hu2022lora} angepasst und CNNs einschließlich ConvNeXt~\cite{liu2022convnext} feinjustiert
 hat. Dieses Projekt baut auf der Vorarbeit von Unruh und Arendt~\cite{unruh2026prior} auf, die unter anderem
 DeiT-S ohne Distillation auf 15 Tierklassen feinjustiert haben.

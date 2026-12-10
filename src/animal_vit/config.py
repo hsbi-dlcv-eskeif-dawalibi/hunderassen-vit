@@ -101,6 +101,13 @@ class DistillationConfig:
     #: Softmax temperature for the soft targets.
     temperature: float = 4.0
 
+    def __post_init__(self) -> None:
+        """Reject weights and temperatures that make the loss meaningless."""
+        if not 0.0 <= self.alpha <= 1.0:
+            raise ValueError(f"distillation.alpha must be in [0, 1], got {self.alpha}")
+        if self.temperature <= 0:
+            raise ValueError(f"distillation.temperature must be > 0, got {self.temperature}")
+
 
 @dataclass
 class DataConfig:

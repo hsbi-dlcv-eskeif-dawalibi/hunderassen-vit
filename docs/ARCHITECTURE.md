@@ -72,7 +72,8 @@ flowchart TB
 | `data.py` | Oxford-IIIT Pet (25 Hunderassen, Masken), stratifizierter Split, Transforms, `collate_fn` | alle |
 | `models.py` | Hugging-Face-Klassifikatoren laden, `model_family`, `set_trainable` | alle |
 | `lora.py` | LoRA-Adapter einsetzen und nach dem Training einrechnen | 1 |
-| `training.py` | `ExperimentTrainer` (Cross Entropy), `run_experiment`, `load_run` | 1 |
+| `training.py` | `ExperimentTrainer` (Cross Entropy, optional Distillation vom Teacher), `run_experiment`, `load_run` | 1, 2 |
+| `distillation_analysis.py` | Auswertung je Bild: gepaarte Differenzen (2-SE-Regel), übernommene Teacher-Fehler, Fehler auf den Bully-Rassen, Verwechslungen | 2 |
 | `clip_zeroshot.py` | Bild-Text-Merkmale (CLIP) für die Fast-Duplikat-Suche und Few-Shot-Kurven | why |
 | `variants.py` | Testbild-Varianten: nur Hund, nur Hintergrund, fremder Hintergrund, Graustufen, Patch-Shuffle | 3 |
 | `efficiency.py` | Parameter, GFLOPs, Latenz (Batch 1 und 32) | 1, 2 |
@@ -85,7 +86,7 @@ flowchart TB
 | `data_quality.py` | Datenqualität (Balance, Farbmodi, Größen, Duplikate, Anteil des Hundes) | 1 |
 | `components.py`, `attention.py`, `style_transfer.py` | optionale Analysen (`configs/extra`, `make analysis`) | – |
 
-## 4. Ablauf (Meilenstein 1)
+## 4. Ablauf (Meilensteine 1 und 2)
 
 ```mermaid
 flowchart LR
@@ -97,10 +98,21 @@ flowchart LR
     a1 --> B[best-models: bester ViT und bestes CNN<br/>nach Validation]
     a1 --> W[why: ohne Pretraining, ImageNet-Köpfe,<br/>Fast-Duplikate, Few-Shot, Rest-Fehler]
     B --> X[explain: Grad-CAM, Occlusion,<br/>kontrastive Karten, Kopf-Fokus]
+    subgraph S2[Station 2: Compression]
+        c1[ms2: DeiT-Ti und DeiT-S ohne / mit ViT-Teacher x 3 Seeds]
+        c2[ms2-cnn-teacher, ms2-kd-sweep alpha x T, ms2-data 25/50 %]
+        c3[ms2-benchmark, report-ms2, paper-ms2]
+    end
+    B --> c1
+    B --> c2
+    c1 --> c3
+    c2 --> c3
 ```
 
 `scripts/select_teacher.py` wählt das beste Modell **nur nach Validation-Accuracy** (Gleichstand →
-kleinerer Validation-Loss) und schreibt `results/ms1/best_models.json`; `explain` und `why` nutzen es.
+kleinerer Validation-Loss) und schreibt `results/ms1/best_models.json`; `explain`, `why` und Station 2
+(Teacher) nutzen es. In Station 2 lernt Student-Seed *k* vom Teacher-Lauf mit Seed *k*; alle Vergleiche
+mit und ohne Distillation sind deshalb nach Seed gepaart.
 
 ## 5. Ein Lauf im Detail
 

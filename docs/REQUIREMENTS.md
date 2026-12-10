@@ -22,6 +22,16 @@ Legende: ✅ umgesetzt · ⚠️ umgesetzt, Entscheidung/Begründung im Paper n�
 | „Etwas größeres Modell" in Station 1 | ✅ | ViT-B/16 (86 M) | – |
 | Augmentierung machen | ✅ | `light` in allen Läufen, Vergleich none / light / strong (`make ms1-augment`) | `REPORT.md` |
 
+## Station 2 „Compression" (30 %)
+
+| Anforderung | Status | Umsetzung | Ergebnis |
+|---|---|---|---|
+| Modell aus Station 1 als Teacher | ✅ | `scripts/select_teacher.py` wählt den besten ViT (und das beste CNN) nur nach Validation | `results/ms1/best_models.json`, `REPORT.md` §1 |
+| Deutlich kleinerer ViT als Student | ✅ | DeiT-Ti (5,5 M) und DeiT-S (21,7 M), `configs/ms2/` | `results/ms2/REPORT.md` §2, §6 |
+| Student mit und ohne Distillation | ✅ | gleiche Configs ohne / mit `distillation.teacher`, 3 Seeds, nach Seed gepaart (`make ms2`) | `REPORT.md` §2–3, `tables.tex` |
+| Mit Station 1 vergleichen | ✅ | Station-1-Methoden in Tabelle und Abbildung, ConvNeXt-T als zweiter Teacher | `REPORT.md` §2, `paper/ms2` Abb. 1 |
+| Ergebnisse diskutieren | ✅ | Q1–Q6, Auswertung je Bild: übernommene Teacher-Fehler, Bully-Rassen, Kalibrierung | `REPORT.md` §7–8, `paper/ms2` |
+
 ## Über die Stationen hinaus: Warum über 90 %?
 
 | Frage | Status | Umsetzung | Ergebnis |
@@ -35,8 +45,9 @@ Legende: ✅ umgesetzt · ⚠️ umgesetzt, Entscheidung/Begründung im Paper n�
 | Anforderung | Status | Umsetzung |
 |---|---|---|
 | Station 1: PDF, max. 6 Seiten, CVPR-Template | ✅ / 👤 | Vorlage `paper/ms1/` (Tabellen/Abbildungen automatisch), Text schreibt das Team; `make paper` |
-| Git-Link | ✅ | `make tag MS=ms1`, Link steht im Paper |
-| Aufbau nach Folie 16 (Abstract 100–150 Wörter, Einleitung mit Beiträgen, ≥ 5 Quellen, Methode, Ergebnisse, Diskussion) | ✅ / 👤 | Abschnitte und Seitenbudget in `paper/ms1/` und `docs/milestones/` |
+| Station 2: PDF, max. 6 Seiten, CVPR-Template | ✅ / 👤 | `paper/ms2/` (deutsche Abbildungen aus `scripts/paper_figures_ms2.py`, Tabellenzeilen aus `results/ms2/tables.tex`); `make paper-ms2` |
+| Git-Link | ✅ | Tags `ms1` und `ms2`, Link steht im jeweiligen Paper; Releases mit PDF und Abgabe-ZIP |
+| Aufbau nach Folie 16 (Abstract 100–150 Wörter, Einleitung mit Beiträgen, ≥ 5 Quellen, Methode, Ergebnisse, Diskussion) | ✅ / 👤 | Abschnitte und Seitenbudget in `paper/ms1/`, `paper/ms2/` und `docs/milestones/` |
 | Literatur auch zur Art der Bilder, Datensatz als Quelle | ✅ | Oxford-IIIT Pet, Stanford Dogs in `main.bib` |
 | PDF auf Deutsch oder Englisch | ✅ | beide Paper auf Deutsch (babel ngerman, Dezimalkomma) |
 
@@ -69,10 +80,12 @@ Legende: ✅ umgesetzt · ⚠️ umgesetzt, Entscheidung/Begründung im Paper n�
 results/
 ├── data_quality/      README.md, examples.png, class_counts.png, per_breed.csv
 ├── ms1/               REPORT.md, tables.tex, efficiency.png, validation_curves.png, per_breed_f1.png, ...
+├── ms2/               REPORT.md, tables.tex, runs.csv, 7 Abbildungen (Distillation)
+├── paper/             deutsche Paper-Abbildungen (ms2/ für Station 2)
 ├── why/               REPORT.md, 5 Abbildungen, CSV-Dateien
 ├── explain/           REPORT.md, Erklärungskarten, CSV-Dateien
 └── summary.md         alle Läufe, Mittelwert ± Std
 results_bundle_<Datum>.tar.gz   alles ohne Modellgewichte (Download von RunPod)
 ```
 
-Danach lokal: `make paper` (LaTeX).
+Danach lokal: `make paper` und `make paper-ms2` (LaTeX).

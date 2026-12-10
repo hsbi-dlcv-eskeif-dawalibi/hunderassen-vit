@@ -1,10 +1,12 @@
-"""What does a distilled student take over from its teacher? (station 2, per-image analysis).
+"""Station 2 (distillation): classify runs and analyse what a student takes over from its teacher.
 
-All functions work on plain sequences of class names (``true``, ``predicted``) as written by
+All per-image functions work on plain sequences of class names (``true``, ``predicted``) as written by
 ``predictions.csv`` of every run, so they need neither PyTorch nor the images. They are used by
 ``scripts/report_ms2.py`` (numbers in ``results/ms2/REPORT.md``) and ``scripts/paper_figures_ms2.py``.
+Paired comparisons over seeds use :func:`animal_vit.report_tools.paired_stats`.
 
-- :func:`paired_differences` - per-seed differences of a metric, with mean, std and the 2-SE criterion
+- :func:`student_of`, :func:`teacher_family`, :func:`teacher_seed` - classify a run from its config
+- :func:`compare_independent` - is one gain larger than another (two independent paired gains)?
 - :func:`repeated_teacher_errors` - share of the teacher's errors that the student repeats exactly
 - :func:`errors_inside_outside` - errors on a group of classes (e.g. the bully breeds) and on the rest
 - :func:`confusion_rows` - row-normalised confusion counts restricted to a group of classes
@@ -14,35 +16,80 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping, Sequence
+from pathlib import Path
+
+from animal_vit.report_tools import group_of, seed_of
 
 #: The four similar "bully" breeds that cause most errors in stations 1 and 2.
 BULLY_BREEDS = ("American Pit Bull Terrier", "Staffordshire Bull Terrier", "American Bulldog", "Boxer")
+#: Hugging Face checkpoint fragment -> student name.
+STUDENTS = {"deit-tiny": "DeiT-Ti", "deit-small": "DeiT-S"}
 
 
-def paired_differences(base: Mapping[int, float], other: Mapping[int, float]) -> dict[str, float]:
-    """Differences ``other[seed] - base[seed]`` over the seeds both contain.
+def student_of(checkpoint: str | None) -> str:
+    """Short student name of a checkpoint (``facebook/deit-tiny-patch16-224`` -> ``DeiT-Ti``)."""
+    return next((v for k, v in STUDENTS.items() if k in (checkpoint or "")), checkpoint or "?")
 
-    Returns ``mean``, ``std`` (sample standard deviation, 0 for one seed), ``n`` and ``robust``:
-    1.0 if ``|mean|`` is larger than two standard errors of the differences, else 0.0 (the
-    criterion of the station-2 paper; with three seeds a rough rule, not a test).
+
+def _teacher_dir(teacher: str) -> Path:
+    """Run directory of a teacher path; ``distillation.teacher`` may also point at its ``model/`` subfolder."""
+    path = Path(teacher)
+    return path.parent if path.name == "model" else path
+
+
+def teacher_family(teacher: str | None) -> str:
+    """``"none"`` without teacher, else ``"ViT"`` or ``"CNN"`` from the teacher run's name (``"other"`` if unknown)."""
+    if not teacher:
+        return "none"
+    name = _teacher_dir(teacher).name
+    if "ms1_vit" in name:
+        return "ViT"
+    return "CNN" if any(c in name for c in ("resnet", "convnext")) else "other"
+
+
+def teacher_seed(teacher: str | None) -> int | None:
+    """Seed of the teacher run (``runs/ms1_vit_b16_lora_r4_s2`` -> 2), ``None`` without teacher."""
+    return seed_of(_teacher_dir(teacher).name) if teacher else None
+
+
+def teacher_group(teacher: str | None) -> str | None:
+    """Group (run name without seed) of the teacher run, ``None`` without teacher."""
+    return group_of(_teacher_dir(teacher).name) if teacher else None
+
+
+def compare_independent(a: Mapping, b: Mapping) -> str:
+    """Is gain ``a`` larger than gain ``b``? Both are results of ``paired_stats``.
+
+    Assumes the two gains are **independent** (no shared runs), so their standard errors add in
+    quadrature. Gains that share runs, such as two teachers distilling into the same student, must be
+    compared directly with ``paired_stats`` on the two conditions instead. Returns ``"ja"``,
+    ``"nein, umgekehrt"`` or ``"nicht unterscheidbar (...)"`` (gap within two combined standard errors).
     """
-    seeds = sorted(set(base) & set(other))
-    if not seeds:
-        raise ValueError("no common seeds")
-    diffs = [other[s] - base[s] for s in seeds]
-    n = len(diffs)
-    mean = sum(diffs) / n
-    std = math.sqrt(sum((d - mean) ** 2 for d in diffs) / (n - 1)) if n > 1 else 0.0
-    se = std / math.sqrt(n) if n > 1 else math.inf
-    return {"mean": mean, "std": std, "n": float(n), "robust": float(abs(mean) > 2 * se)}
+    gap = a["mean"] - b["mean"]
+    ses = [x.get("se", math.nan) for x in (a, b)]
+    if min(a["n"], b["n"]) < 2 or any(math.isnan(s) for s in ses):
+        return ("ja" if gap > 0 else "nein") + " (Streuung unbekannt)"
+    se = math.sqrt(sum(s**2 for s in ses))
+    if se == 0 or abs(gap) <= 2 * se:
+        return f"nicht unterscheidbar (Differenz {100 * gap:+.2f} pp, im Rauschen)"
+    return "ja" if gap > 0 else "nein, umgekehrt"
 
 
-def repeated_teacher_errors(true: Sequence[str], teacher: Sequence[str], student: Sequence[str]) -> float:
+def repeated_teacher_errors(
+    true: Sequence[str],
+    teacher: Sequence[str],
+    student: Sequence[str],
+    teacher_true: Sequence[str] | None = None,
+) -> float:
     """Share of the teacher's wrong predictions that the student repeats with the same wrong class.
 
-    Only images the teacher gets wrong count; ``nan`` if the teacher makes no error.
+    ``true`` are the labels of the student's predictions; pass the teacher's own labels as
+    ``teacher_true`` to check that both refer to the same images in the same order. Only images the
+    teacher gets wrong count; ``nan`` if the teacher makes no error.
     """
     _check_lengths(true, teacher, student)
+    if teacher_true is not None and list(teacher_true) != list(true):
+        raise ValueError("teacher and student predictions do not refer to the same test images")
     wrong = [i for i, (y, t) in enumerate(zip(true, teacher)) if t != y]
     if not wrong:
         return math.nan

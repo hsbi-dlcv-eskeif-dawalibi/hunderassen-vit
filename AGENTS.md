@@ -6,10 +6,11 @@ Repository arbeiten. Menschen finden dasselbe ausführlicher in [`README.md`](RE
 
 ## Projekt in einem Satz
 
-ViTs und CNNs auf den **25 Hunderassen von Oxford-IIIT Pet**. Dieser Stand ist **Meilenstein 1**
-(Station 1 „Adaptation“: Linear Probing, LoRA, volles Fine-Tuning vs. vortrainierte CNNs) mit den
-Zusatzblöcken `make why` (warum > 90 %?) und `make explain` (Erklärungskarten). Weitere Stationen folgen
-in späteren Ständen. Modul *Deep Learning for Computer Vision*, HSBI, WS 2026/27.
+ViTs und CNNs auf den **25 Hunderassen von Oxford-IIIT Pet**. Dieser Stand ist **Meilenstein 2**:
+Station 1 „Adaptation“ (Linear Probing, LoRA, volles Fine-Tuning vs. vortrainierte CNNs) mit den
+Zusatzblöcken `make why` (warum > 90 %?) und `make explain` (Erklärungskarten) sowie Station 2
+„Compression“ (Knowledge Distillation des besten ViT in DeiT-Ti und DeiT-S, `make station2`). Station 3
+folgt in einem späteren Stand. Modul *Deep Learning for Computer Vision*, HSBI, WS 2026/27.
 
 ## Vor jeder Aufgabe lesen
 

@@ -9,8 +9,10 @@ a colour-blind-safe palette, checked for colour-vision deficiencies), a second e
 marker shape, no top and right frame, light grid, light-to-dark single-hue colour map for magnitudes.
 
 Inputs (produced by ``make station2`` and ``make report-ms1``): ``results/ms2/runs.csv``,
-``results/ms1/methods.csv``, ``results/ms1/best_models.json`` and ``runs/*/{classification_report.csv,
-history.json}``. Output: ``results/paper/ms2/``.
+``results/ms1/methods.csv``, ``results/ms1/best_models.json`` (always read from ``results/``) and the run
+folders under ``--runs`` (``classification_report.csv``, ``history.json``, ``predictions.csv``). The
+confusion figure also shows test images, so it needs the dataset (``make data``). Run groups follow the
+names of ``make station2``. Output: ``results/paper/ms2/``.
 
     python scripts/paper_figures_ms2.py
 """
@@ -22,10 +24,13 @@ import json
 from pathlib import Path
 
 import _bootstrap  # noqa: F401
-from paper_figures import COLUMN, _comma, _style
 
+from animal_vit.distillation_analysis import BULLY_BREEDS, confusion_rows
+from animal_vit.paper_style import COLUMN
+from animal_vit.paper_style import apply_paper_style as _style
+from animal_vit.paper_style import comma_axis as _comma
 from animal_vit.paths import RESULTS_DIR, RUNS_DIR
-from animal_vit.report_tools import group_of
+from animal_vit.report_tools import group_of, paired_stats, per_breed_f1
 
 #: Main conditions of station 2: (student, teacher family or "none") -> run group.
 GROUPS = {
@@ -44,7 +49,6 @@ TEACHER_STYLE = {
     "CNN": ("^", "#1baf7a", "mit CNN-Teacher"),
 }
 TEACHER_MODEL = "#3d3c39"  # the teachers themselves: neutral, so the students stand out
-BULLY = {"American Bulldog", "American Pit Bull Terrier", "Staffordshire Bull Terrier", "Boxer"}
 
 
 def _look() -> None:
@@ -88,11 +92,11 @@ def _save(fig, out: Path) -> None:
 
 
 def _paired_gain(df, student: str, teacher: str) -> tuple[float, float]:
-    """Mean and std of (with KD - without KD) test accuracy in pp, paired by seed."""
-    base = df[df.group == GROUPS[(student, "none")]].set_index("seed").accuracy
-    kd = df[df.group == GROUPS[(student, teacher)]].set_index("seed").accuracy
-    diff = 100 * (kd - base).dropna()
-    return float(diff.mean()), float(diff.std())
+    """Mean and std of (with KD - without KD) test accuracy in pp, paired by seed (``paired_stats``)."""
+    base = df[df.group == GROUPS[(student, "none")]].set_index("seed").accuracy.to_dict()
+    kd = df[df.group == GROUPS[(student, teacher)]].set_index("seed").accuracy.to_dict()
+    d = paired_stats(base, kd)
+    return 100 * d["mean"], 100 * d["std"]
 
 
 def size(runs_csv: Path, methods_csv: Path, best_json: Path, out: Path) -> None:
@@ -196,7 +200,10 @@ def sweep_and_data(runs_csv: Path, out: Path) -> None:
             run = df[df.run == f"ms2_deit_tiny_kd_a{a:g}_t{t}_s1"]
             if len(run):
                 grid[i, j] = 100 * run.accuracy.iloc[0]
-    base = 100 * df[df.run == "ms2_deit_tiny_s1"].accuracy.iloc[0]
+    base_run = df[df.run == "ms2_deit_tiny_s1"]
+    if base_run.empty:
+        raise SystemExit("ms2_deit_tiny_s1 missing: run make ms2 first")
+    base = 100 * base_run.accuracy.iloc[0]
     lo, hi = np.nanmin(grid), np.nanmax(grid)
     a1.imshow(grid, cmap="Blues", vmin=lo - 0.6 * (hi - lo), vmax=hi)
     for i in range(3):
@@ -236,11 +243,9 @@ def sweep_and_data(runs_csv: Path, out: Path) -> None:
 
 
 def _f1(runs_dir: Path, group: str):
-    import pandas as pd
-
-    frames = [pd.read_csv(p, index_col=0) for p in sorted(runs_dir.glob(f"{group}_s[0-9]/classification_report.csv"))]
-    f1 = pd.concat(frames).drop(index=["accuracy", "macro avg", "weighted avg"], errors="ignore")
-    return 100 * f1.groupby(level=0)["f1-score"].mean()
+    """Mean F1 per breed in % over the seeds of ``group`` (``report_tools.per_breed_f1``)."""
+    runs = [p for p in sorted(runs_dir.glob(f"{group}_s[0-9]")) if group_of(p.name) == group]
+    return 100 * per_breed_f1(runs)
 
 
 def per_breed(runs_dir: Path, best_json: Path, out: Path) -> None:
@@ -259,8 +264,9 @@ def per_breed(runs_dir: Path, best_json: Path, out: Path) -> None:
     ).sort_values("kd")
     fig, ax = plt.subplots(figsize=(COLUMN, 3.4))
     y = list(range(len(df)))
-    bully_rows = [i for i, b in enumerate(df.index) if b in BULLY]
-    ax.axhspan(min(bully_rows) - 0.5, max(bully_rows) + 0.5, color="#f4efe8", lw=0, zorder=0)
+    bully_rows = [i for i, b in enumerate(df.index) if b in BULLY_BREEDS]
+    for i in bully_rows:  # one band per row: correct also if the bully breeds are not adjacent
+        ax.axhspan(i - 0.5, i + 0.5, color="#f4efe8", lw=0, zorder=0)
     ax.text(100.8, min(bully_rows) - 0.35, "Bully-Rassen", fontsize=6, color=INK_2, style="italic", ha="right",
             va="bottom")  # fmt: skip
     ax.hlines(y, df[["s", "kd"]].min(axis=1), df[["s", "kd"]].max(axis=1), color="#c9c8c3", lw=1.1, zorder=1)
@@ -272,7 +278,7 @@ def per_breed(runs_dir: Path, best_json: Path, out: Path) -> None:
     ax.set_yticks(y, df.index, fontsize=5.3)
     for tick, breed in zip(ax.get_yticklabels(), df.index):
         tick.set_color(INK)
-        if breed in BULLY:
+        if breed in BULLY_BREEDS:
             tick.set_fontweight("bold")
     ax.tick_params(axis="y", length=0)
     ax.spines["left"].set_visible(False)
@@ -313,15 +319,6 @@ def _seed_predictions(runs_dir: Path, group: str) -> dict[int, tuple[list[str], 
     return out
 
 
-def _test_image_paths() -> list[Path]:
-    """Paths of the dog test images in the order of ``predictions.csv`` (same loader as training)."""
-    from animal_vit.data import _PetsSource
-    from animal_vit.paths import PETS_DIR
-
-    source = _PetsSource(PETS_DIR, "test", False, "dogs")
-    return [Path(source.base._images[pos]) for pos in source.positions]
-
-
 def bully_confusions(runs_dir: Path, best_json: Path, out: Path, n_examples: int = 3) -> None:
     """Top: confusions among the bully breeds (teacher, DeiT-S without / with distillation, summed over
     the seeds, share per true breed). Bottom: Pit Bulls that the teacher and the distilled DeiT-S call
@@ -330,7 +327,7 @@ def bully_confusions(runs_dir: Path, best_json: Path, out: Path, n_examples: int
     import numpy as np
     from PIL import Image
 
-    from animal_vit.distillation_analysis import BULLY_BREEDS, confusion_rows
+    from animal_vit.data import pets_test_images
 
     teacher = json.loads(best_json.read_text())["vit"]["group"]
     models = [
@@ -367,8 +364,11 @@ def bully_confusions(runs_dir: Path, best_json: Path, out: Path, n_examples: int
     # example images: teacher and distilled student say Staffordshire, the student alone says Pit Bull
     pit, staff = BULLY_BREEDS[0], BULLY_BREEDS[1]
     t, s, kd = models[0][1], models[1][1], models[2][1]
-    paths = _test_image_paths()
+    paths, labels = pets_test_images()
     true = next(iter(t.values()))[0]
+    if labels != list(true):  # predictions.csv must follow the order of the test loader
+        raise ValueError("test images and predictions.csv do not match")
+    n_t, n_s, n_kd = len(t), len(s), len(kd)
     chosen = []
     for i, y in enumerate(true):
         if y != pit:
@@ -387,7 +387,8 @@ def bully_confusions(runs_dir: Path, best_json: Path, out: Path, n_examples: int
         ax.set_xticks([])
         ax.set_yticks([])
         ax.set_xlabel(
-            f"Teacher: Staffordsh. {votes_t}/3\nDeiT-S: Pit Bull {votes_s}/3\nDeiT-S + KD: Staffordsh. {votes_kd}/3",
+            f"Teacher: Staffordsh. {votes_t}/{n_t}\nDeiT-S: Pit Bull {votes_s}/{n_s}\n"
+            f"DeiT-S + KD: Staffordsh. {votes_kd}/{n_kd}",
             fontsize=5.2, color=INK, labelpad=3,
         )  # fmt: skip
         for spine in ax.spines.values():
@@ -422,7 +423,8 @@ def curves(runs_dir: Path, out: Path) -> None:
                     markeredgecolor="white", markeredgewidth=0.4, label=label)  # fmt: skip
         ax.set_title(student, fontsize=6.5, color=INK, fontweight="bold")
         ax.set_xlabel("Epoche")
-        ax.set_xticks([1, 4, 8, 12])
+        last = int(df.epoch.max())
+        ax.set_xticks([1, *range(4, last + 1, 4)])
         ax.grid(axis="x", visible=False)
     axes[0].set(ylabel="Validation-Accuracy (%)", ylim=(50, 100))
     _comma(axes[0], "y", 0)

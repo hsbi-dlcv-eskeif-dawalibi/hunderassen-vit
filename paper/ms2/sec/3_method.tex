@@ -81,3 +81,12 @@ zwischen Konfidenz und Trefferquote). Der Gewinn durch Distillation wird je Seed
 (Student mit Teacher minus Student ohne Teacher, gleicher Seed). Wir werten einen Gewinn als belastbar, wenn
 sein Mittelwert größer ist als zwei Standardfehler der drei gepaarten Differenzen; sonst sprechen wir von
 \glqq innerhalb des Rauschens\grqq{}. Mit drei Seeds ist das ein grobes Kriterium und kein statistischer Test.
+
+\paragraph{Auswertung je Bild.}
+Um zu sehen, \emph{was} der Student vom Teacher übernimmt, vergleichen wir die Vorhersagen auf denselben
+Testbildern, jeweils Student-Seed $k$ gegen Teacher-Seed $k$. Wir zählen (1)~den Anteil der Fehler des
+Teachers, die der Student mit derselben falschen Rasse wiederholt, (2)~die Fehler auf den vier ähnlichen
+Bully-Rassen (American Pit Bull Terrier, Staffordshire Bull Terrier, American Bulldog, Boxer), die schon in
+Station~1 die meisten Fehler verursachten, getrennt von den übrigen 21 Rassen, und (3)~die Verwechslungen
+unter den Bully-Rassen. Die Auswertung steckt in \texttt{animal\_vit.distillation\_analysis} (mit Tests),
+alle Werte je Seed stehen im Report.

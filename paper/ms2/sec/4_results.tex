@@ -65,7 +65,7 @@ schneller (\cref{tab:models}).
 Die Reihenfolge der Rassen ist bei allen Modellen fast gleich (Korrelation der F1-Werte von Teacher und
 DeiT-S mit Distillation: 0,99). Bei den vier Bully-Rassen liegt DeiT-S mit Distillation im F1-Wert im
 Mittel 9,6\,pp unter dem Teacher, bei den übrigen 21 Rassen 1,6\,pp. Von den 209 zusätzlichen Fehlern
-gegenüber dem Teacher (3 Seeds) entfallen 106 auf die Bully-Rassen, die 16\,\% der Testbilder stellen.
+gegenüber dem Teacher (3 Seeds) entfallen 106 auf die Bully-Rassen, die 16\,\% der Testbilder stellen. Die Verwechslungen unter diesen vier Rassen zeigt \cref{fig:bully}.
 
 \begin{figure}[t]
   \centering
@@ -75,3 +75,15 @@ gegenüber dem Teacher (3 Seeds) entfallen 106 auf die Bully-Rassen, die 16\,\% 
   Bully-Rassen. Die x-Achse beginnt bei 60\,\%.}
   \label{fig:breeds}
 \end{figure}
+
+\begin{figure*}[t]
+  \centering
+  \resultfigure{paper/ms2/bully_verwechslungen.png}{\textwidth}{Verwechslungen der Bully-Rassen}
+  \caption{Links: Verwechslungen unter den vier Bully-Rassen (Zeilen: wahre Rasse, Spalten: Vorhersage;
+  Anteil je wahrer Rasse in \%, Summe über 3 Seeds). Markiert: Pit Bull $\rightarrow$ Staffordshire, der
+  häufigste Fehler des Teachers, den DeiT-S durch Distillation verstärkt übernimmt. Rechts: die drei Pit
+  Bulls, die Teacher und DeiT-S mit Distillation in mindestens zwei von drei Seeds für Staffordshire Bull
+  Terrier halten, DeiT-S ohne Teacher aber richtig erkennt (Anzahl der Seeds mit dieser Vorhersage).
+  Bilder: Oxford-IIIT Pet~\cite{parkhi2012pets}, CC BY-SA 4.0.}
+  \label{fig:bully}
+\end{figure*}

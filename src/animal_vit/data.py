@@ -242,6 +242,17 @@ class _PetsSource:
         return image, self.label_map[label], trimap
 
 
+def pets_test_images(species: str = "dogs", root: Path = PETS_DIR) -> tuple[list[Path], list[str]]:
+    """Image files and class names of the Oxford-IIIT Pet test split, in the order of ``predictions.csv``.
+
+    Uses the same loader as training (``build_datasets``), so index ``i`` of a run's predictions belongs
+    to ``paths[i]``. Needs the dataset on disk (``make data``).
+    """
+    source = _PetsSource(root, "test", download=False, species=species)
+    paths = [Path(source.base._images[pos]) for pos in source.positions]
+    return paths, [source.class_names[label] for label in source.labels]
+
+
 class _FolderSource:
     """Picklable sample loader for an ImageFolder split (no masks)."""
 

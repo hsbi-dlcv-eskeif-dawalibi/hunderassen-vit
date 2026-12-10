@@ -44,8 +44,8 @@
 | **2 „Compression"** | Wie stark lässt sich ein ViT mit Knowledge Distillation verkleinern, ohne viel Genauigkeit zu verlieren? | Modell aus Station 1 als **Teacher**; deutlich kleinerer ViT als **Student**; Student mit und ohne Distillation trainieren; mit Station 1 vergleichen | 30 % | PDF (max. 6 Seiten, CVPR-Template) + Git-Link |
 | **3 „Generalization"** | Wie gut kann CLIP einen ViT ohne aufgabenspezifisches Training ersetzen? | CNN, ViT und **CLIP** vergleichen (Zero-Shot, Prompts); mit Station 1 und 2 vergleichen | 40 % | Vortrag (max. 10 min) + Folien (PDF) + Git-Link |
 
-> Dieser Stand enthält **Station 1** (Abschnitt 6); sie läuft mit einem Befehl: `make all` (lokal/Cluster)
-> bzw. `bash scripts/runpod.sh` (RunPod, siehe [`RUNPOD.md`](RUNPOD.md)). Die weiteren Stationen folgen.
+> Dieser Stand enthält **Station 1 und Station 2** (Abschnitt 6); beide laufen mit einem Befehl: `make all`
+> (lokal/Cluster) bzw. `bash scripts/runpod.sh` (RunPod, siehe [`RUNPOD.md`](RUNPOD.md)). Station 3 folgt.
 
 **Hinweise aus der Vorlesung am 15.10.2026 (Notizen):** Quellcode muss dokumentiert sein (sonst keine
 Punkte); Modelle und Bilder nicht mit hochladen; PDF auf Deutsch oder Englisch; Literatur soll sich
@@ -141,7 +141,7 @@ kleiner Lernrate.
 
 > **In unserem Projekt:** ResNet-50 (Residual Blocks) und ConvNeXt-T als CNN-Referenzen in MS1,
 > Transfer Learning aller Modelle von ImageNet, Fine-Tuning-Strategien `head` / `last_n:k` / `all`,
-> **Knowledge Distillation** ConvNeXt → DeiT in MS3, Parameter, FLOPs und Latenz (`benchmark.py`).
+> **Knowledge Distillation** in Station 2 (ViT- und ConvNeXt-Teacher → DeiT-Ti/S), Parameter, FLOPs und Latenz (`benchmark.py`).
 
 ### 2.3 Vorlesung 03: Transformer und Vision Transformer (Kern des Projekts)
 

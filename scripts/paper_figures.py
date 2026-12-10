@@ -21,10 +21,11 @@ from pathlib import Path
 
 import _bootstrap  # noqa: F401
 
+from animal_vit.paper_style import COLUMN
+from animal_vit.paper_style import apply_paper_style as _style
+from animal_vit.paper_style import comma_axis as _comma
 from animal_vit.paths import PETS_DIR, RESULTS_DIR, RUNS_DIR
 from animal_vit.report_tools import group_of
-
-COLUMN = 3.35  # inches: width of one column of the CVPR template
 
 LABELS = {
     "ms1_vit_b16_head": "ViT Linear Probing",
@@ -40,31 +41,6 @@ LABELS = {
 MARKERS = ("o", "s", "^", "D", "v", "P", "X", "*")
 COLORS = ("#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2", "#7f7f7f")
 STYLE = {g: (m, c) for g, m, c in zip(LABELS, MARKERS, COLORS)}
-
-
-def _style() -> None:
-    import matplotlib
-
-    matplotlib.use("Agg")
-    matplotlib.rcParams.update(
-        {
-            "font.size": 6.5,
-            "axes.titlesize": 7,
-            "axes.labelsize": 7,
-            "xtick.labelsize": 6.5,
-            "ytick.labelsize": 6.5,
-            "legend.fontsize": 6,
-            "axes.linewidth": 0.6,
-            "mathtext.default": "regular",
-        }
-    )
-
-
-def _comma(ax, axis: str = "y", digits: int = 0) -> None:
-    from matplotlib.ticker import FuncFormatter
-
-    fmt = FuncFormatter(lambda v, _: f"{v:.{digits}f}".replace(".", ","))
-    (ax.yaxis if axis == "y" else ax.xaxis).set_major_formatter(fmt)
 
 
 def efficiency(methods_csv: Path, out: Path) -> None:

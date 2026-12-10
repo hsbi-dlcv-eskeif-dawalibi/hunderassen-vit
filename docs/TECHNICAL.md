@@ -141,9 +141,10 @@ configs/*.yaml ─► config.ExperimentConfig ─► training.run_experiment
 | `lora.py` | **Station 1:** LoRA-Adapter (`apply_lora`), Mergen nach dem Training (`merge_lora`) |
 | `reporting.py` | ausführliches Protokoll je Lauf (`README.md`, Lernkurven, Vorhersagen, Datenzahlen) |
 | `data_quality.py` | Datenqualitäts-Check (Farbmodi, Größen, Duplikate, Anteil des Tiers) für `scripts/data_report.py` |
-| `components.py` | **MS2:** Positions-Embeddings (`learned`/`none`/`shuffled`), Patch Embedding (`linear`/`conv_stem`) |
+| `components.py` | optional (`configs/extra`): Positions-Embeddings (`learned`/`none`/`shuffled`), Patch Embedding (`linear`/`conv_stem`) |
 | `attention.py` | Attention-Temperatur (über Query-Skalierung), Head Pruning, Attention-Entropie |
-| `training.py` | `ExperimentTrainer` (inkl. **Distillation**), `run_experiment`, `load_run` |
+| `training.py` | `ExperimentTrainer` (inkl. **Distillation**, Station 2), `run_experiment`, `load_run` |
+| `distillation_analysis.py` | **Station 2:** gepaarte Differenzen (2-SE-Regel), übernommene Teacher-Fehler, Bully-Rassen, Verwechslungen |
 | `variants.py` | Testbild-Varianten: foreground, background, mixed_random, grayscale, patch_shuffle |
 | `style_transfer.py` | Gatys-Style-Transfer (VGG-19) für Cue-Conflict-Bilder, `shape_bias` |
 | `saliency.py` | Attention Rollout, Grad-CAM, `foreground_focus` |
@@ -174,7 +175,7 @@ model:
   attn_implementation: null       # "eager" für Attention-Gewichte
   hidden_dropout_prob: null
 
-modifications:                    # MS2-Eingriffe (ViT/DeiT)
+modifications:                    # Anpassung (Station 1) und optionale Eingriffe (configs/extra)
   positional_embedding: learned   # learned | none | shuffled
   patch_embedding: linear         # linear | conv_stem
   attention_temperature: 1.0
@@ -186,8 +187,8 @@ modifications:                    # MS2-Eingriffe (ViT/DeiT)
     dropout: 0.1
     targets: qv                   # qv | all | Liste von Modulnamen-Endungen
 
-distillation:                     # MS3
-  teacher: null                   # z. B. runs/ms1_convnext_t_s1
+distillation:                     # Station 2
+  teacher: null                   # z. B. runs/ms1_vit_b16_lora_r4_s1
   alpha: 0.5                      # L = alpha*CE + (1-alpha)*T^2*KL
   temperature: 4.0
 
@@ -226,10 +227,14 @@ make ms1-augment            # Augmentierung none / strong auf LoRA r=8 (light = 
 make report-ms1             # results/ms1/REPORT.md, tables.tex, Abbildungen
 make why                    # warum > 90 %?: ohne Pretraining, ImageNet-Köpfe, Fast-Duplikate, Few-Shot, Rest-Fehler
 make explain                # Erklärungskarten: Grad-CAM, Occlusion, kontrastive Karten, Kopf-Fokus, Deletion-Test
-make all                    # alles von Meilenstein 1: Station 1, best-models, why, explain, summary, Archiv
+make station2               # Station 2 komplett: best-models, ms2, ms2-cnn-teacher, ms2-kd-sweep, ms2-data,
+                            #   ms2-benchmark, report-ms2, paper-ms2
+make report-ms2             # results/ms2/REPORT.md, tables.tex, Abbildungen
+make all                    # alles von Meilenstein 1 und 2: Stationen 1 und 2, best-models, why, explain, summary, Archiv
 make smoke                  # alles auf einer Mini-Teilmenge (1 Seed, 1 Epoche) -> runs_smoke/ (Funktionstest)
 make paper                  # Paper Station 1 (LaTeX, CVPR-Template; latexmk oder tectonic)
-make tag MS=ms1             # Abgabestand taggen (Git-Link im Paper)
+make paper-ms2              # Paper Station 2 (zeichnet vorher die deutschen Abbildungen)
+make tag MS=ms2             # Abgabestand taggen (Git-Link im Paper)
 make extra                  # optional: Positions-Embeddings, Conv-Stem, Swin-T (configs/extra)
 make ms1 SEEDS="1"          # nur ein Seed
 tensorboard --logdir runs   # Live-Kurven

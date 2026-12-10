@@ -1,8 +1,9 @@
-# Abgabe Meilenstein 1
+# Abgaben Meilenstein 1 und 2
 
 | Meilenstein | Abgabe | Gliederung |
 |---|---|---|
-| Station 1 „Adaptation“ | PDF, max. 6 Seiten, CVPR-Template + Git-Link | [MS1.md](MS1.md) |
+| Station 1 „Adaptation“ | PDF, max. 6 Seiten, CVPR-Template + Git-Link (Tag `ms1`) | [MS1.md](MS1.md) |
+| Station 2 „Compression“ | PDF, max. 6 Seiten, CVPR-Template + Git-Link (Tag `ms2`) | [MS2.md](MS2.md) |
 
 **Ablauf**
 1. Trainings laufen lassen (`make station1`) und analysieren (`make why`, `make explain`).

@@ -142,13 +142,15 @@ ms2-cnn-teacher: ## Station 2: the same students distilled from the best station
 	done; done
 
 ms2-kd-sweep:    ## Station 2: distillation weight alpha x temperature T on DeiT-Ti (seed 1)
+	@# alpha 0.5 / T 4 is the main setting: that cell is ms2_deit_tiny_distilled_s1 (make ms2), no second run.
 	@t=$(VIT_TEACHER) && for a in $(KD_ALPHAS); do for T in $(KD_TEMPS); do \
+		[ "$$a/$$T" = "0.5/4" ] && continue; \
 		$(TRAIN) ms2_deit_tiny_kd_a$${a}_t$${T}_s1 configs/ms2/deit_tiny_distilled.yaml training.seed=1 \
 			distillation.alpha=$$a distillation.temperature=$$T distillation.teacher=$(RUNS)/$${t}_s1 || exit 1; \
 	done; done
 
 ms2-data:        ## Station 2: DeiT-Ti with 25 % / 50 % of the training images, without and with KD x SEEDS
-	@t=$(VIT_TEACHER) && for f in $(FRACTIONS); do p=$$(echo "$$f" | awk '{printf "%d", $$1 * 100}'); \
+	@t=$(VIT_TEACHER) && for f in $(FRACTIONS); do p=$$(echo "$$f" | awk '{printf "%.0f", $$1 * 100}'); \
 		for s in $(SEEDS); do \
 		$(TRAIN) ms2_deit_tiny_frac$${p}_s$$s configs/ms2/deit_tiny.yaml training.seed=$$s data.train_fraction=$$f || exit 1; \
 		$(TRAIN) ms2_deit_tiny_distilled_frac$${p}_s$$s configs/ms2/deit_tiny_distilled.yaml training.seed=$$s \

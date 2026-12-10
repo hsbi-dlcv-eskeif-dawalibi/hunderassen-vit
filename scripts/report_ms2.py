@@ -25,17 +25,22 @@ Example::
 from __future__ import annotations
 
 import argparse
-import math
+import sys
 from pathlib import Path
 
 import _bootstrap  # noqa: F401
 
 from animal_vit.distillation_analysis import (
     BULLY_BREEDS,
+    STUDENTS,
+    compare_independent,
     confusion_rows,
     errors_inside_outside,
-    paired_differences,
     repeated_teacher_errors,
+    student_of,
+    teacher_family,
+    teacher_group,
+    teacher_seed,
 )
 from animal_vit.paths import RESULTS_DIR, RUNS_DIR
 from animal_vit.report_tools import (
@@ -50,29 +55,23 @@ from animal_vit.report_tools import (
     load_json,
     md_table,
     paired_delta,
+    paired_stats,
     per_breed_f1,
     pm,
     save,
     validation_curve_rows,
 )
 
-STUDENTS = {"deit-tiny": "DeiT-Ti", "deit-small": "DeiT-S"}
 FAMILY_NAMES = {"vit": "ViT", "cnn": "CNN"}
 MAIN_ALPHA, MAIN_T = 0.5, 4.0
 
 
-def student_of(checkpoint: str) -> str:
-    return next((v for k, v in STUDENTS.items() if k in (checkpoint or "")), checkpoint or "?")
-
-
-def teacher_family(teacher: str | None) -> str:
-    if not teacher:
-        return "none"
-    name = Path(teacher).name
-    return "ViT" if "ms1_vit" in name else ("CNN" if any(c in name for c in ("resnet", "convnext")) else "other")
-
-
 def read_run(run: Path) -> dict | None:
+    """One row per finished station-2 run, classified from its ``config.json`` (names do not matter).
+
+    ``cond`` is the condition key ``"<student> | <teacher>[ a=<alpha> T=<T>] | <share>%[ | sweep]"``;
+    runs with the same key are the seeds of one condition.
+    """
     row = base_row(run)
     if row is None:
         return None
@@ -86,6 +85,7 @@ def read_run(run: Path) -> dict | None:
         alpha=kd.get("alpha") if fam != "none" else None,
         T=kd.get("temperature") if fam != "none" else None,
         fraction=cfg.get("data", {}).get("train_fraction", 1.0),
+        epochs=cfg.get("training", {}).get("epochs"),
     )
     a = "" if fam == "none" else f" a={row['alpha']:g} T={row['T']:g}"
     # Sweep runs (make ms2-kd-sweep) form their own group, even when alpha/T equal the main setting,
@@ -97,6 +97,7 @@ def read_run(run: Path) -> dict | None:
 
 
 def label(student: str, teacher: str) -> str:
+    """English label for the overview figures and REPORT.md."""
     return f"{student} (no KD)" if teacher == "none" else f"{student} + KD ({teacher} teacher)"
 
 
@@ -106,6 +107,7 @@ def tex_label(student: str, teacher: str) -> str:
 
 
 def main() -> None:
+    """Write ``REPORT.md``, ``runs.csv``, ``tables.tex`` and the figures of station 2 to ``--out``."""
     import pandas as pd
 
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -116,7 +118,7 @@ def main() -> None:
         "--teachers",
         type=Path,
         default=None,
-        help="teacher choice from select_teacher.py (default: <out>/../ms1/best_models.json)",
+        help="teacher choice from select_teacher.py (default: results/ms1/best_models.json)",
     )
     args = parser.parse_args()
 
@@ -129,8 +131,16 @@ def main() -> None:
     df.to_csv(args.out / "runs.csv", index=False)
     by_cond = aggregate(df, "cond")
 
-    teachers_file = args.teachers or args.out.parent / "ms1" / "best_models.json"
+    teachers_file = args.teachers or RESULTS_DIR / "ms1" / "best_models.json"
     teachers = load_json(teachers_file) if teachers_file.exists() else {}
+    if not teachers:
+        print(f"WARNING: {teachers_file} missing (make best-models): report without teacher rows", file=sys.stderr)
+    # Run paths in best_models.json are relative to the repository ("runs/<name>"): look them up in --runs-dir.
+    for info in teachers.values():
+        info["runs"] = {s: str(args.runs_dir / Path(p).name) for s, p in info["runs"].items()}
+    warnings = pairing_warnings(df, teachers)
+    for w in warnings:
+        print("WARNING:", w, file=sys.stderr)
     teacher_rows = []
     for fam, info in teachers.items():
         for path in info["runs"].values():
@@ -207,8 +217,8 @@ def main() -> None:
             if c not in by_cond.index:
                 continue
             r = by_cond.loc[c]
-            ret = "-" if not t_acc else f"{100 * r['accuracy_mean'] / t_acc:.1f} %"
-            comp = "-" if not t_params else f"{t_params / r['total_params_mean']:.1f}×"
+            ret = "-" if is_missing(t_acc) else f"{100 * r['accuracy_mean'] / t_acc:.1f} %"
+            comp = "-" if is_missing(t_params) else f"{t_params / r['total_params_mean']:.1f}×"
             row = [
                 label(s, fam),
                 cell(by_cond, c, "accuracy"),
@@ -222,8 +232,15 @@ def main() -> None:
             cells = [str(x).replace("±", r"$\pm$").replace("%", r"\%").replace("×", r"$\times$") for x in row]
             tex.append(" & ".join([tex_label(s, fam), *(decimal_comma(c) for c in cells[1:])]) + r" \\")
     lines += md_table(
-        ["Modell", "Acc (%)", "Macro-F1 (%)", "ECE", "Parameter (M)", "Acc relativ zum Teacher", "Kompression"], table
-    )
+        ["Modell", "Acc (%)", "Macro-F1 (%)", "ECE", "Parameter (M)", "Acc relativ zum ViT-Teacher",
+         "Kompression ggü. ViT-Teacher"],
+        table,
+    )  # fmt: skip
+    lines += [
+        "",
+        "Parameter der Teacher während des Trainings (LoRA-Adapter noch nicht eingerechnet); beim Einsatz hat der "
+        "ViT-Teacher 85,8 M (Abschnitt 6).",
+    ]
     (args.out / "tables.tex").write_text("\n".join(tex) + "\n")
 
     # ------------------------------------------------------------------ paired gains
@@ -366,8 +383,10 @@ def main() -> None:
         save(fig, args.out / "kd_gain.png")
 
     # ------------------------------------------------------------------ sweep
-    # All seed-1 DeiT-Ti runs with the ViT teacher: the sweep grid plus the main run (alpha 0.5, T 4).
+    # All seed-1 DeiT-Ti runs with the ViT teacher: the sweep grid plus the main run (alpha 0.5, T 4). One run
+    # per cell: a sweep run wins over the main run with the same alpha and T (the two are the same setting).
     sweep = df[(df.student == "DeiT-Ti") & (df.teacher == "ViT") & (df.fraction == 1.0) & (df.seed == 1)]
+    sweep = sweep.sort_values("sweep", ascending=False).drop_duplicates(["alpha", "T"])
     lines += ["", "## 4. Distillations-Parameter α × T (DeiT-Ti, ViT-Teacher, Seed 1)", ""]
     best_T, t_clear = None, False
     if len(sweep) > 1:
@@ -410,10 +429,11 @@ def main() -> None:
     # ------------------------------------------------------------------ data efficiency
     lines += ["", "## 5. Datenmenge: hilft Distillation bei wenig Daten mehr? (DeiT-Ti)", ""]
     data_rows, frac_gain = [], {}
+    fractions = sorted({int(round(100 * f)) for f in df.fraction.dropna()})
     fig, ax = figure(5.5, 3.8)
     for i, fam in enumerate(("none", "ViT")):
         xs, ys, es = [], [], []
-        for frac in (25, 50, 100):
+        for frac in fractions:
             c = cond("DeiT-Ti", fam, frac=frac)
             if c in by_cond.index:
                 r = by_cond.loc[c]
@@ -425,7 +445,7 @@ def main() -> None:
             ax.errorbar(
                 xs, ys, yerr=es, marker=marker, linestyle=ls, capsize=3, label=label("DeiT-Ti", fam), color=colors[fam]
             )
-    for frac in (25, 50, 100):
+    for frac in fractions:
         d = paired_delta(df.assign(group=df["cond"]), cond("DeiT-Ti", frac=frac), cond("DeiT-Ti", "ViT", frac=frac))
         if d:
             frac_gain[frac] = d
@@ -441,7 +461,7 @@ def main() -> None:
             )
     if data_rows:
         lines += md_table(["Trainingsdaten", "Bilder", "ohne KD (%)", "mit KD (%)", "Gewinn"], data_rows)
-        ax.set_xticks([25, 50, 100], ["25 %", "50 %", "100 %"])
+        ax.set_xticks(fractions, [f"{f} %" for f in fractions])
         ax.set(xlabel="share of training images", ylabel="test accuracy (%)", title="DeiT-Ti: data efficiency")
         ax.legend(fontsize=8)
         save(fig, args.out / "data_efficiency.png")
@@ -449,7 +469,7 @@ def main() -> None:
         lines += ["(noch keine Läufe, `make ms2-data`)"]
 
     # ------------------------------------------------------------------ speed / cost
-    lines += ["", "## 6. Kosten: Parameter, GFLOPs, Latenz (Batch 1)", ""]
+    lines += ["", "## 6. Kosten: Parameter, GFLOPs, Latenz (Batch 1 und 32)", ""]
     cost = []
     eff_rows = []
     if tdf is not None:
@@ -463,9 +483,24 @@ def main() -> None:
         if name in seen:
             continue
         seen.add(name)
-        cost.append([name, f"{(r.get('params_m') or 0):.1f}", f"{r.get('gflops') or 0:.2f}", f"{r['latency_ms']:.2f}"])
+        bs32 = r.get("latency_ms_bs32")
+        cost.append(
+            [
+                name,
+                "-" if is_missing(r.get("params_m")) else f"{r['params_m']:.1f}",
+                "-" if is_missing(r.get("gflops")) else f"{r['gflops']:.2f}",
+                f"{r['latency_ms']:.2f}",
+                "-" if is_missing(bs32) else f"{bs32:.2f}",
+            ]
+        )
         acc_key = cond(name, "ViT") if name in STUDENTS.values() else None
-        acc = by_cond.loc[acc_key, "accuracy_mean"] if acc_key in by_cond.index else r["accuracy"]
+        fam = name.removeprefix("Teacher ")
+        if acc_key in by_cond.index:
+            acc = by_cond.loc[acc_key, "accuracy_mean"]
+        elif tsum is not None and fam in tsum.index:
+            acc = tsum.loc[fam, "accuracy_mean"]  # teachers: mean over seeds, like the students
+        else:
+            acc = r["accuracy"]
         ax.scatter(r["latency_ms"], 100 * acc, s=60)
         ax.annotate(
             name + (" + KD" if acc_key in by_cond.index else ""),
@@ -475,11 +510,11 @@ def main() -> None:
             fontsize=8,
         )
     if cost:
-        lines += md_table(["Modell", "Parameter (M)", "GFLOPs", "Latenz (ms)"], cost)
+        lines += md_table(["Modell", "Parameter (M)", "GFLOPs", "Latenz BS 1 (ms)", "Latenz BS 32 (ms)"], cost)
         ax.set(
             xlabel="latency per image (ms, batch 1)",
-            ylabel="test accuracy (%)",
-            title="Speed vs. accuracy (students with ViT-teacher KD)",
+            ylabel="test accuracy (%, mean over seeds)",
+            title="Speed vs. accuracy (teachers; students with ViT-teacher KD)",
         )
         save(fig, args.out / "speed_accuracy.png")
     else:
@@ -510,13 +545,14 @@ def main() -> None:
         ax.set(xlabel="Δ F1 with KD (pp)", title="DeiT-Ti: per-breed F1 change through distillation")
         save(fig, args.out / "per_breed_kd_gain.png")
 
-    lines += teacher_transfer_section(df, paths, teachers, cond)
+    lines += teacher_transfer_section(df, paths, teachers, cond, args.runs_dir)
 
     # ------------------------------------------------------------------ curves
     curve_runs = [
         paths[n]
         for n in df[
             (df.fraction == 1.0)
+            & ~df.sweep
             & ((df.teacher == "none") | ((df.teacher == "ViT") & (df.alpha == MAIN_ALPHA) & (df["T"] == MAIN_T)))
         ].run
         if n in paths
@@ -550,11 +586,11 @@ def main() -> None:
     lines += [f"- **Q1** Distillation verbessert beide Students: DeiT-Ti {verdict(g_ti)}, DeiT-S {verdict(g_s)}."]
     if g_ti and g_s:
         lines += [
-            f"- **Q2** Gewinn beim kleineren Student größer: {compare_gains(g_ti, g_s)} "
+            f"- **Q2** Gewinn beim kleineren Student größer: {compare_independent(g_ti, g_s)} "
             f"(DeiT-Ti {100 * g_ti['mean']:+.2f} vs. DeiT-S {100 * g_s['mean']:+.2f} pp)."
         ]
     s_kd = cond("DeiT-S", "ViT")
-    if t_acc and s_kd in by_cond.index:
+    if not is_missing(t_acc) and not is_missing(t_params) and s_kd in by_cond.index:
         gap = 100 * (t_acc - by_cond.loc[s_kd, "accuracy_mean"])
         lines += [
             f"- **Q3** DeiT-S + KD weniger als 3 pp unter dem Teacher: {'ja' if gap < 3 else 'nein'} "
@@ -563,28 +599,37 @@ def main() -> None:
     if best_T is not None:
         lines += [
             f"- **Q4** Mittlere Temperatur am besten: beste Temperatur im Mittel über α ist T = {best_T:g} "
-            f"({'bestätigt' if best_T == 4 and t_clear else 'nicht bestätigt'}"
+            f"({'bestätigt' if best_T == MAIN_T and t_clear else 'nicht bestätigt'}"
             f"{'' if t_clear else ', Abstand zur zweitbesten Temperatur kleiner als die Seed-Streuung'}; "
             "Einzel-Seed)."
         ]
+    teacher_diff = {}
     for s in present:
         dv, dc = gains.get((s, "ViT")), gains.get((s, "CNN"))
         if dv and dc:
+            # Both gains share the runs without teacher: compare the two teachers directly, paired by seed.
+            d = paired_delta(df.assign(group=df["cond"]), cond(s, "ViT"), cond(s, "CNN"))
+            teacher_diff[s] = d
             lines += [
-                f"- **Q5** CNN-Teacher besser als ViT-Teacher ({s}): {compare_gains(dc, dv)} "
-                f"(CNN {100 * dc['mean']:+.2f} pp vs. ViT {100 * dv['mean']:+.2f} pp)."
+                f"- **Q5** CNN-Teacher besser als ViT-Teacher ({s}): CNN minus ViT {delta_text(d)} "
+                f"(Gewinn CNN {100 * dc['mean']:+.2f} pp, ViT {100 * dv['mean']:+.2f} pp)."
             ]
-    small = min((f for f in frac_gain if f < 100), default=None)
-    if small is not None and 100 in frac_gain:
-        lines += [
-            f"- **Q6** Distillation hilft bei wenig Daten mehr: {compare_gains(frac_gain[small], frac_gain[100])} "
-            f"({small} %: {100 * frac_gain[small]['mean']:+.2f} pp, 100 %: {100 * frac_gain[100]['mean']:+.2f} pp)."
-        ]
+    if 100 in frac_gain:
+        for small in sorted(f for f in frac_gain if f < 100):
+            lines += [
+                f"- **Q6** Distillation hilft bei {small} % der Daten mehr als bei 100 %: "
+                f"{compare_independent(frac_gain[small], frac_gain[100])} "
+                f"({small} %: {100 * frac_gain[small]['mean']:+.2f} pp, 100 %: {100 * frac_gain[100]['mean']:+.2f} pp)."
+            ]
 
     latency = {row[0]: float(row[3]) for row in cost}
+    max_epochs = int(df.epochs.max()) if "epochs" in df and not df.epochs.isna().all() else None
     lines += interpretation(
-        gains, by_cond, cond, t_acc, t_params, tsum, best_T, t_clear, frac_gain, breed_diff, latency
-    )
+        gains, teacher_diff, by_cond, cond, t_acc, t_params, tsum, best_T, t_clear, frac_gain, breed_diff, latency,
+        max_epochs,
+    )  # fmt: skip
+    if warnings:
+        lines += ["", "## Hinweise zur Paarung Student/Teacher", "", *(f"- {w}" for w in warnings)]
 
     lines += [
         "",
@@ -611,7 +656,7 @@ def _predictions(run: Path):
     return list(d["true"]), list(d["predicted"])
 
 
-def teacher_transfer_section(df, paths: dict, teachers: dict, cond) -> list[str]:
+def teacher_transfer_section(df, paths: dict, teachers: dict, cond, runs_dir: Path) -> list[str]:
     """Report section 7.1-7.3: per image, what does a student take over from the ViT teacher?
 
     Paired by seed (student seed k vs. teacher seed k, both on the same test images): how many of the
@@ -622,7 +667,11 @@ def teacher_transfer_section(df, paths: dict, teachers: dict, cond) -> list[str]
     if not vit:
         return []
     lines = ["", "### 7.1 Übernimmt der Student die Fehler des Teachers? (gepaart je Seed)", ""]
+    # Predictions of the teacher each student actually learned from (seed k -> teacher seed k), looked up in
+    # --runs-dir; the teachers in best_models.json only fill in seeds without a distilled run.
     teacher_preds = {int(s): _predictions(Path(p)) for s, p in vit["runs"].items()}
+    for _, r in df[(df.teacher == "ViT") & ~df.sweep & (df.fraction == 1.0)].iterrows():
+        teacher_preds[int(r.seed)] = _predictions(runs_dir / Path(r.teacher_run).name) or teacher_preds.get(int(r.seed))
 
     def seed_preds(c):
         out = {}
@@ -637,19 +686,19 @@ def teacher_transfer_section(df, paths: dict, teachers: dict, cond) -> list[str]
         rep = {}
         for name, preds in (("ohne", base), ("mit", kd)):
             rep[name] = {
-                s: 100 * repeated_teacher_errors(t[0], teacher_preds[s][1], t[1])
+                s: 100 * repeated_teacher_errors(t[0], teacher_preds[s][1], t[1], teacher_true=teacher_preds[s][0])
                 for s, t in preds.items()
                 if teacher_preds.get(s)
             }
         if not rep["ohne"] or not rep["mit"]:
             continue
-        d = paired_differences(rep["ohne"], rep["mit"])
+        d = paired_stats(rep["ohne"], rep["mit"])
         table.append(
             (
                 student,
                 ", ".join(f"{rep['ohne'][s]:.1f}" for s in sorted(rep["ohne"])),
                 ", ".join(f"{rep['mit'][s]:.1f}" for s in sorted(rep["mit"])),
-                f"{d['mean']:+.1f} ± {d['std']:.1f} pp ({'> 2·SE' if d['robust'] else 'im Rauschen'})",
+                f"{d['mean']:+.1f} ± {d['std']:.1f} pp ({'> 2·SE' if d['significant'] else 'im Rauschen'})",
             )
         )
         for name, preds in (("ohne Distillation", base), ("mit ViT-Teacher", kd)):
@@ -697,28 +746,42 @@ def teacher_transfer_section(df, paths: dict, teachers: dict, cond) -> list[str]
             kd = df[df.cond == cond(student, fam)].set_index("seed")["ece"].to_dict()
             if not base or not kd:
                 continue
-            d = paired_differences(base, kd)
+            d = paired_stats(base, kd)
             ece_rows.append(
                 (
                     f"{student} mit {fam}-Teacher",
                     ", ".join(f"{base[s]:.3f}" for s in sorted(base)),
                     ", ".join(f"{kd[s]:.3f}" for s in sorted(kd)),
-                    f"{d['mean']:+.4f} ({'> 2·SE' if d['robust'] else 'im Rauschen'})",
+                    f"{d['mean']:+.4f} ({'> 2·SE' if d['significant'] else 'im Rauschen'})",
                 )
             )
     lines += [*md_table(["Bedingung", "ECE ohne KD", "ECE mit KD", "Änderung"], ece_rows), ""]
     return lines
 
 
-def compare_gains(a, b) -> str:
-    """Is gain ``a`` larger than gain ``b``? 'ja' only if the gap exceeds two combined standard errors."""
-    gap = a["mean"] - b["mean"]
-    se = math.sqrt(sum(x["se"] ** 2 for x in (a, b) if not math.isnan(x.get("se", float("nan")))))
-    if se == 0 or min(a["n"], b["n"]) < 2:
-        return ("ja" if gap > 0 else "nein") + " (Streuung unbekannt)"
-    if abs(gap) <= 2 * se:
-        return f"nicht unterscheidbar (Differenz {100 * gap:+.2f} pp, im Rauschen)"
-    return "ja" if gap > 0 else "nein, umgekehrt"
+def pairing_warnings(df, teachers: dict) -> list[str]:
+    """Distilled runs whose teacher is not the chosen station-1 model of the same seed.
+
+    The report pairs student seed k with teacher seed k; ``make station2`` runs it that way. A run trained
+    by hand with another teacher (or the config's fallback teacher) would otherwise be counted silently.
+    """
+    out = []
+    for _, r in df[df.teacher.isin(["ViT", "CNN"])].iterrows():
+        info = teachers.get(r.teacher.lower())
+        if info is None:
+            continue
+        if teacher_group(r.teacher_run) != info["group"]:
+            out.append(f"`{r.run}`: Teacher `{teacher_group(r.teacher_run)}` statt `{info['group']}`")
+        elif teacher_seed(r.teacher_run) != r.seed:
+            out.append(f"`{r.run}`: Teacher-Seed {teacher_seed(r.teacher_run)} statt {r.seed}")
+    return out
+
+
+def _verdict(d) -> str:
+    """``"ja"`` / ``"nein, umgekehrt"`` for a significant paired difference, else ``"nicht unterscheidbar"``."""
+    if not d or d["n"] < 2 or not d["significant"]:
+        return f"nicht unterscheidbar (Differenz {100 * d['mean']:+.2f} pp, im Rauschen)" if d else "offen"
+    return "ja" if d["mean"] > 0 else "nein, umgekehrt"
 
 
 def _effect(d) -> str:
@@ -729,8 +792,9 @@ def _effect(d) -> str:
 
 
 def interpretation(
-    gains, by_cond, cond, t_acc, t_params, tsum, best_T, t_clear, frac_gain, breed_diff, latency
-) -> list[str]:
+    gains, teacher_diff, by_cond, cond, t_acc, t_params, tsum, best_T, t_clear, frac_gain, breed_diff, latency,
+    max_epochs,
+) -> list[str]:  # fmt: skip
     """Data-driven findings with candidate explanations and sources, as material for the discussion.
 
     The statements are derived from the numbers; they are hypotheses to check and to argue in the paper,
@@ -744,7 +808,8 @@ def interpretation(
         "ihr im Paper prüfen bzw. begründen solltet. Formulierung und Abwägung sind eure Aufgabe.",
         "",
     ]
-    teacher_txt = f"{100 * t_acc:.1f} %" if t_acc else "unbekannt"
+    teacher_txt = "unbekannt" if is_missing(t_acc) else f"{100 * t_acc:.1f} %"
+    epochs_txt = f"höchstens {max_epochs} Epochen mit Early Stopping" if max_epochs else "kurze Läufe"
     for (student, fam), d in gains.items():
         eff, pp = _effect(d), 100 * d["mean"] if d else 0.0
         if fam != "ViT":
@@ -773,7 +838,7 @@ def interpretation(
             )
     g_ti, g_s = gains.get(("DeiT-Ti", "ViT")), gains.get(("DeiT-S", "ViT"))
     if g_ti and g_s:
-        verdict = compare_gains(g_ti, g_s)
+        verdict = compare_independent(g_ti, g_s)
         sizes = f"(DeiT-Ti {100 * g_ti['mean']:+.2f} pp, DeiT-S {100 * g_s['mean']:+.2f} pp)"
         if verdict.startswith("nicht unterscheidbar"):
             out.append(
@@ -788,10 +853,9 @@ def interpretation(
                 "profitieren oft mehr, solange die Kapazitätslücke nicht zu groß wird (Cho & Hariharan 2019; "
                 "Teacher-Assistant-Idee, Mirzadeh et al. 2020)."
             )
-    pairs = {s: (gains.get((s, "ViT")), gains.get((s, "CNN"))) for s in ("DeiT-Ti", "DeiT-S")}
-    pairs = {s: p for s, p in pairs.items() if all(p)}
+    pairs = {s: d for s, d in teacher_diff.items() if d}
     if pairs and tsum is not None and {"ViT", "CNN"} <= set(tsum.index):
-        verdicts = {s: compare_gains(dc, dv) for s, (dv, dc) in pairs.items()}
+        verdicts = {s: _verdict(d) for s, d in pairs.items()}
         cnn_better = any(v == "ja" for v in verdicts.values())
         acc_v, acc_c = 100 * tsum.loc["ViT", "accuracy_mean"], 100 * tsum.loc["CNN", "accuracy_mean"]
         detail = "; ".join(f"{s}: {v}" for s, v in verdicts.items())
@@ -820,7 +884,7 @@ def interpretation(
                 f"- **CNN- und ViT-Teacher sind nicht unterscheidbar** ({detail}; Teacher-Accuracy ViT {acc_v:.1f} %, "
                 f"CNN {acc_c:.1f} %). Die These von DeiT (Touvron et al. 2021), ein CNN-Teacher gebe dem ViT seine "
                 "induktive Verzerrung weiter, lässt sich hier nicht belegen. Mögliche Gründe: Unsere Students sind "
-                "schon ImageNet-vortrainiert (bei DeiT lernten sie von Grund auf), und 10 Epochen sind kurz für "
+                f"schon ImageNet-vortrainiert (bei DeiT lernten sie von Grund auf), und {epochs_txt} sind kurz für "
                 "Distillation (Beyer et al. 2022). Ehrliches Nullergebnis."
             )
     if best_T is not None and not t_clear:
@@ -842,7 +906,7 @@ def interpretation(
             )
     small = min((f for f in frac_gain if f < 100), default=None)
     if small is not None and 100 in frac_gain:
-        verdict = compare_gains(frac_gain[small], frac_gain[100])
+        verdict = compare_independent(frac_gain[small], frac_gain[100])
         if verdict.startswith("nicht unterscheidbar"):
             text = (
                 "nicht belastbar verschieden. Deutung: Die Seed-Streuung mit wenig Daten ist groß; die erwartete "
@@ -869,7 +933,7 @@ def interpretation(
         s_lat, t_lat = latency.get("DeiT-S"), latency.get("Teacher ViT")
         if s_lat is not None and t_lat is not None and s_lat >= 0.9 * t_lat:
             out.append(
-                f"- **Latenz sinkt kaum** (DeiT-S {s_lat:.2f} ms vs. Teacher {t_lat:.2f} ms, GPU, Batch 1), obwohl "
+                f"- **Latenz sinkt kaum** (DeiT-S {s_lat:.2f} ms vs. Teacher {t_lat:.2f} ms, Batch 1), obwohl "
                 "GFLOPs um ein Vielfaches sinken: Bei Batch 1 auf der GPU dominiert der Overhead pro Layer, und "
                 "DeiT-S hat genauso viele Blöcke (12) wie ViT-B. Der Vorteil zeigt sich auf CPU/Mobilgeräten oder "
                 "beim Durchsatz mit großen Batches; im Paper erwähnen."

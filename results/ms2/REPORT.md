@@ -20,7 +20,7 @@ Auswahl nach **Validierungs**-Accuracy (Mittel über Seeds), das Testset bleibt 
 
 ## 2. Haupttabelle: Students mit und ohne Distillation
 
-| Modell | Acc (%) | Macro-F1 (%) | ECE | Parameter (M) | Acc relativ zum Teacher | Kompression |
+| Modell | Acc (%) | Macro-F1 (%) | ECE | Parameter (M) | Acc relativ zum ViT-Teacher | Kompression ggü. ViT-Teacher |
 |---|---|---|---|---|---|---|
 | **Teacher CNN** (`ms1_convnext_t`) | 94.78 ± 0.46 | 94.63 ± 0.46 | 0.017 ± 0.003 | 27.8 | 100 % | 1× |
 | **Teacher ViT** (`ms1_vit_b16_lora_r4`) | 96.11 ± 0.21 | 96.00 ± 0.21 | 0.011 ± 0.002 | 86.0 | 100 % | 1× |
@@ -30,6 +30,8 @@ Auswahl nach **Validierungs**-Accuracy (Mittel über Seeds), das Testset bleibt 
 | DeiT-S (no KD) | 92.73 ± 0.36 | 92.63 ± 0.34 | 0.031 ± 0.005 | 21.7 | 96.5 % | 4.0× |
 | DeiT-S + KD (ViT teacher) | 93.31 ± 0.19 | 93.15 ± 0.26 | 0.021 ± 0.003 | 21.7 | 97.1 % | 4.0× |
 | DeiT-S + KD (CNN teacher) | 93.63 ± 0.62 | 93.52 ± 0.58 | 0.025 ± 0.009 | 21.7 | 97.4 % | 4.0× |
+
+Parameter der Teacher während des Trainings (LoRA-Adapter noch nicht eingerechnet); beim Einsatz hat der ViT-Teacher 85,8 M (Abschnitt 6).
 
 ### Vergleich mit Station 1 (alle Anpassungsmethoden, gleicher Test-Split)
 
@@ -73,14 +75,14 @@ Test-Accuracy in % (ohne KD: 90.19 %):
 | 50 % | 1121 | 88.62 ± 0.88 | 89.33 ± 0.62 | +0.71 ± 0.41 pp, n=3 (> 2·SE) |
 | 100 % | 2242 | 90.06 ± 0.59 | 90.61 ± 1.00 | +0.55 ± 0.41 pp, n=3 (> 2·SE) |
 
-## 6. Kosten: Parameter, GFLOPs, Latenz (Batch 1)
+## 6. Kosten: Parameter, GFLOPs, Latenz (Batch 1 und 32)
 
-| Modell | Parameter (M) | GFLOPs | Latenz (ms) |
-|---|---|---|---|
-| Teacher ViT | 85.8 | 35.13 | 3.38 |
-| Teacher CNN | 27.8 | 8.91 | 2.50 |
-| DeiT-S | 21.7 | 9.20 | 3.44 |
-| DeiT-Ti | 5.5 | 2.51 | 3.16 |
+| Modell | Parameter (M) | GFLOPs | Latenz BS 1 (ms) | Latenz BS 32 (ms) |
+|---|---|---|---|---|
+| Teacher ViT | 85.8 | 35.13 | 3.38 | 25.36 |
+| Teacher CNN | 27.8 | 8.91 | 2.50 | 9.54 |
+| DeiT-S | 21.7 | 9.20 | 3.44 | 7.82 |
+| DeiT-Ti | 5.5 | 2.51 | 3.16 | 3.78 |
 
 ## 7. Welche Rassen gewinnen durch Distillation? (DeiT-Ti)
 
@@ -151,9 +153,10 @@ Anteil der Fehler des ViT-Teachers, die der Student mit derselben falschen Rasse
 - **Q2** Gewinn beim kleineren Student größer: nicht unterscheidbar (Differenz -0.03 pp, im Rauschen) (DeiT-Ti +0.55 vs. DeiT-S +0.58 pp).
 - **Q3** DeiT-S + KD weniger als 3 pp unter dem Teacher: ja (Abstand 2.80 pp bei 4.0× weniger Parametern).
 - **Q4** Mittlere Temperatur am besten: beste Temperatur im Mittel über α ist T = 4 (nicht bestätigt, Abstand zur zweitbesten Temperatur kleiner als die Seed-Streuung; Einzel-Seed).
-- **Q5** CNN-Teacher besser als ViT-Teacher (DeiT-Ti): nicht unterscheidbar (Differenz -0.08 pp, im Rauschen) (CNN +0.47 pp vs. ViT +0.55 pp).
-- **Q5** CNN-Teacher besser als ViT-Teacher (DeiT-S): nicht unterscheidbar (Differenz +0.32 pp, im Rauschen) (CNN +0.90 pp vs. ViT +0.58 pp).
-- **Q6** Distillation hilft bei wenig Daten mehr: nicht unterscheidbar (Differenz -1.11 pp, im Rauschen) (25 %: -0.56 pp, 100 %: +0.55 pp).
+- **Q5** CNN-Teacher besser als ViT-Teacher (DeiT-Ti): CNN minus ViT −0.08 ± 0.92 pp, n=3 (im Rauschen) (Gewinn CNN +0.47 pp, ViT +0.55 pp).
+- **Q5** CNN-Teacher besser als ViT-Teacher (DeiT-S): CNN minus ViT +0.32 ± 0.58 pp, n=3 (im Rauschen) (Gewinn CNN +0.90 pp, ViT +0.58 pp).
+- **Q6** Distillation hilft bei 25 % der Daten mehr als bei 100 %: nicht unterscheidbar (Differenz -1.11 pp, im Rauschen) (25 %: -0.56 pp, 100 %: +0.55 pp).
+- **Q6** Distillation hilft bei 50 % der Daten mehr als bei 100 %: nicht unterscheidbar (Differenz +0.16 pp, im Rauschen) (50 %: +0.71 pp, 100 %: +0.55 pp).
 
 ## 9. Befunde und Erklärungsansätze (Material für die Diskussion)
 
@@ -162,11 +165,11 @@ Aus den Ergebnissen abgeleitet. Jede Zeile nennt den Befund, einen möglichen Gr
 - **DeiT-Ti: Distillation hilft (+0.55 pp, > 2·SE).** Erklärungsansatz: Die weichen Teacher-Verteilungen enthalten Ähnlichkeiten zwischen Rassen („dark knowledge“, Hinton et al. 2015), die harte Labels nicht haben. Prüfen: Sind die Rassen mit dem größten Gewinn visuell ähnlich zu anderen Rassen (Verwechslungen in Station 1)?
 - **DeiT-S: Distillation hilft (+0.58 pp, > 2·SE).** Erklärungsansatz: Die weichen Teacher-Verteilungen enthalten Ähnlichkeiten zwischen Rassen („dark knowledge“, Hinton et al. 2015), die harte Labels nicht haben. Prüfen: Sind die Rassen mit dem größten Gewinn visuell ähnlich zu anderen Rassen (Verwechslungen in Station 1)?
 - **Studentgröße:** Beide Students gewinnen gleich viel (DeiT-Ti +0.55 pp, DeiT-S +0.58 pp). Einordnung: Die erwartete Abhängigkeit von der Kapazitätslücke (Cho & Hariharan 2019; Mirzadeh et al. 2020) zeigt sich hier nicht; mögliche Gründe: kurze Läufe, beide Students sind ImageNet-vortrainiert.
-- **CNN- und ViT-Teacher sind nicht unterscheidbar** (DeiT-Ti: nicht unterscheidbar (Differenz -0.08 pp, im Rauschen); DeiT-S: nicht unterscheidbar (Differenz +0.32 pp, im Rauschen); Teacher-Accuracy ViT 96.1 %, CNN 94.8 %). Die These von DeiT (Touvron et al. 2021), ein CNN-Teacher gebe dem ViT seine induktive Verzerrung weiter, lässt sich hier nicht belegen. Mögliche Gründe: Unsere Students sind schon ImageNet-vortrainiert (bei DeiT lernten sie von Grund auf), und 10 Epochen sind kurz für Distillation (Beyer et al. 2022). Ehrliches Nullergebnis.
+- **CNN- und ViT-Teacher sind nicht unterscheidbar** (DeiT-Ti: nicht unterscheidbar (Differenz -0.08 pp, im Rauschen); DeiT-S: nicht unterscheidbar (Differenz +0.32 pp, im Rauschen); Teacher-Accuracy ViT 96.1 %, CNN 94.8 %). Die These von DeiT (Touvron et al. 2021), ein CNN-Teacher gebe dem ViT seine induktive Verzerrung weiter, lässt sich hier nicht belegen. Mögliche Gründe: Unsere Students sind schon ImageNet-vortrainiert (bei DeiT lernten sie von Grund auf), und höchstens 15 Epochen mit Early Stopping sind kurz für Distillation (Beyer et al. 2022). Ehrliches Nullergebnis.
 - **Temperatur/α:** Die Unterschiede im Sweep sind kleiner als die Seed-Streuung von DeiT-Ti (bestes T im Mittel: 4). Ehrliche Aussage: Bei diesem Datensatz ist Distillation robust gegenüber α und T; eine Empfehlung bräuchte mehrere Seeds je Zelle.
 - **Datenmenge:** Gewinn durch KD mit 25 % der Bilder -0.56 pp, mit 100 % +0.55 pp. Mit wenig Daten ist der Gewinn nicht belastbar verschieden. Deutung: Die Seed-Streuung mit wenig Daten ist groß; die erwartete Wirkung (Teacher ersetzt fehlende Daten) ist hier nicht nachweisbar, ein ehrliches Nullergebnis.
 - **Lohnt sich die Kompression?** DeiT-S + KD erreicht 97 % der Teacher-Accuracy mit 4.0× weniger Parametern. Mit den Latenzen aus Abschnitt 6 abwägen: Für welchen Einsatz (z. B. Mobilgerät) reicht das?
-- **Latenz sinkt kaum** (DeiT-S 3.44 ms vs. Teacher 3.38 ms, GPU, Batch 1), obwohl GFLOPs um ein Vielfaches sinken: Bei Batch 1 auf der GPU dominiert der Overhead pro Layer, und DeiT-S hat genauso viele Blöcke (12) wie ViT-B. Der Vorteil zeigt sich auf CPU/Mobilgeräten oder beim Durchsatz mit großen Batches; im Paper erwähnen.
+- **Latenz sinkt kaum** (DeiT-S 3.44 ms vs. Teacher 3.38 ms, Batch 1), obwohl GFLOPs um ein Vielfaches sinken: Bei Batch 1 auf der GPU dominiert der Overhead pro Layer, und DeiT-S hat genauso viele Blöcke (12) wie ViT-B. Der Vorteil zeigt sich auf CPU/Mobilgeräten oder beim Durchsatz mit großen Batches; im Paper erwähnen.
 - **Rassen:** Gewinn durch KD vor allem bei Pomeranian, Staffordshire Bull Terrier, English Setter, Verlust bei German Shorthaired, Miniature Pinscher, Wheaten Terrier. Mit Beispielbildern begründen (Ähnlichkeit zu anderen Rassen, Bildqualität, Anzahl Trainingsbilder).
 
 **Fragen, die die Diskussion beantworten sollte:** Warum hilft (oder nicht) Distillation hier? Ist der Effekt größer als die Seed-Streuung? Was bedeutet das für den Einsatz kleiner Modelle? Welche Einschränkungen hat das Experiment (ein Datensatz, kurze Läufe, nur Logit-Distillation)?

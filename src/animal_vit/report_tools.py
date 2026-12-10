@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import math
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 SEED_RE = re.compile(r"_s(\d+)$")
@@ -62,7 +62,12 @@ def base_row(run: Path) -> dict | None:
     }
     if (run / "efficiency.json").exists():
         e = load_json(run / "efficiency.json")
-        row.update(gflops=e.get("gflops"), latency_ms=e.get("latency_ms_bs1"), params_m=e.get("parameters_m"))
+        row.update(
+            gflops=e.get("gflops"),
+            latency_ms=e.get("latency_ms_bs1"),
+            latency_ms_bs32=e.get("latency_ms_bs32"),
+            params_m=e.get("parameters_m"),
+        )
     return row
 
 
@@ -113,10 +118,20 @@ def paired_delta(df, group_a: str, group_b: str, metric: str = "accuracy") -> di
     # Mean per seed: robust if a group accidentally contains two runs with the same seed.
     a = df[df.group == group_a].groupby("seed")[metric].mean()
     b = df[df.group == group_b].groupby("seed")[metric].mean()
-    seeds = sorted(set(a.index) & set(b.index))
+    return paired_stats(a.to_dict(), b.to_dict())
+
+
+def paired_stats(base: Mapping[int, float], other: Mapping[int, float]) -> dict | None:
+    """``other[seed] - base[seed]`` over the seeds both contain: mean, std, standard error, verdict.
+
+    The single place of the project's rule for paired comparisons (``significant``: mean difference
+    larger than two standard errors; with three seeds a rough rule, not a test). ``None`` without
+    common seeds; with one seed ``std`` and ``se`` are NaN and nothing is significant.
+    """
+    seeds = sorted(set(base) & set(other))
     if not seeds:
         return None
-    deltas = [b[s] - a[s] for s in seeds]
+    deltas = [other[s] - base[s] for s in seeds]
     n = len(deltas)
     mean = sum(deltas) / n
     std = math.sqrt(sum((d - mean) ** 2 for d in deltas) / (n - 1)) if n > 1 else float("nan")

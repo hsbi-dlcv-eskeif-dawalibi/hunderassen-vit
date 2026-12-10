@@ -4,18 +4,6 @@
 \section{Diskussion}
 \label{sec:discussion}
 
-\begin{figure*}[t]
-  \centering
-  \resultfigure{paper/ms2/bully_verwechslungen.png}{\textwidth}{Verwechslungen der Bully-Rassen}
-  \caption{Links: Verwechslungen unter den vier Bully-Rassen (Zeilen: wahre Rasse, Spalten: Vorhersage;
-  Anteil je wahrer Rasse in \%, Summe über 3 Seeds). Markiert: Pit Bull $\rightarrow$ Staffordshire, der
-  häufigste Fehler des Teachers, den DeiT-S durch Distillation verstärkt übernimmt. Rechts: die drei Pit
-  Bulls, die Teacher und DeiT-S mit Distillation in mindestens zwei von drei Seeds für Staffordshire Bull
-  Terrier halten, DeiT-S ohne Teacher aber richtig erkennt (Anzahl der Seeds mit dieser Vorhersage).
-  Bilder: Oxford-IIIT Pet~\cite{parkhi2012pets}, CC BY-SA 4.0.}
-  \label{fig:bully}
-\end{figure*}
-
 \paragraph{Hauptbefund.}
 Distillation hilft beiden Students konsistent, aber wenig (etwa 0,6\,pp). DeiT-S behält 97\,\% der
 Accuracy des Teachers bei viermal weniger Parametern; alle Variationen des Aufbaus (Teacher, Temperatur,
@@ -68,9 +56,9 @@ Station~1 auch zweifelhafte Labels fand; ein kleiner Student lernt diese feinen 
 Der Gewinn durch Distillation entsteht außerhalb der Bully-Rassen: Bei den übrigen 21 Rassen sinkt die
 Zahl der Fehler in jedem der drei Seeds, bei DeiT-S von 89, 89 und 84 auf 80, 69 und 68; bei den
 Bully-Rassen ändert sie sich nicht einheitlich (91, 101, 88 gegenüber 81, 101, 100). Gleichzeitig wird
-der Student dem Teacher ähnlicher, auch in dessen Fehlern. Wir zählen, wie viele Fehler des Teachers
-der Student mit derselben falschen Rasse wiederholt: Bei DeiT-Ti steigt dieser Anteil durch
-Distillation von 46 auf 53\,\% ($+6{,}6\pm1{,}6$\,pp gepaart, mehr als zwei Standardfehler), bei DeiT-S
+der Student dem Teacher ähnlicher, auch in dessen Fehlern: Den Anteil wiederholter Teacher-Fehler
+(\cref{sec:method}) steigert Distillation bei DeiT-Ti
+von 46 auf 53\,\% ($+6{,}6\pm1{,}6$\,pp gepaart, mehr als zwei Standardfehler), bei DeiT-S
 von 54 auf 60\,\%, dort aber nur in einem der drei Seeds. Am deutlichsten zeigt sich das beim Hauptfehler
 des Teachers (\cref{fig:bully}): Er hält 21\,\% der Pit Bulls für Staffordshire Bull Terrier; DeiT-S ohne
 Teacher tut das bei 22\,\%, mit Teacher bei 29\,\%, und zwar in jedem Seed (19, 30, 18 gegenüber 23, 38,

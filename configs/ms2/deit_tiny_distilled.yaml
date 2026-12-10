@@ -10,7 +10,7 @@ name: ms2_deit_tiny_distilled
 model:
   checkpoint: facebook/deit-tiny-patch16-224
 distillation:
-  teacher: runs/ms1_vit_b16_s1
+  teacher: runs/ms1_vit_b16_lora_r4_s1   # fallback only; make station2 sets the seed-matched teacher
   alpha: 0.5
   temperature: 4.0
 data:
