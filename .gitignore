@@ -51,3 +51,6 @@ logs/
 .setup_done
 results_bundle_*.tar.gz
 runs_smoke/
+
+# local matriculation numbers for the paper title (personal data, never committed)
+paper/**/matrikel.tex
