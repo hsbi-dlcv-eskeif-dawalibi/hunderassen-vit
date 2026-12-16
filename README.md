@@ -42,6 +42,14 @@ DeiT-Ti (5,5 M Parameter) und DeiT-S (21,7 M), jeweils gegen denselben Student o
 CNN-Teacher, Gewicht und Temperatur der Distillation, weniger Trainingsdaten und die Kosten (`make station2`).
 Station 3 folgt in einem späteren Stand dieses Repositories.
 
+```mermaid
+flowchart TB
+    D[("Oxford-IIIT Pet · 25 Hunderassen")] --> S1["<b>Station 1: Adaptation</b><br/>ViT-B/16: Linear Probing · LoRA r = 4/8/16 · volles Fine-Tuning<br/>CNNs: ResNet-50 · ConvNeXt-T"]
+    S1 -- "bester ViT und bestes CNN, nur auf Validation gewählt" --> T["Teacher"]
+    T --> S2["<b>Station 2: Compression</b><br/>DeiT-Ti (5,5 M) und DeiT-S (21,7 M), jeweils ohne und mit Distillation"]
+    S2 --> S3["<b>Station 3: Generalization</b> (folgt)"]
+```
+
 Alle Modelle sind vortrainiert, jede Konfiguration läuft mit **3 Seeds**, ausgewählt wird nur auf dem
 Validierungssplit, und Unterschiede werden nur interpretiert, wenn sie größer als die Seed-Streuung sind.
 
@@ -107,6 +115,22 @@ Testsplit, Mittelwert ± Standardabweichung über 3 Seeds; Teacher: ViT-B/16 mit
 - CNN-Teacher, Temperatur und weniger Trainingsdaten ändern den Gewinn nicht messbar.
 - Die Hälfte des Rückstands zum Teacher liegt bei den vier Bully-Rassen; dort hilft Distillation nicht.
 
+So lernt der Student vom Teacher (Hinton et al. 2015): Der Teacher bleibt eingefroren; seine weichen
+Wahrscheinlichkeiten zeigen dem Student auch, welche Rassen sich ähneln.
+
+```mermaid
+flowchart LR
+    X["Hundebild"] --> T["Teacher ViT-B/16<br/>(eingefroren)"]
+    X --> S["Student DeiT-Ti / DeiT-S"]
+    T -- "Logits / T" --> P["weiche Ziele"]
+    S -- "Logits / T" --> KL["KL-Divergenz"]
+    P --> KL
+    S -- "Logits" --> CE["Cross-Entropy"]
+    Y["wahre Rasse"] --> CE
+    CE -- "α" --> L(["Loss = α·CE + (1−α)·T²·KL"])
+    KL -- "1−α" --> L
+```
+
 Details: [Report Station 2](results/ms2/REPORT.md) · Paper: `make paper-ms2`.
 
 ---
@@ -130,6 +154,17 @@ make all          # Station 1 + why + explain + Reports (GPU, etwa eine Stunde)
 | auf einer Miet-GPU | `bash scripts/runpod.sh`, siehe [RunPod-Anleitung](docs/RUNPOD.md) |
 | ein Experiment | `python scripts/train.py configs/ms1/vit_b16_lora_r8.yaml --set training.seed=2` |
 
+Was die Befehle nacheinander erzeugen (jeder Schritt baut auf den Ergebnissen des vorigen auf):
+
+```mermaid
+flowchart LR
+    A["make data<br/>Datensatz + Splits"] --> B["make station1<br/>Läufe, Report, Paper"]
+    B -- "results/ms1/best_models.json" --> C["make station2<br/>Teacher wählen, Students ± KD,<br/>Report, Paper"]
+    B --> W["make why · make explain<br/>Zusatzanalysen"]
+    C --> R[("results/ · paper/")]
+    W --> R
+```
+
 Abgebrochene Läufe einfach neu starten: Fertige Läufe werden übersprungen.
 
 ---
@@ -139,8 +174,8 @@ Abgebrochene Läufe einfach neu starten: Fertige Läufe werden übersprungen.
 ```
 hunderassen-vit/
 ├── src/animal_vit/   Paket: Daten, Modelle, LoRA, Training, Analysen, Metriken
-├── scripts/          CLI: train, report_ms1, why_analysis, explain, benchmark, setup
-├── configs/          ein YAML pro Experiment: ms1/ why/ extra/
+├── scripts/          CLI: train, report_ms1/ms2, select_teacher, why_analysis, explain, benchmark, setup
+├── configs/          ein YAML pro Experiment: ms1/ ms2/ why/ extra/
 ├── results/          Reports, Abbildungen und Tabellen (Bilder über Git LFS)
 ├── paper/ms1/        Paper Station 1 (LaTeX, CVPR-Template, Deutsch)
 ├── paper/ms2/        Paper Station 2 (LaTeX, CVPR-Template, Deutsch)
