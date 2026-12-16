@@ -1,9 +1,61 @@
 % Anhang (zählt nicht zu den 6 Seiten).
 \clearpage
 \appendix
-\section{Lernkurven}
+\section*{Anhang}
+
+\section{Hyperparameter}
+\label{sec:hyper}
+\Cref{tab:hyper} fasst die Einstellungen zusammen, die für alle 39 Läufe der Station gelten. Sie sind mit und ohne
+Teacher identisch; nur der Distillationsterm kommt hinzu.
+
+\begin{table}[h!]
+  \centering\small
+  \caption{Einstellungen der Students (alle Läufe).}
+  \label{tab:hyper}
+  \begin{tabular}{@{}lp{0.64\linewidth}@{}}
+    \toprule
+    Größe & Wert \\
+    \midrule
+    Optimierer & AdamW, Lernrate $10^{-4}$, Decay 0,05 \\
+    Schedule & Cosine, 10\,\% Warm-up \\
+    Epochen, Batchgröße & höchstens 15, 64 \\
+    Präzision & gemischt (fp16) \\
+    Augmentierung & zufälliger Ausschnitt (Anteil 0,6--1), Spiegelung \\
+    Distillation & $\alpha = 0{,}5$, $T = 4$ (Hauptlauf) \\
+    Seeds & 1, 2, 3 (Aufteilung Train/Validation fest, Seed 0) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Schwellenwerte der Auswertung}
+\label{sec:schwellen}
+\begin{itemize}
+  \item \textbf{Early Stopping:} Das Training endet, wenn sich die Validation-Accuracy drei Epochen in Folge um
+  weniger als $0{,}001$ verbessert; behalten wird der beste Checkpoint auf Validation.
+  \item \textbf{Unterschied gilt:} Eine gepaarte Differenz (je Seed) zählt nur, wenn ihr Betrag größer als zwei
+  Standardfehler ist ($|\bar d| > 2\,\mathrm{SE}$, $n=3$). Bei der Gegenüberstellung unabhängiger Gewinne
+  (Q2, Q6) werden die beiden Standardfehler quadratisch addiert.
+  \item \textbf{ECE:} 15 gleich breite Konfidenz-Bins~\cite{guo2017calibration}.
+  \item \textbf{Bully-Fehler:} Ein Bild zählt als wiederholter Teacher-Fehler, wenn Teacher und Student es in
+  demselben Seed falsch klassifizieren. Die Gruppe der Bully-Rassen ist fest vorgegeben (\cref{sec:method}).
+  \item \textbf{Modellwahl:} nur auf Validation; der Testsplit (2\,486 Bilder) wird einmal am Ende ausgewertet.
+\end{itemize}
+
+\section{Technische Umgebung}
+\label{sec:umgebung}
+Alle Läufe entstanden auf einer NVIDIA GeForce RTX 5090 (CUDA 12.8) mit Python 3.12.3, PyTorch 2.8.0 und
+Hugging Face Transformers 4.57.6~\cite{paszke2019pytorch,wolf2020transformers}; weitere Auswertung mit
+scikit-learn~\cite{pedregosa2011sklearn}. Ein Student-Lauf trainiert 0,5 bis 0,8 Minuten, die 39 Läufe
+zusammen etwa 0,4 Stunden. Jeder Lauf legt Konfiguration, Metriken, Vorhersagen je Testbild, Verlauf und
+TensorBoard-Protokoll in einem Ordner ab, sodass sich alle Zahlen des Papers nachrechnen lassen.
+
+\section{Lernkurven und Kalibrierung während des Trainings}
 \label{sec:curves}
 \Cref{fig:curves} zeigt die Validation-Accuracy je Epoche für beide Students mit und ohne Distillation.
+Die TensorBoard-Protokolle enthalten außerdem die Validation-Cross-Entropy und den ECE je Epoche
+(\cref{fig:tb}). Mit ViT-Teacher liegt die Cross-Entropy bei beiden Students in jeder gezeigten Epoche etwas
+niedriger, und der ECE fällt bei DeiT-Ti schneller; bei DeiT-S laufen die Kurven früh zusammen. Mit drei Seeds bleibt das ein Hinweis, kein Beleg.
+
 \begin{figure}[t]
   \centering
   \resultfigure{paper/ms2/lernkurven.png}{\linewidth}{Lernkurven}
@@ -12,10 +64,15 @@
   \label{fig:curves}
 \end{figure}
 
-\section{Software und KI-Hilfsmittel}
-Die Experimente nutzen PyTorch~\cite{paszke2019pytorch}, Hugging Face
-Transformers~\cite{wolf2020transformers} und scikit-learn~\cite{pedregosa2011sklearn}; alle Konfigurationen liegen in
-\texttt{configs/ms2/}.
+\begin{figure}[t]
+  \centering
+  \resultfigure{paper/ms2/tensorboard_kalibrierung.png}{\linewidth}{Cross-Entropy und ECE}
+  \caption{Validation-Cross-Entropy (links) und ECE (rechts) je Epoche aus den TensorBoard-Protokollen,
+  Mittelwert über 3 Seeds, logarithmische y-Achse. Gezeigt sind nur Epochen, die alle drei Seeds erreicht haben.}
+  \label{fig:tb}
+\end{figure}
+
+\section{KI-Hilfsmittel}
 % Erklärung zur KI-Nutzung (Modulregeln, Vorlesung 01, Folie 13).
 Code, Auswerteskripte und Entwürfe aller Abschnitte dieser Arbeit wurden mit Unterstützung des
 KI-Assistenten Claude (Anthropic) erstellt. Die Autoren haben Forschungsfragen und Experimente

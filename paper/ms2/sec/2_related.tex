@@ -34,10 +34,21 @@ senken die Kosten ohne neue Architektur. Wir wählen Distillation, weil sie eine
 Architektur liefert, die auf jeder Hardware ohne Spezial-Kernels weniger Operationen braucht; Pruning und
 Quantisierung sind ergänzend und ließen sich anschließend auf den Student anwenden.
 
-\paragraph{Feinkörnige Hunderassen und Vorarbeit.}
+\paragraph{Feinkörnige Hunderassen.}
 Oxford-IIIT Pet~\cite{parkhi2012pets} und Stanford Dogs~\cite{khosla2011dogs} sind Standard-Benchmarks
 für feinkörnige Klassifikation; die Rassen unterscheiden sich oft nur in Details von Kopf, Fell und Körperbau.
 Feinkörnige Aufgaben sind schwer, weil sich Klassen untereinander wenig, Bilder einer Klasse aber stark
-unterscheiden~\cite{wei2022finegrained}; gerade hier sollte das Wissen eines Teachers über ähnliche Klassen helfen. Unsere Teacher stammen aus Station~1 dieses Projekts, die ViT-B/16 mit
-LoRA~\cite{hu2022lora} angepasst und CNNs einschließlich ConvNeXt~\cite{liu2022convnext} feinjustiert
-hat.
+unterscheiden~\cite{wei2022finegrained}. Ein Teacher kann hier mehr weitergeben als die richtige Klasse: Seine
+weichen Wahrscheinlichkeiten sagen dem Student, welche Rassen sich ähneln. Ob das bei Hunderassen
+tatsächlich hilft und bei welchen Rassen, ist unsere Frage; die Bully-Rassen (American Pit Bull Terrier,
+Staffordshire Bull Terrier, American Bulldog, Boxer) sind dafür ein harter Fall, weil sie selbst für Menschen
+schwer zu trennen sind.
+
+\paragraph{Vorarbeit und Lücke.}
+Beyer et al.~\cite{beyer2022knowledge} destillieren unter anderem auf Oxford-IIIT Pet, allerdings mit
+ResNet-Students und mit sehr langen Trainingsplänen (bis zu einer Million Epochen auf Flowers102). Für
+Vision Transformer als Student auf einem kleinen feinkörnigen Datensatz, mit kurzem Training und einem
+vortrainierten Student, kennen wir keine Untersuchung. Genau diese Lücke füllt Station~2. Unsere Teacher
+stammen aus Station~1 dieses Projekts, die ViT-B/16 mit LoRA~\cite{hu2022lora} angepasst und CNNs
+einschließlich ConvNeXt~\cite{liu2022convnext} feinjustiert hat; die Students sind DeiT-Ti und DeiT-S
+(\cref{sec:method}).

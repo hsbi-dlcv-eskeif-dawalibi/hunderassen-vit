@@ -494,6 +494,51 @@ def curves(runs_dir: Path, out: Path) -> None:
     _save(fig, out)
 
 
+def tensorboard_curves(runs_dir: Path, out: Path) -> None:
+    """Validation cross-entropy and ECE per epoch from the TensorBoard logs (``runs/*/tensorboard``) of both
+    students without and with the ViT teacher, mean over the seeds. Only epochs that every seed reached are
+    drawn (early stopping ends the seeds at different epochs)."""
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from tensorboard.backend.event_processing.event_accumulator import EventAccumulator
+
+    tags = (("eval/cross_entropy", "Validation-Cross-Entropy"), ("eval/ece", "Validation-ECE"))
+    fig, axes = plt.subplots(1, 2, figsize=(COLUMN, 1.7))
+    for student, dash in (("DeiT-Ti", (0, (3, 1.5))), ("DeiT-S", "solid")):
+        for teacher in ("none", "ViT"):
+            curves = {tag: [] for tag, _ in tags}
+            for run in sorted(runs_dir.glob(f"{GROUPS[(student, teacher)]}_s[0-9]")):
+                if group_of(run.name) != GROUPS[(student, teacher)]:
+                    continue
+                events = EventAccumulator(str(run / "tensorboard"), size_guidance={"scalars": 0})
+                events.Reload()
+                for tag in curves:
+                    curves[tag].append([e.value for e in events.Scalars(tag)])
+            marker, color, label = TEACHER_STYLE[teacher]
+            for ax, (tag, _) in zip(axes, tags):
+                n = min(len(c) for c in curves[tag])
+                mean = np.mean([c[:n] for c in curves[tag]], axis=0)
+                ax.plot(range(1, n + 1), mean, color=color, ls=dash, lw=1.0, label=f"{student}, {label}")
+    from matplotlib.ticker import FixedLocator, NullFormatter, NullLocator
+
+    yticks = ((0.2, 0.5, 1, 2), (0.02, 0.05, 0.1, 0.2, 0.5))
+    for ax, (_, title), ticks in zip(axes, tags, yticks):
+        ax.set_title(title, fontsize=6.3, color=INK)
+        ax.set_xlabel("Epoche")
+        ax.set_yscale("log")
+        ax.yaxis.set_major_locator(FixedLocator(ticks))
+        ax.yaxis.set_minor_locator(NullLocator())
+        ax.yaxis.set_minor_formatter(NullFormatter())
+        ax.set_xticks(range(1, 10, 2))
+        ax.grid(axis="x", visible=False)
+    _comma(axes[0], "y", 1)
+    _comma(axes[1], "y", 2)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=2, fontsize=5.2, frameon=False, handlelength=2.2)
+    fig.tight_layout(pad=0.4, w_pad=0.8, rect=(0, 0.2, 1, 1))
+    _save(fig, out)
+
+
 def main() -> None:
     """Write every station-2 paper figure to ``--out``."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -508,6 +553,7 @@ def main() -> None:
     sweep_and_data(runs_csv, args.out / "parameter_daten.png")
     per_breed(args.runs, best, args.out / "f1_je_rasse.png")
     curves(args.runs, args.out / "lernkurven.png")
+    tensorboard_curves(args.runs, args.out / "tensorboard_kalibrierung.png")
     bully_confusions(args.runs, best, args.out / "bully_verwechslungen.png")
     print("figures written to", args.out)
 
