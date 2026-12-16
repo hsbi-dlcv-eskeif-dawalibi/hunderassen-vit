@@ -96,6 +96,8 @@ def _paired_gain(df, student: str, teacher: str) -> tuple[float, float]:
     base = df[df.group == GROUPS[(student, "none")]].set_index("seed").accuracy.to_dict()
     kd = df[df.group == GROUPS[(student, teacher)]].set_index("seed").accuracy.to_dict()
     d = paired_stats(base, kd)
+    if d is None:
+        raise ValueError(f"no common seeds for {student} with/without {teacher} teacher")
     return 100 * d["mean"], 100 * d["std"]
 
 

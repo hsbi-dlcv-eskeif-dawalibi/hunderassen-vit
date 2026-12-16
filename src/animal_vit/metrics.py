@@ -1,7 +1,7 @@
 """Classification metrics.
 
 The original notebooks reported *weighted* precision/recall/F1 only. Because the test
-split is heavily imbalanced, weak minority classes (Gorilla, Mouse) disappear in a
+split is heavily imbalanced, weak minority classes disappear in a
 weighted average, so macro averages are reported as well.
 """
 

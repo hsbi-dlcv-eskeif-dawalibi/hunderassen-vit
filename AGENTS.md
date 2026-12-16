@@ -30,7 +30,7 @@ make setup                 # einmal: venv, PyTorch, Paket, Datensatz, Tests
 make test                  # pytest auf der CPU, ohne Downloads (vor jedem Commit)
 make lint                  # ruff check + format --check (vor jedem Commit)
 make smoke                 # ganze Pipeline auf Mini-Teilmenge (Minuten)
-make all                   # Station 1 + why + explain + Reports (GPU, etwa eine Stunde)
+make all                   # Station 1 + 2 + why + explain + Reports (GPU, mehrere Stunden)
 make station1|why|explain
 make paper                 # Paper bauen (latexmk oder tectonic)
 python scripts/train.py configs/<...>.yaml --set key=value
@@ -47,7 +47,7 @@ python scripts/train.py configs/<...>.yaml --set key=value
   Hilfsmodule leicht bleiben.
 - Neue Funktion → Test in `tests/` (ohne Downloads, Mini-Modelle aus `tests/conftest.py`).
 - Reports (`scripts/report_*.py`) erzeugen Zahlen **und** Texte. Aussagen nur, wenn der Unterschied die
-  Seed-Streuung übersteigt (siehe `report_tools.paired_delta`, `compare_gains`).
+  Seed-Streuung übersteigt (siehe `report_tools.paired_delta`, `distillation_analysis.compare_independent`).
 
 ## Wissenschaftliche Regeln
 

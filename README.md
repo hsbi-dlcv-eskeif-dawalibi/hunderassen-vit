@@ -165,7 +165,7 @@ Details: [Report Station 2](results/ms2/REPORT.md) · Paper: `make paper-ms2`.
 git clone https://github.com/hsbi-dlcv-eskeif-dawalibi/hunderassen-vit.git && cd hunderassen-vit
 make setup        # einmal: .venv, PyTorch (GPU falls vorhanden), Paket, Datensatz, Tests
 make smoke        # komplette Pipeline auf einer Mini-Teilmenge (Minuten)
-make all          # Station 1 + why + explain + Reports (GPU, etwa eine Stunde)
+make all          # Station 1 + 2 + why + explain + Reports (GPU, mehrere Stunden)
 ```
 
 | Ziel | Befehl |

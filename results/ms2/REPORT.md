@@ -31,7 +31,7 @@ Auswahl nach **Validierungs**-Accuracy (Mittel über Seeds), das Testset bleibt 
 | DeiT-S + KD (ViT teacher) | 93.31 ± 0.19 | 93.15 ± 0.26 | 0.021 ± 0.003 | 21.7 | 97.1 % | 4.0× |
 | DeiT-S + KD (CNN teacher) | 93.63 ± 0.62 | 93.52 ± 0.58 | 0.025 ± 0.009 | 21.7 | 97.4 % | 4.0× |
 
-Parameter der Teacher während des Trainings (LoRA-Adapter noch nicht eingerechnet); beim Einsatz hat der ViT-Teacher 85,8 M (Abschnitt 6).
+Parameter der Teacher während des Trainings (LoRA-Adapter mitgezählt); nach dem Mergen hat der ViT-Teacher 85,8 M (Abschnitt 6).
 
 ### Vergleich mit Station 1 (alle Anpassungsmethoden, gleicher Test-Split)
 

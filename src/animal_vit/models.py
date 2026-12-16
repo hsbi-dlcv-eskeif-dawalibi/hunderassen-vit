@@ -6,11 +6,12 @@ Every model is a Hugging Face image classifier loaded through ``AutoConfig`` /
 =================  ============================================  ==========
 Model              Checkpoint                                    Role
 =================  ============================================  ==========
-ResNet-50          ``microsoft/resnet-50``                       CNN (MS1)
-ConvNeXt-T         ``facebook/convnext-tiny-224``                CNN (MS1), teacher (MS3)
-ViT-B/16           ``google/vit-base-patch16-224``               ViT (MS1, MS2)
-DeiT-S/16          ``facebook/deit-small-patch16-224``           ViT variant (MS2, MS3)
-Swin-T             ``microsoft/swin-tiny-patch4-window7-224``    hierarchical ViT (MS3)
+ResNet-50          ``microsoft/resnet-50``                       CNN (station 1)
+ConvNeXt-T         ``facebook/convnext-tiny-224``                CNN (station 1), CNN teacher (station 2)
+ViT-B/16           ``google/vit-base-patch16-224``               ViT (station 1), ViT teacher (station 2)
+DeiT-Ti/16         ``facebook/deit-tiny-patch16-224``            student (station 2)
+DeiT-S/16          ``facebook/deit-small-patch16-224``           student (station 2)
+Swin-T             ``microsoft/swin-tiny-patch4-window7-224``    hierarchical ViT (extra configs)
 =================  ============================================  ==========
 
 """

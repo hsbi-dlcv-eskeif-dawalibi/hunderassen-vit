@@ -403,7 +403,14 @@ def main() -> None:
     plot_validation_curves([r for r in runs if "_aug_" not in r.name], args.out / "validation_curves.png")
     (args.out / "tables.tex").write_text(latex_rows(main_methods))
 
-    best_group = main_methods["val_accuracy_mean"].idxmax()  # chosen on validation, not on test
+    # The station-2 teacher: the choice of select_teacher.py when it exists (same tie rule), else the ViT
+    # method with the best validation accuracy. Chosen on validation, never on test.
+    best_file = args.out / "best_models.json"
+    if best_file.exists() and "vit" in load_json(best_file):
+        best_group = load_json(best_file)["vit"]["group"]
+    else:
+        vit_methods = main_methods[main_methods.index.str.startswith("ms1_vit")]
+        best_group = (vit_methods if len(vit_methods) else main_methods)["val_accuracy_mean"].idxmax()
     best_runs = [r for r in runs if group_of(r) == best_group]
     f1 = per_breed(best_runs)
     conf = confusions(best_runs)

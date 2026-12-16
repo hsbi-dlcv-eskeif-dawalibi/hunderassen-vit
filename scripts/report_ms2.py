@@ -118,7 +118,7 @@ def main() -> None:
         "--teachers",
         type=Path,
         default=None,
-        help="teacher choice from select_teacher.py (default: results/ms1/best_models.json)",
+        help="teacher choice from select_teacher.py (default: <out>/../ms1/best_models.json)",
     )
     args = parser.parse_args()
 
@@ -131,7 +131,8 @@ def main() -> None:
     df.to_csv(args.out / "runs.csv", index=False)
     by_cond = aggregate(df, "cond")
 
-    teachers_file = args.teachers or RESULTS_DIR / "ms1" / "best_models.json"
+    # Next to the station-1 results of the same results root (results/ or runs_smoke/results under make smoke).
+    teachers_file = args.teachers or args.out.parent / "ms1" / "best_models.json"
     teachers = load_json(teachers_file) if teachers_file.exists() else {}
     if not teachers:
         print(f"WARNING: {teachers_file} missing (make best-models): report without teacher rows", file=sys.stderr)
@@ -236,10 +237,12 @@ def main() -> None:
          "Kompression ggü. ViT-Teacher"],
         table,
     )  # fmt: skip
+    merged = tsum.loc["ViT"].get("params_m_mean") if tsum is not None and "ViT" in tsum.index else None
+    merged_txt = "" if is_missing(merged) else f"{merged:.1f}".replace(".", ",")
     lines += [
         "",
-        "Parameter der Teacher während des Trainings (LoRA-Adapter noch nicht eingerechnet); beim Einsatz hat der "
-        "ViT-Teacher 85,8 M (Abschnitt 6).",
+        "Parameter der Teacher während des Trainings (LoRA-Adapter mitgezählt)"
+        + ("." if is_missing(merged) else f"; nach dem Mergen hat der ViT-Teacher {merged_txt} M (Abschnitt 6)."),
     ]
     (args.out / "tables.tex").write_text("\n".join(tex) + "\n")
 
@@ -287,7 +290,7 @@ def main() -> None:
                 ax.errorbar(
                     r["total_params_mean"] / 1e6,
                     100 * r["accuracy_mean"],
-                    yerr=100 * (r["accuracy_std"] or 0),
+                    yerr=0 if is_missing(r["accuracy_std"]) else 100 * r["accuracy_std"],
                     fmt=marker,
                     markersize=13,
                     color="black" if fam == "ViT" else "grey",
@@ -698,7 +701,9 @@ def teacher_transfer_section(df, paths: dict, teachers: dict, cond, runs_dir: Pa
                 student,
                 ", ".join(f"{rep['ohne'][s]:.1f}" for s in sorted(rep["ohne"])),
                 ", ".join(f"{rep['mit'][s]:.1f}" for s in sorted(rep["mit"])),
-                f"{d['mean']:+.1f} ± {d['std']:.1f} pp ({'> 2·SE' if d['significant'] else 'im Rauschen'})",
+                "-"
+                if d is None
+                else f"{d['mean']:+.1f} ± {d['std']:.1f} pp ({'> 2·SE' if d['significant'] else 'im Rauschen'})",
             )
         )
         for name, preds in (("ohne Distillation", base), ("mit ViT-Teacher", kd)):
@@ -747,6 +752,8 @@ def teacher_transfer_section(df, paths: dict, teachers: dict, cond, runs_dir: Pa
             if not base or not kd:
                 continue
             d = paired_stats(base, kd)
+            if d is None:  # no seed in common
+                continue
             ece_rows.append(
                 (
                     f"{student} mit {fam}-Teacher",
@@ -923,7 +930,7 @@ def interpretation(
             f"100 % {100 * frac_gain[100]['mean']:+.2f} pp. Mit wenig Daten ist der Gewinn {text}"
         )
     s_kd = cond("DeiT-S", "ViT")
-    if t_acc and t_params and s_kd in by_cond.index:
+    if not is_missing(t_acc) and not is_missing(t_params) and s_kd in by_cond.index:
         r = by_cond.loc[s_kd]
         out.append(
             f"- **Lohnt sich die Kompression?** DeiT-S + KD erreicht {100 * r['accuracy_mean'] / t_acc:.0f} % der "

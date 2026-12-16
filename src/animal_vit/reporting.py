@@ -9,7 +9,8 @@ Every training run (``runs/<name>/``) gets, in addition to ``metrics.json``:
 ``environment.json``   hardware and library versions (reproducibility)
 ``README.md``          one-page human-readable summary of the run
 
-``scripts/report_ms1.py`` combines these files of all station-1 runs into one report.
+``scripts/report_ms1.py`` and ``scripts/report_ms2.py`` combine these files of all runs of a station into one
+report.
 """
 
 from __future__ import annotations

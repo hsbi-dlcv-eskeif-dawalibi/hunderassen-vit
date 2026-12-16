@@ -1,7 +1,8 @@
-"""Shared helpers for the reports (``scripts/report_ms1.py``, ``report_why.py``, ``report_explain.py``).
+"""Shared helpers for the reports (``scripts/report_ms1.py``, ``report_ms2.py``, ``report_why.py``,
+``report_explain.py``).
 
-Every run directory contains ``config.json`` and ``metrics.json`` (trained runs and CLIP runs
-alike), optionally ``efficiency.json``, ``variants.csv``, ``classification_report.csv``,
+Every run directory contains ``config.json`` and ``metrics.json``, optionally ``efficiency.json``,
+``variants.csv``, ``classification_report.csv``,
 ``predictions.csv`` and ``history.json``. These helpers turn a set of runs into tidy tables,
 paired comparisons and consistently styled figures.
 
@@ -113,7 +114,7 @@ def paired_delta(df, group_a: str, group_b: str, metric: str = "accuracy") -> di
     """``b - a`` per seed for the seeds both groups share: mean, std, standard error, verdict.
 
     ``significant`` is a deliberately simple rule for n = 3 seeds: the mean difference is
-    larger than two standard errors of the paired differences (and larger than zero).
+    larger than two standard errors of the paired differences.
     """
     # Mean per seed: robust if a group accidentally contains two runs with the same seed.
     a = df[df.group == group_a].groupby("seed")[metric].mean()

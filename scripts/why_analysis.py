@@ -50,30 +50,13 @@ def splits(size, mean, std, max_samples):
     )
 
 
-def logits_of(model, dataset, device, batch_size, workers):
-    """Raw logits and labels of a classifier on a dataset (numpy)."""
-    import numpy as np
-    import torch
-    from torch.utils.data import DataLoader
-
-    from animal_vit.data import collate_fn
-
-    loader = DataLoader(dataset, batch_size=batch_size, shuffle=False, num_workers=workers, collate_fn=collate_fn)
-    out, labels = [], []
-    model.eval().to(device)
-    with torch.no_grad():
-        for batch in loader:
-            out.append(model(pixel_values=batch["pixel_values"].to(device)).logits.float().cpu().numpy())
-            labels.append(batch["labels"].numpy())
-    return np.concatenate(out), np.concatenate(labels)
-
-
 def imagenet_heads(args, device, workers) -> None:
     """Accuracy of the untouched ImageNet-1k heads on the breeds that are ImageNet classes."""
     import numpy as np
     import pandas as pd
     from transformers import AutoModelForImageClassification
 
+    from animal_vit.evaluation import predict
     from animal_vit.models import load_image_processor
     from animal_vit.why import IMAGENET_IDS, check_imagenet_ids, imagenet_head_logits
 
@@ -83,7 +66,7 @@ def imagenet_heads(args, device, workers) -> None:
         datasets, class_names = splits(size, mean, std, args.max_samples)
         model = AutoModelForImageClassification.from_pretrained(ckpt)
         check_imagenet_ids(model.config.id2label)
-        logits, labels = logits_of(model, datasets["test"], device, args.batch_size, workers)
+        logits, labels = predict(model, datasets["test"], device, args.batch_size, workers)
         restricted, kept = imagenet_head_logits(logits, class_names)
         mask = np.isin(labels, kept)
         pos = {c: j for j, c in enumerate(kept)}

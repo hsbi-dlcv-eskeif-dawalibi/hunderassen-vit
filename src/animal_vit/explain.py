@@ -144,11 +144,13 @@ def box_mask(box, size: int) -> np.ndarray:
 
 
 def box_focus(saliency: np.ndarray, mask: np.ndarray) -> float:
-    """Saliency mass inside ``mask`` divided by its area fraction (1 = proportional, > 1 = focused)."""
-    area = mask.mean()
-    if area in (0, 1):
-        return float("nan")
-    return float(saliency[mask].sum() / max(saliency.sum(), 1e-12) / area)
+    """Saliency mass inside ``mask`` divided by its area fraction (1 = proportional, > 1 = focused).
+
+    Same measure as :func:`animal_vit.saliency.foreground_focus`, here applied to the head box.
+    """
+    from animal_vit.saliency import foreground_focus
+
+    return foreground_focus(saliency, mask)
 
 
 def top_region_iou(a: np.ndarray, b: np.ndarray, share: float = 0.2) -> float:

@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 
 import _bootstrap  # noqa: F401
@@ -72,6 +73,10 @@ def select(runs_dir: Path) -> dict[str, dict]:
         fam = {k: v for k, v in groups.items() if re.match(pattern, k)}
         if not fam:
             continue
+        most = max(len(v["val"]) for v in fam.values())
+        for k, v in fam.items():
+            if len(v["val"]) < most:  # a mean over fewer seeds is noisier: say so instead of ranking silently
+                print(f"WARNING: {k} has {len(v['val'])} of {most} seeds with weights", file=sys.stderr)
         # Highest validation accuracy first; ties (rounded to 1e-6) -> lower validation loss.
         ranking = sorted(fam.items(), key=lambda kv: (-round(_mean(kv[1]["val"]), 6), _mean(kv[1]["loss"])))
         best, info = ranking[0]

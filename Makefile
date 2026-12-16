@@ -11,7 +11,7 @@
 # Prefer the project's virtual environment (created by `make setup`), else python / python3.
 PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,$(shell command -v python >/dev/null 2>&1 && echo python || echo python3))
 SEEDS     ?= 1 2 3
-RUNS      ?= runs
+RUNS      ?= $(or $(ANIMAL_RUNS_DIR),runs)
 RESULTS   ?= results
 # Extra key=value overrides for every training run (used by `make smoke`).
 OVERRIDES ?=
@@ -53,7 +53,7 @@ help:            ## Show this help
 # ================================================================ setup
 install:         ## Install the package in editable mode with dev tools
 	$(PYTHON) -m pip install -e ".[dev]"
-	pre-commit install
+	$(PYTHON) -m pre_commit install
 
 setup:           ## One-time setup: .venv, PyTorch (GPU if available), project, dataset, smoke test
 	bash scripts/setup.sh
@@ -190,13 +190,13 @@ pack:            ## Bundle all results without model weights -> results_bundle_<
 	bash scripts/pack_results.sh $(RUNS)
 
 paper-figures:   ## German, column-sized figures for the paper -> results/paper/
-	$(PYTHON) scripts/paper_figures.py
+	$(PYTHON) scripts/paper_figures.py --runs $(RUNS)
 
 paper:           ## Build the station 1 paper (CVPR 2026 template) -> paper/ms1/main.pdf
 	cd paper/ms1 && $(LATEX)
 
 paper-ms2:       ## Build the station 2 paper (CVPR 2026 template) -> paper/ms2/main.pdf
-	$(PYTHON) scripts/paper_figures_ms2.py
+	$(PYTHON) scripts/paper_figures_ms2.py --runs $(RUNS)
 	cd paper/ms2 && $(LATEX)
 
 tag:             ## Tag the submitted state, e.g. make tag MS=ms1 (git link in the paper), then git push --tags
@@ -207,12 +207,12 @@ test:            ## Run the unit and pipeline tests (CPU)
 	$(PYTHON) -m pytest
 
 lint:            ## Static checks
-	ruff check src scripts tests
-	ruff format --check src scripts tests
+	$(PYTHON) -m ruff check src scripts tests
+	$(PYTHON) -m ruff format --check src scripts tests
 
 format:          ## Auto-format the code
-	ruff check --fix src scripts tests
-	ruff format src scripts tests
+	$(PYTHON) -m ruff check --fix src scripts tests
+	$(PYTHON) -m ruff format src scripts tests
 
 clean:           ## Remove caches (keeps runs/ and data/)
 	rm -rf .pytest_cache .ruff_cache
