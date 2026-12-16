@@ -39,7 +39,7 @@ beendete die Distillations-Läufe nach 6 bis 15 Epochen (beste Epoche 3--13). Dr
 die Ausgabeverteilung, keine Zwischenmerkmale. Dass beide Students gleich viel gewinnen, spricht gegen
 einen Effekt der Kapazitätslücke~\cite{cho2019efficacy}; der größere Abstand von DeiT-Ti zum Teacher
 (5,5\,pp) liegt eher an seiner Kapazität als am Trainingssignal. Dass DeiT-S mit Distillation besser
-kalibriert ist, passt zum Lernen aus weichen Zielverteilungen statt aus One-Hot-Labels~\cite{hinton2015distilling}:
+kalibriert ist, passt zum Lernen aus weichen Zielverteilungen statt aus One-Hot-Labels, die die Kalibrierung verbessern~\cite{muller2019labelsmoothing}:
 Der Student lernt, auch bei ähnlichen Rassen nicht übermäßig sicher zu sein.
 
 \paragraph{Welche Rassen verlieren die Students?}

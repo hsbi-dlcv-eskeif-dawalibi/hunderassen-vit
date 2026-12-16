@@ -14,14 +14,14 @@ Validierungs- und 2\,486 Testbilder, $224\times224$ Pixel Eingabe und Augmentier
   zählt als zwei); Latenz: eine Messung pro Modell auf einer RTX~5090 bei Batchgröße (BS) 1 und 32.}
   \label{tab:models}
   \footnotesize
-  \setlength{\tabcolsep}{2.2pt}
+  \setlength{\tabcolsep}{4pt}
   \begin{tabular}{llrrrr}
     \toprule
     Rolle & Modell & Param. & GFLOPs & \multicolumn{2}{c}{Latenz (ms)} \\
     \cmidrule(lr){5-6}
     & & & & BS 1 & BS 32 \\
     \midrule
-    ViT-Teacher & ViT-B/16, LoRA $r=4$ & 85,8\,M & 35,13 & 3,38 & 25,36 \\
+    ViT-Teacher & ViT-B/16 (LoRA) & 85,8\,M & 35,13 & 3,38 & 25,36 \\
     CNN-Teacher & ConvNeXt-T & 27,8\,M & 8,91 & 2,50 & 9,54 \\
     Student & DeiT-S/16 & 21,7\,M & 9,20 & 3,44 & 7,82 \\
     Student & DeiT-Ti/16 & 5,5\,M & 2,51 & 3,16 & 3,78 \\
