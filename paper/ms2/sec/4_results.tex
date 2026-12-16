@@ -73,12 +73,12 @@ schneller (\cref{tab:models}).
 \end{figure*}
 
 \paragraph{Ergebnisse je Rasse.}
-\Cref{fig:breeds} zeigt den F1-Wert jeder Rasse für den Teacher und für DeiT-S mit und ohne Distillation.
+\Cref{fig:bully,fig:breeds} zeigen die Verwechslungen der Bully-Rassen mit drei Beispielbildern und den F1-Wert jeder Rasse für den Teacher und für DeiT-S mit und ohne Distillation.
 Die Reihenfolge der Rassen ist bei allen Modellen fast gleich (Korrelation der F1-Werte von Teacher und
 DeiT-S mit Distillation: 0,99). Bei den vier Bully-Rassen liegt DeiT-S mit Distillation im F1-Wert im
 Mittel 9,6\,pp unter dem Teacher, bei den übrigen 21 Rassen 1,6\,pp. Von den 209 zusätzlichen Fehlern
-gegenüber dem Teacher (3 Seeds) entfallen 106 auf die Bully-Rassen, die 16\,\% der Testbilder stellen. Die Verwechslungen unter diesen vier Rassen zeigt \cref{fig:bully}, rechts an drei echten Bildern.
-Beim Boxer (links) liegt DeiT-S allein in allen Seeds daneben (American Bulldog); mit den weichen Zielen
+gegenüber dem Teacher (3 Seeds) entfallen 106 auf die Bully-Rassen, die 16\,\% der Testbilder stellen. In \cref{fig:bully} stehen die Verwechslungen unter diesen vier Rassen links, die Beispielbilder rechts.
+Beim Boxer (links im Bild) liegt DeiT-S allein in allen Seeds daneben (American Bulldog); mit den weichen Zielen
 des Teachers erkennt er ihn sicher (0,89). So eindeutig hilft Distillation bei 6 Testbildern. Beim Pit Bull
 (Mitte) ist es umgekehrt: Der Teacher sagt sicher \glqq Staffordshire\grqq{} (0,86), DeiT-S allein liegt
 richtig, mit Distillation übernimmt er den Fehler; das passiert so eindeutig nur bei einem Bild. Den weißen
