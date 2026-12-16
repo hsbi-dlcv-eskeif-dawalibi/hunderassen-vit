@@ -43,11 +43,23 @@ CNN-Teacher, Gewicht und Temperatur der Distillation, weniger Trainingsdaten und
 Station 3 folgt in einem späteren Stand dieses Repositories.
 
 ```mermaid
+%%{init: {"flowchart": {"curve": "basis"}}}%%
 flowchart TB
     D[("Oxford-IIIT Pet · 25 Hunderassen")] --> S1["<b>Station 1: Adaptation</b><br/>ViT-B/16: Linear Probing · LoRA r = 4/8/16 · volles Fine-Tuning<br/>CNNs: ResNet-50 · ConvNeXt-T"]
     S1 -- "bester ViT und bestes CNN, nur auf Validation gewählt" --> T["Teacher"]
     T --> S2["<b>Station 2: Compression</b><br/>DeiT-Ti (5,5 M) und DeiT-S (21,7 M), jeweils ohne und mit Distillation"]
     S2 --> S3["<b>Station 3: Generalization</b> (folgt)"]
+    classDef data fill:#4b5563,stroke:#374151,color:#ffffff
+    classDef s1 fill:#2a78d6,stroke:#1d5fb0,color:#ffffff
+    classDef teacher fill:#eb6834,stroke:#c4511f,color:#ffffff
+    classDef s2 fill:#1baf7a,stroke:#138a5f,color:#ffffff
+    classDef later fill:#9ca3af,stroke:#6b7280,color:#ffffff,stroke-dasharray:4 3
+    classDef loss fill:#1f2937,stroke:#111827,color:#ffffff
+    class D data
+    class S1 s1
+    class T teacher
+    class S2 s2
+    class S3 later
 ```
 
 Alle Modelle sind vortrainiert, jede Konfiguration läuft mit **3 Seeds**, ausgewählt wird nur auf dem
@@ -119,6 +131,7 @@ So lernt der Student vom Teacher (Hinton et al. 2015): Der Teacher bleibt eingef
 Wahrscheinlichkeiten zeigen dem Student auch, welche Rassen sich ähneln.
 
 ```mermaid
+%%{init: {"flowchart": {"curve": "basis"}}}%%
 flowchart LR
     X["Hundebild"] --> T["Teacher ViT-B/16<br/>(eingefroren)"]
     X --> S["Student DeiT-Ti / DeiT-S"]
@@ -129,6 +142,17 @@ flowchart LR
     Y["wahre Rasse"] --> CE
     CE -- "α" --> L(["Loss = α·CE + (1−α)·T²·KL"])
     KL -- "1−α" --> L
+    classDef data fill:#4b5563,stroke:#374151,color:#ffffff
+    classDef s1 fill:#2a78d6,stroke:#1d5fb0,color:#ffffff
+    classDef teacher fill:#eb6834,stroke:#c4511f,color:#ffffff
+    classDef s2 fill:#1baf7a,stroke:#138a5f,color:#ffffff
+    classDef later fill:#9ca3af,stroke:#6b7280,color:#ffffff,stroke-dasharray:4 3
+    classDef loss fill:#1f2937,stroke:#111827,color:#ffffff
+    class X,Y data
+    class T,P teacher
+    class S s2
+    class KL,CE s1
+    class L loss
 ```
 
 Details: [Report Station 2](results/ms2/REPORT.md) · Paper: `make paper-ms2`.
@@ -157,12 +181,23 @@ make all          # Station 1 + why + explain + Reports (GPU, etwa eine Stunde)
 Was die Befehle nacheinander erzeugen (jeder Schritt baut auf den Ergebnissen des vorigen auf):
 
 ```mermaid
+%%{init: {"flowchart": {"curve": "basis"}}}%%
 flowchart LR
     A["make data<br/>Datensatz + Splits"] --> B["make station1<br/>Läufe, Report, Paper"]
     B -- "results/ms1/best_models.json" --> C["make station2<br/>Teacher wählen, Students ± KD,<br/>Report, Paper"]
     B --> W["make why · make explain<br/>Zusatzanalysen"]
     C --> R[("results/ · paper/")]
     W --> R
+    classDef data fill:#4b5563,stroke:#374151,color:#ffffff
+    classDef s1 fill:#2a78d6,stroke:#1d5fb0,color:#ffffff
+    classDef teacher fill:#eb6834,stroke:#c4511f,color:#ffffff
+    classDef s2 fill:#1baf7a,stroke:#138a5f,color:#ffffff
+    classDef later fill:#9ca3af,stroke:#6b7280,color:#ffffff,stroke-dasharray:4 3
+    classDef loss fill:#1f2937,stroke:#111827,color:#ffffff
+    class A data
+    class B,W s1
+    class C s2
+    class R loss
 ```
 
 Abgebrochene Läufe einfach neu starten: Fertige Läufe werden übersprungen.
