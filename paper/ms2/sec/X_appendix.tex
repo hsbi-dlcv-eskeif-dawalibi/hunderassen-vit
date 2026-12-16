@@ -8,7 +8,7 @@
 \Cref{tab:hyper} fasst die Einstellungen zusammen, die für alle 39 Läufe der Station gelten. Sie sind mit und ohne
 Teacher identisch; nur der Distillationsterm kommt hinzu.
 
-\begin{table}[h!]
+\begin{table}[H]
   \centering\small
   \caption{Einstellungen der Students (alle Läufe).}
   \label{tab:hyper}
@@ -56,7 +56,7 @@ Die TensorBoard-Protokolle enthalten außerdem die Validation-Cross-Entropy und 
 (\cref{fig:tb}). Mit ViT-Teacher liegt die Cross-Entropy bei beiden Students in jeder gezeigten Epoche etwas
 niedriger, und der ECE fällt bei DeiT-Ti schneller; bei DeiT-S laufen die Kurven früh zusammen. Mit drei Seeds bleibt das ein Hinweis, kein Beleg.
 
-\begin{figure}[t]
+\begin{figure}[H]
   \centering
   \resultfigure{paper/ms2/lernkurven.png}{\linewidth}{Lernkurven}
   \caption{Validation-Accuracy je Epoche für DeiT-Ti (links) und DeiT-S (rechts), Mittelwert über 3 Seeds;
@@ -64,7 +64,7 @@ niedriger, und der ECE fällt bei DeiT-Ti schneller; bei DeiT-S laufen die Kurve
   \label{fig:curves}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure}[H]
   \centering
   \resultfigure{paper/ms2/tensorboard_kalibrierung.png}{\linewidth}{Cross-Entropy und ECE}
   \caption{Validation-Cross-Entropy (links) und ECE (rechts) je Epoche aus den TensorBoard-Protokollen,

@@ -60,6 +60,18 @@ ViT-B/16-Architektur lagen zwischen 3,38 und 4,56\,ms. Bei Batchgröße 32 brauc
 DeiT-Ti 3,78\,ms gegenüber 25,36\,ms beim Teacher; sie sind also $3{,}2\times$ und $6{,}7\times$
 schneller (\cref{tab:models}).
 
+\begin{figure*}[t]
+  \centering
+  \resultfigure{paper/ms2/bully_verwechslungen.png}{\textwidth}{Verwechslungen der Bully-Rassen}
+  \caption{Links: Verwechslungen unter den vier Bully-Rassen (Zeilen: wahre Rasse, Spalten: Vorhersage;
+  Anteil je wahrer Rasse in \%, Summe über 3 Seeds). Markiert: Pit Bull $\rightarrow$ Staffordshire, der
+  häufigste Fehler des Teachers, den DeiT-S mit Distillation verstärkt übernimmt. Rechts: drei echte
+  Testbilder, nach festen Regeln ausgewählt (alle Seeds einig, höchste Konfidenz): Vorhersage jedes Modells
+  (Mehrheit über 3 Seeds, $^*$ = nur 2 von 3) und mittlere Konfidenz. Bilder: Oxford-IIIT
+  Pet~\cite{parkhi2012pets}, CC BY-SA 4.0.}
+  \label{fig:bully}
+\end{figure*}
+
 \paragraph{Ergebnisse je Rasse.}
 \Cref{fig:breeds} zeigt den F1-Wert jeder Rasse für den Teacher und für DeiT-S mit und ohne Distillation.
 Die Reihenfolge der Rassen ist bei allen Modellen fast gleich (Korrelation der F1-Werte von Teacher und
@@ -84,14 +96,3 @@ lässt sich das ohne Erklärungskarten nicht. Solche Bilder, an denen alle Model
   \label{fig:breeds}
 \end{figure}
 
-\begin{figure*}[t]
-  \centering
-  \resultfigure{paper/ms2/bully_verwechslungen.png}{\textwidth}{Verwechslungen der Bully-Rassen}
-  \caption{Links: Verwechslungen unter den vier Bully-Rassen (Zeilen: wahre Rasse, Spalten: Vorhersage;
-  Anteil je wahrer Rasse in \%, Summe über 3 Seeds). Markiert: Pit Bull $\rightarrow$ Staffordshire, der
-  häufigste Fehler des Teachers, den DeiT-S mit Distillation verstärkt übernimmt. Rechts: drei echte
-  Testbilder, nach festen Regeln ausgewählt (alle Seeds einig, höchste Konfidenz): Vorhersage jedes Modells
-  (Mehrheit über 3 Seeds, $^*$ = nur 2 von 3) und mittlere Konfidenz. Bilder: Oxford-IIIT
-  Pet~\cite{parkhi2012pets}, CC BY-SA 4.0.}
-  \label{fig:bully}
-\end{figure*}
