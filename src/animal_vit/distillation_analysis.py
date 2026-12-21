@@ -125,6 +125,15 @@ def confusion_rows(
     return rows
 
 
+def teacher_reference(accuracy: float, params: float, vit_accuracy: float, vit_params: float) -> tuple[float, float]:
+    """Accuracy relative to the ViT teacher and compression against it, for a row of the main table.
+
+    The same two columns the students get, so that teacher rows (the references) stay comparable:
+    the ViT teacher itself is ``(1.0, 1.0)``, the CNN teacher e.g. ``(0.986, 3.1)``.
+    """
+    return accuracy / vit_accuracy, vit_params / params
+
+
 def _check_lengths(*seqs: Sequence) -> None:
     """Raise if the sequences (one entry per test image) differ in length."""
     if len({len(s) for s in seqs}) > 1:

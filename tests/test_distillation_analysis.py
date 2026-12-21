@@ -12,6 +12,7 @@ from animal_vit.distillation_analysis import (
     student_of,
     teacher_family,
     teacher_group,
+    teacher_reference,
     teacher_seed,
 )
 from animal_vit.report_tools import paired_stats
@@ -125,3 +126,10 @@ def test_distillation_config_rejects_bad_values():
         DistillationConfig(alpha=1.5)
     with pytest.raises(ValueError):
         DistillationConfig(temperature=0)
+
+
+def test_teacher_reference_is_relative_to_the_vit_teacher():
+    assert teacher_reference(0.96, 86.0, 0.96, 86.0) == (1.0, 1.0)
+    relative, compression = teacher_reference(0.9478, 27.8, 0.9611, 85.9)
+    assert relative == pytest.approx(0.9862, abs=1e-4)
+    assert compression == pytest.approx(3.09, abs=0.01)

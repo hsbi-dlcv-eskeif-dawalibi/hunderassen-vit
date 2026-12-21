@@ -22,8 +22,8 @@ Auswahl nach **Validierungs**-Accuracy (Mittel über Seeds), das Testset bleibt 
 
 | Modell | Acc (%) | Macro-F1 (%) | ECE | Parameter (M) | Acc relativ zum ViT-Teacher | Kompression ggü. ViT-Teacher |
 |---|---|---|---|---|---|---|
-| **Teacher CNN** (`ms1_convnext_t`) | 94.78 ± 0.46 | 94.63 ± 0.46 | 0.017 ± 0.003 | 27.8 | 100 % | 1× |
-| **Teacher ViT** (`ms1_vit_b16_lora_r4`) | 96.11 ± 0.21 | 96.00 ± 0.21 | 0.011 ± 0.002 | 86.0 | 100 % | 1× |
+| **Teacher CNN** (`ms1_convnext_t`) | 94.78 ± 0.46 | 94.63 ± 0.46 | 0.017 ± 0.003 | 27.8 | 98.6 % | 3.1× |
+| **Teacher ViT** (`ms1_vit_b16_lora_r4`) | 96.11 ± 0.21 | 96.00 ± 0.21 | 0.011 ± 0.002 | 86.0 | 100.0 % | 1.0× |
 | DeiT-Ti (no KD) | 90.06 ± 0.59 | 89.85 ± 0.62 | 0.032 ± 0.005 | 5.5 | 93.7 % | 15.5× |
 | DeiT-Ti + KD (ViT teacher) | 90.61 ± 1.00 | 90.47 ± 0.90 | 0.026 ± 0.004 | 5.5 | 94.3 % | 15.5× |
 | DeiT-Ti + KD (CNN teacher) | 90.53 ± 0.91 | 90.31 ± 0.86 | 0.034 ± 0.007 | 5.5 | 94.2 % | 15.5× |
