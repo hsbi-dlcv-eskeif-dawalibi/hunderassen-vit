@@ -77,6 +77,22 @@ Station~1 (27,8\,M Parameter) erreicht 94,8\,\%, 1,2\,pp mehr als der beste Stud
 Batchgröße 1 schneller (2,50\,ms), bei Batchgröße 32 aber langsamer als DeiT-S (9,54 gegenüber 7,82\,ms).
 Für einzelne Bilder ist bei dieser Aufgabe also ein kompaktes CNN die bessere Wahl, für Batches DeiT-S.
 
+\paragraph{Einordnung in den Stand der Forschung.}
+Direkt vergleichbar ist keine Veröffentlichung, denn wir nutzen nur die 25 Hunderassen von
+Oxford-IIIT Pet (37 Klassen), und 22 davon sind ImageNet-Klassen. Zur Orientierung: Auf allen 37
+Klassen erreicht ein ViT-B/16 mit ImageNet-21k-Pretraining nach Fine-Tuning 94,4\,\%, ein
+ViT-H/14 mit JFT-300M 97,6\,\%~\cite{dosovitskiy2021vit}; bei CNNs sind es 92,5\,\% (ResNet-50)
+und 90,5\,\% für das kompakte MobileNet~v2 mit 2,2\,M Parametern; der beste dort gemessene Wert
+(ResNet-152) liegt bei 94,5\,\%~\cite{kornblith2019transfer}. Unser Teacher (96,1\,\%) und DeiT-S (93,3\,\%) liegen
+auf 25 Klassen in diesem Bereich, DeiT-Ti (90,6\,\%, 5,5\,M Parameter) auf dem Niveau
+von MobileNet~v2; Werte für DeiT-Ti oder DeiT-S auf Oxford-IIIT Pet haben wir nicht gefunden.
+Auf Stanford Dogs (120 Rassen) erreicht TransFG mit ViT-B/16 (ImageNet-21k, $448\times448$)
+92,3\,\%, ein gewöhnliches ViT-B/16 91,7\,\%~\cite{he2022transfg}; auch dort liegen beide
+weniger als 1\,pp auseinander. Zur Distillation auf Oxford-IIIT Pet: Beyer \etal~\cite{beyer2022knowledge}
+holen mit einem ResNet-50-Student den Teacher (ResNet-152x2, 91,0\,\%) erst nach 10\,000 bis
+30\,000 Epochen ein (91,0 bzw. 91,1\,\%); nach 1\,000 Epochen sind es 88,0\,\%. Dass unser Student mit höchstens 15 Epochen
+2,8\,pp unter dem Teacher bleibt, passt dazu.
+
 \paragraph{Temperatur, Teacher und Datenmenge (Q4--Q6).}
 Im getesteten Bereich ist Distillation robust gegenüber $\alpha$ und $T$; eine Empfehlung bräuchte mehrere
 Seeds pro Zelle. Der CNN-Teacher hilft nicht mehr als der ViT-Teacher. DeiT~\cite{touvron2021deit} führt

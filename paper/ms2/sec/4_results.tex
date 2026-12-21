@@ -3,7 +3,7 @@
 \label{sec:results}
 
 \paragraph{Gewinn durch Distillation.}
-\Cref{tab:main} und \cref{fig:size} vergleichen die Students; die Teacher erreichen
+\Cref{tab:main} stellt die Students den Teachern aus Station~1 als Referenz gegenüber; die Teacher erreichen
 $96{,}11\pm0{,}21$\,\% (ViT) und $94{,}78\pm0{,}46$\,\% (ConvNeXt-T). Mit dem ViT-Teacher steigert
 Distillation DeiT-Ti von $90{,}06\pm0{,}59$ auf $90{,}61\pm1{,}00$\,\% und DeiT-S von $92{,}73\pm0{,}36$
 auf $93{,}31\pm0{,}19$\,\%. Nach Seed gepaart betragen die Gewinne $+0{,}55\pm0{,}41$ und
@@ -12,15 +12,6 @@ liegt 2,80\,pp unter dem Teacher bei $4{,}0\times$ weniger Parametern, DeiT-Ti 5
 $15{,}5\times$ weniger Parametern. Mit dem ViT-Teacher ist DeiT-S zudem besser kalibriert: Der ECE sinkt von
 0,031 auf 0,021, in jedem der drei Seeds; bei DeiT-Ti (0,032 $\rightarrow$ 0,026) ist die Änderung
 kleiner als zwei Standardfehler.
-
-\begin{figure}[t]
-  \centering
-  \resultfigure{paper/ms2/groesse.png}{\linewidth}{Accuracy über Modellgröße}
-  \caption{Test-Accuracy über der Parameterzahl (logarithmische Skala). Punkte: Mittelwert über 3 Seeds,
-  Linien: $\pm$ eine Standardabweichung; Pfeile: Wirkung des ViT-Teachers. Die Students sind je Bedingung
-  leicht versetzt gezeichnet; hellgrau: weitere Modelle aus Station~1.}
-  \label{fig:size}
-\end{figure}
 
 \begin{figure}[!b]
   \centering

@@ -31,9 +31,10 @@ Validierungs- und 2\,486 Testbilder, $224\times224$ Pixel Eingabe und Augmentier
 
 \begin{table*}[t]
   \centering
-  \caption{Testergebnisse (Mittelwert $\pm$ Std über 3 Seeds). Relativ: Accuracy im Verhältnis zum
-  ViT-Teacher; Kompr.: Parameter des ViT-Teachers / Parameter des Students; ECE: Kalibrierungsfehler
-  (kleiner ist besser).}
+  \caption{Testergebnisse (Mittelwert $\pm$ Std über 3 Seeds). Oben die Teacher aus Station~1 als Referenz,
+  darunter die Students. Relativ: Accuracy im Verhältnis zum ViT-Teacher; Kompr.: Parameter des
+  ViT-Teachers / Parameter des Modells (ViT-Teacher nach dem Mergen der LoRA-Adapter); ECE:
+  Kalibrierungsfehler (kleiner ist besser).}
   \label{tab:main}
   \small
   \begin{tabular}{lcccccc}
