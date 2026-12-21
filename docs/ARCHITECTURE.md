@@ -139,7 +139,7 @@ mit und ohne Distillation sind deshalb nach Seed gepaart.
 
 ## 7. Qualität
 
-- `make test`: 62 Tests auf der CPU, inklusive End-to-End-Lauf mit Mini-ViT und Ordner-Datensatz.
+- `make test`: 81 Tests auf der CPU, inklusive End-to-End-Lauf mit Mini-ViT und Ordner-Datensatz.
 - `make lint`: `ruff` (Stil, Importe, Bugbear), Zeilenlänge 120.
 - GitHub Actions (`.github/workflows/ci.yml`) führt beides bei jedem Push aus.
 - `make smoke`: die komplette Pipeline auf einer Mini-Teilmenge in Minuten.

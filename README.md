@@ -77,7 +77,7 @@ Validierungssplit, und Unterschiede werden nur interpretiert, wenn sie größer 
 | 🔍 **Erklärungen, die geprüft werden** | Grad-CAM, Occlusion und kontrastive Karten („warum A und nicht B?“), bewertet mit dem Deletion-Test statt nur hübscher Heatmaps. |
 | 🕵️ **Gegenprobe auf Leakage** | Fast-Duplikat-Suche mit CLIP zwischen Test und Training, Läufe ohne Pretraining und ImageNet-Köpfe ohne Training erklären die > 90 %. |
 | 📝 **Reports schreiben sich selbst** | `scripts/report_*.py` erzeugen Tabellen, Abbildungen und Befunde direkt aus den Läufen, dazu die LaTeX-Tabellen fürs Paper. |
-| ✅ **Software-Qualität** | 80 Tests auf der CPU, GitHub Actions bei jedem Push, Ruff und Pre-Commit, Docstrings für jede öffentliche Funktion. |
+| ✅ **Software-Qualität** | 81 Tests auf der CPU, GitHub Actions bei jedem Push, Ruff und Pre-Commit, Docstrings für jede öffentliche Funktion. |
 
 ---
 
