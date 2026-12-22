@@ -7,7 +7,7 @@ Setup and config schema are in [`TECHNICAL.md`](TECHNICAL.md), the subject backg
 ## 1. Overview
 
 <p align="center">
-  <img src="assets/hunderassen-vit-training-pipeline.png" alt="From the config to the paper: configs, train.py, run_experiment, runs, reports, results and paper" width="100%">
+  <img src="assets/hunderassen-vit-training-pipeline.png" alt="From the config to the paper: configs, train.py, run_experiment, runs, reports, results and papers" width="100%">
 </p>
 
 <details>
@@ -15,14 +15,21 @@ Setup and config schema are in [`TECHNICAL.md`](TECHNICAL.md), the subject backg
 
 ```mermaid
 flowchart LR
-    A[configs/*.yaml] --> B[scripts/train.py]
+    A[configs/<br/>ms1, ms2, why, extra] --> B[scripts/train.py]
     B --> C[src/animal_vit<br/>training.run_experiment]
     C --> D[(runs/&lt;name&gt;_s&lt;seed&gt;/<br/>metrics.json, predictions.csv,<br/>history.json, model/)]
-    D --> E[scripts/report_*.py]
-    D --> F[scripts/evaluate_*.py<br/>explain.py, why_analysis.py]
-    F --> D
-    E --> G[(results/<br/>REPORT.md, figures, tables.tex)]
-    G --> H[paper/ms1<br/>make paper]
+    D -->|teacher, ms2| C
+    D --> E[scripts/benchmark.py<br/>evaluate_*.py, saliency_maps.py]
+    E --> D
+    D --> X[scripts/explain.py]
+    D --> R[scripts/report_*.py<br/>select_teacher.py, summarize.py,<br/>paper_figures*.py]
+    W[scripts/why_analysis.py<br/>dataset and pretrained backbones only] --> G
+    X --> G[(results/<br/>REPORT.md, figures, tables.tex,<br/>best_models.json)]
+    G --> X
+    R --> G
+    G --> R
+    G --> H1[paper/ms1<br/>make paper]
+    G --> H2[paper/ms2<br/>make paper-ms2]
 ```
 
 </details>
@@ -30,7 +37,8 @@ flowchart LR
 - **One pipeline for all models.** ViT, ResNet and ConvNeXt run through
   `AutoModelForImageClassification` and the same Hugging Face `Trainer`, with an identical protocol.
 - **Runs are the interface.** Every training run writes a folder `runs/<name>_s<seed>/`.
-  All evaluations read only these folders, never internal state.
+  Trained models are only reached through these folders (`load_run`), never
+  through internal state; `why_analysis.py` needs no run, only the dataset and pretrained backbones.
 - **Reports produce numbers and text.** `scripts/report_*.py` write `results/<station>/REPORT.md`
   with tables, figures, tested hypotheses and findings. Every section of a report is its own
   function (`section_*` or `check_*`), shared helpers live in `report_tools`. The paper includes
@@ -44,10 +52,10 @@ flowchart LR
 |---|---|---|
 | `src/animal_vit/` | Python package: data, models, training, analyses | ✅ |
 | `scripts/` | command-line tools (training, evaluation, reports, setup) | ✅ |
-| `configs/` | one YAML per experiment: `ms1/`, `why/`, `extra/`, `debug.yaml` | ✅ |
+| `configs/` | one YAML per experiment: `ms1/`, `ms2/`, `why/`, `extra/`, `debug.yaml` | ✅ |
 | `tests/` | pytest, CPU, without downloads (mini ViT from `conftest.py`) | ✅ |
 | `results/` | reports, figures, tables per station + `summary.md` | ✅ (images via LFS) |
-| `paper/ms1` | paper in the CVPR 2026 template (LaTeX, German) | ✅ |
+| `paper/ms1`, `paper/ms2` | papers of station 1 and 2 in the CVPR 2026 template (LaTeX, German) | ✅ |
 | `docs/` | context, technical docs, architecture, requirements, outlines, RunPod | ✅ |
 | `data/` | Oxford-IIIT Pet (download via `make data`) | ❌ |
 | `runs/` | training runs including weights | ❌ |
@@ -63,22 +71,21 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    paths --> config
-    config --> training
-    data --> training
-    models --> training
-    lora --> training
-    components --> training
-    attention --> training
-    metrics --> training
-    reporting --> training
-    training -->|load_run| evaluation
-    evaluation --> variants
-    evaluation --> saliency
-    evaluation --> efficiency
-    evaluation --> explain
-    clip_zeroshot --> why
+    config --> models
+    models --> attention
+    models --> components
+    paths --> data
+    attention & components & config & data & lora & metrics --> training
+    models & paths & plotting & reporting & seed --> training
+    data --> clip_zeroshot & evaluation & style_transfer & variants & why
+    models --> saliency
+    models & saliency --> explain
+    reporting --> report_tools
+    report_tools --> distillation_analysis
     report_tools --> reports[scripts/report_*.py]
+    paths & paper_style --> readme_figures
+    data_quality
+    efficiency
 ```
 
 </details>
@@ -102,6 +109,10 @@ flowchart TB
 | `reporting.py` | detailed log per run (README, learning curves, predictions) | all |
 | `report_tools.py` | paired differences (`paired_delta`), tables, figures, decimal comma | reports |
 | `readme_figures.py` | result charts of the README in the house style (`make readme-figures` -> `docs/assets/`), separate from the paper figures | 1 |
+| `evaluation.py` | inference helpers of the analysis scripts (device, predictions, test dataset) | all |
+| `paper_style.py` | shared look of the German paper figures | 1, 2 |
+| `plotting.py` | plotting helpers of the training pipeline | all |
+| `seed.py` | reproducibility helpers | all |
 | `data_quality.py` | data quality (balance, colour modes, sizes, duplicates, share of the dog) | 1 |
 | `components.py`, `attention.py`, `style_transfer.py` | optional analyses (`configs/extra`, `make analysis`) | – |
 
@@ -115,31 +126,31 @@ flowchart TB
 <summary>Diagram source (Mermaid)</summary>
 
 ```mermaid
-flowchart LR
-    subgraph S1[Station 1: Adaptation]
-        a1[ms1: ViT linear probing, LoRA r4/8/16/all,<br/>full fine-tuning, ResNet-50, ConvNeXt-T x 3 seeds]
-        a2[ms1-cnn-lr: CNN learning rate on validation]
-        a3[report-ms1]
+flowchart TB
+    subgraph S1[make station1]
+        d[data, data-report] --> m1[ms1] --> aug[ms1-augment] --> b1[ms1-benchmark] --> r1[report-ms1] --> sum[summary] --> p1[paper]
     end
-    a1 --> B[best-models: best ViT and best CNN<br/>by validation]
-    a1 --> W[why: without pretraining, ImageNet heads,<br/>near duplicates, few-shot, remaining error]
-    B --> X[explain: Grad-CAM, occlusion,<br/>contrastive maps, head focus]
-    subgraph S2[Station 2: Compression]
-        c1[ms2: DeiT-Ti and DeiT-S without / with ViT teacher x 3 seeds]
-        c2[ms2-cnn-teacher, ms2-kd-sweep alpha x T, ms2-data 25/50 %]
-        c3[ms2-benchmark, report-ms2, paper-ms2]
+    subgraph S2[make station2]
+        best[best-models] --> m2[ms2] --> cnn[ms2-cnn-teacher] --> sweep[ms2-kd-sweep] --> frac[ms2-data] --> b2[ms2-benchmark] --> r2[report-ms2] --> p2[paper-ms2]
     end
-    B --> c1
-    B --> c2
-    c1 --> c3
-    c2 --> c3
+    m1 -- station-1 runs --> best
+    subgraph S3[Separate targets]
+        why[why: in make all]
+        explain[explain: in make all]
+        lr[ms1-cnn-lr]
+        analysis[analysis]
+        extra[extra]
+    end
 ```
 
 </details>
 
-`scripts/select_teacher.py` chooses the best model **by validation accuracy only** (tie →
-smaller validation loss) and writes `results/ms1/best_models.json`; `explain`, `why` and station 2
-(teacher) use it. In station 2, student seed *k* learns from the teacher run with seed *k*; all comparisons
+`make station1` and `make station2` run the steps of their column from top to bottom. `why` and `explain` are
+separate targets (`make all` runs them between the two stations); `ms1-cnn-lr`, `analysis` and `extra` only run
+when called. `scripts/select_teacher.py` chooses the best model **by validation accuracy only** (tie →
+smaller validation loss); `make best-models` writes the choice to `results/ms1/best_models.json`, which
+`explain`, `why` and the station 2 report read. The station 2 training targets pick their teacher by the same
+rule (`select_teacher.py --print`). In station 2, student seed *k* learns from the teacher run with seed *k*; all comparisons
 with and without distillation are therefore paired by seed.
 
 ## 5. One run in detail
@@ -151,8 +162,9 @@ with and without distillation are therefore paired by seed.
 3. Training with early stopping; the best checkpoint is chosen **on validation**.
 4. A single evaluation on `test`: `metrics.json`, `predictions.csv`, `classification_report.csv`,
    confusion matrix, learning curves, `README.md` of the run; LoRA is merged before saving.
-5. Later analyses (`evaluate_variants`, `benchmark`, `explain`) load the run with `load_run` and
-   add files to the same folder (`variants.csv`, `efficiency.json`).
+5. Later analyses (`evaluate_variants`, `evaluate_shape_bias`, `saliency_maps`, `benchmark`) load the run with
+   `load_run` and add files to the same folder (`variants.csv`, `efficiency.json`, ...); `explain` loads runs the
+   same way but writes to `results/explain/`.
 
 ## 6. Where do I change what?
 
