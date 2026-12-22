@@ -4,7 +4,7 @@ This repository contains a university project. It is not a production service, a
 
 ## Reporting a problem
 
-**Sensitive issues** (for example a vulnerability that could be exploited, or a credential committed by mistake): [open an issue](https://github.com/hsbi-dlcv-eskeif-dawalibi/hunderassen-vit/issues/new) that only asks a maintainer for a private way to talk. Issues are public, so do not include any details of the problem in it.
+**Sensitive issues** (for example a vulnerability that could be exploited, or a credential committed by mistake): use [private vulnerability reporting](https://github.com/hsbi-dlcv-eskeif-dawalibi/hunderassen-vit/security/advisories/new). Do not put any details into a public issue.
 
 **Non-sensitive matters** (for example an outdated dependency without a known impact on this project, or a hardening suggestion): open a regular issue with those details.
 
