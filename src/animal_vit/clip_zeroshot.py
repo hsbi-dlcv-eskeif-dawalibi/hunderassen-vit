@@ -53,7 +53,8 @@ def load_clip(checkpoint: str, device: str):
     model = CLIPModel.from_pretrained(checkpoint).eval().to(device)
     tokenizer = AutoTokenizer.from_pretrained(checkpoint)
     processor = AutoImageProcessor.from_pretrained(checkpoint)
-    size = processor.crop_size.get("height") if isinstance(processor.crop_size, dict) else 224
+    crop = getattr(processor, "crop_size", None)  # a ``SizeDict`` (not a ``dict``) in transformers 5
+    size = crop["height"] if crop else 224
     return model, tokenizer, int(size or 224), processor.image_mean, processor.image_std
 
 
@@ -65,7 +66,7 @@ def text_classifier(model, tokenizer, class_names: Sequence[str], templates: Seq
     with torch.no_grad():
         for prompts in format_prompts(class_names, templates):
             tokens = tokenizer(prompts, padding=True, return_tensors="pt").to(device)
-            emb = model.get_text_features(**tokens)
+            emb = model.get_text_features(**tokens).pooler_output  # the projected embedding
             emb = emb / emb.norm(dim=-1, keepdim=True)
             mean = emb.mean(dim=0)
             weights.append(mean / mean.norm())
@@ -83,7 +84,7 @@ def image_features(model, dataset, device: str, batch_size: int = 128, num_worke
     feats, labels = [], []
     with torch.no_grad():
         for batch in loader:
-            emb = model.get_image_features(pixel_values=batch["pixel_values"].to(device))
+            emb = model.get_image_features(pixel_values=batch["pixel_values"].to(device)).pooler_output
             feats.append((emb / emb.norm(dim=-1, keepdim=True)).float().cpu().numpy())
             labels.append(batch["labels"].numpy())
     return np.concatenate(feats), np.concatenate(labels)

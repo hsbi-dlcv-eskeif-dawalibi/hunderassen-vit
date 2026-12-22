@@ -30,7 +30,7 @@ from pathlib import Path
 
 import numpy as np
 
-from animal_vit.models import model_family
+from animal_vit.models import encoder_layers, model_family
 
 #: Fractions of the image (in 16x16 patches) removed by the deletion test.
 DELETION_STEPS = (0.0, 0.05, 0.1, 0.2, 0.3, 0.5)
@@ -69,7 +69,7 @@ def target_layer(model):
     family = model_family(model)
     base = getattr(model, model.base_model_prefix)
     if family == "vit":
-        return base.encoder.layer[-1].layernorm_before
+        return encoder_layers(model)[-1].layernorm_before
     if hasattr(base, "encoder") and hasattr(base.encoder, "stages"):  # ResNet, ConvNeXt
         return base.encoder.stages[-1]
     raise ValueError(f"no Grad-CAM layer known for {type(model).__name__}")

@@ -15,7 +15,7 @@ if [[ -n "${COLAB_RELEASE_TAG:-}" || -d /content && -n "${COLAB_GPU:-}" ]]; then
   NO_VENV=1  # Colab already has PyTorch with CUDA
 fi
 PY=${PYTHON:-$(command -v python3 || command -v python)}
-"$PY" -c 'import sys; assert sys.version_info >= (3, 10), "Python >= 3.10 required"'
+"$PY" -c 'import sys; assert sys.version_info >= (3, 11), "Python >= 3.11 required"'
 
 if [[ -z "${NO_VENV:-}" ]]; then
   if [[ ! -x .venv/bin/python ]]; then
