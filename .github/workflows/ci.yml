@@ -1,9 +1,10 @@
-# Tests and lint on every push (CPU only, no dataset download; the tests use tiny models).
+# Tests and lint on every push and pull request (CPU only, no dataset download; the tests use tiny models).
 name: CI
 
 on:
   push:
     branches: [main, "meilenstein-*"]
+  pull_request:
   workflow_dispatch:
 
 jobs:
