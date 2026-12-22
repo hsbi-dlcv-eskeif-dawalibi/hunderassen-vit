@@ -42,6 +42,13 @@ DeiT-Ti (5,5 M Parameter) und DeiT-S (21,7 M), jeweils gegen denselben Student o
 CNN-Teacher, Gewicht und Temperatur der Distillation, weniger Trainingsdaten und die Kosten (`make station2`).
 Station 3 folgt in einem späteren Stand dieses Repositories.
 
+<p align="center">
+  <img src="docs/assets/hunderassen-vit-stationen.png" alt="Drei Stationen: Adaptation, Compression und Generalization (folgt) auf 25 Hunderassen" width="100%">
+</p>
+
+<details>
+<summary>Diagrammquelle (Mermaid)</summary>
+
 ```mermaid
 %%{init: {"flowchart": {"curve": "basis"}}}%%
 flowchart TB
@@ -61,6 +68,8 @@ flowchart TB
     class S2 s2
     class S3 later
 ```
+
+</details>
 
 Alle Modelle sind vortrainiert, jede Konfiguration läuft mit **3 Seeds**, ausgewählt wird nur auf dem
 Validierungssplit, und Unterschiede werden nur interpretiert, wenn sie größer als die Seed-Streuung sind.
