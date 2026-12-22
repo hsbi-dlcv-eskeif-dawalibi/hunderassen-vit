@@ -138,7 +138,6 @@ def build_training_args(cfg: ExperimentConfig, output_dir: Path):
         raise ValueError(f"Unknown training.strategy '{t.strategy}', choose from {list(SCHEDULERS)}")
     kwargs: dict[str, Any] = dict(
         output_dir=str(output_dir / "checkpoints"),
-        logging_dir=str(output_dir / "tensorboard"),
         per_device_train_batch_size=t.batch_size,
         per_device_eval_batch_size=t.batch_size,
         num_train_epochs=t.epochs,
@@ -161,6 +160,13 @@ def build_training_args(cfg: ExperimentConfig, output_dir: Path):
     if SCHEDULERS[t.strategy]:
         kwargs["lr_scheduler_type"] = SCHEDULERS[t.strategy]
     kwargs.update(t.extra)
+    # transformers 5 dropped ``warmup_ratio``: a ``warmup_steps`` below 1 is now read as that ratio.
+    # The configs keep the name ``warmup_ratio``, and explicit ``warmup_steps`` still win, as in 4.x.
+    ratio = kwargs.pop("warmup_ratio", None)
+    if ratio and not kwargs.get("warmup_steps"):
+        if not 0 < ratio < 1:
+            raise ValueError(f"training.extra.warmup_ratio must be in [0, 1), got {ratio}")
+        kwargs["warmup_steps"] = float(ratio)
     return TrainingArguments(**kwargs)
 
 
@@ -323,6 +329,8 @@ def run_experiment(cfg: ExperimentConfig) -> dict:
         )
         info["teacher"] = cfg.distillation.teacher
 
+    # transformers 5 has no ``logging_dir`` argument; the TensorBoard callback reads this variable.
+    os.environ["TENSORBOARD_LOGGING_DIR"] = str(output_dir / "tensorboard")
     trainer = _trainer_class()(
         model=model,
         args=build_training_args(cfg, output_dir),

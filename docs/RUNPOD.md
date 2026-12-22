@@ -17,7 +17,7 @@ In the console under **Pods → Deploy**:
 |---|---|---|
 | **GPU** | **RTX 4090 (24 GB)** | enough memory for ViT-B/16 and CLIP ViT-B/16, cheap. Alternatives: RTX A5000/A6000, L40S |
 | Cloud | Community Cloud (cheaper) or Secure Cloud | both work |
-| **Template** | **RunPod PyTorch 2.4** (`runpod/pytorch:2.4.0-py3.11-cuda12.4.1-devel-ubuntu22.04`) or newer | PyTorch with CUDA is already installed |
+| **Template** | **RunPod PyTorch 2.8** (`runpod/pytorch:2.8.0-py3.11-cuda12.8.1-cudnn-devel-ubuntu22.04`) or newer | PyTorch with CUDA is already installed |
 | Container Disk | 20 GB | system, packages |
 | **Volume Disk** | **60 GB**, mounted at `/workspace` | dataset, models, runs. Survives stopping the pod |
 | Ports | leave Jupyter (8888) enabled | convenient file download |

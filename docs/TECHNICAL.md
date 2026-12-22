@@ -26,7 +26,7 @@ Setup, architecture, configuration and usage of the code. The subject background
 
 | Component | Note |
 |---|---|
-| Python | ≥ 3.10 |
+| Python | ≥ 3.11 |
 | GPU | NVIDIA + CUDA recommended (ViT-B/16, batch 32, fp16: about 10 GB VRAM). Apple Silicon (MPS) and CPU are enough for `make debug` and the tests. |
 | Git LFS | for the figures and TensorBoard events in the archive |
 | Disk space | about 1 GB dataset, about 350 MB per ViT-B run |
@@ -71,7 +71,9 @@ pip install -e ".[dev]"
 make data
 ```
 
-Note: `transformers` is limited to < 5 (version 5 removes `prune_heads`, among other things).
+Note: the project needs `transformers` ≥ 5.25 and PyTorch ≥ 2.6. Runs trained with `transformers` 4 still load
+(`load_run` translates their weight names). New heads, random weights and LoRA dropout masks use the same
+random numbers as with 4.x, so a seed means the same as for the runs in `results/`.
 
 ## 3. Dataset
 
@@ -137,7 +139,7 @@ configs/*.yaml ─► config.ExperimentConfig ─► training.run_experiment
 | `paths.py` | repo, data and run paths, environment variables |
 | `config.py` | dataclasses: `model`, `modifications`, `distillation`, `data`, `training`; YAML + `--set`; protection against typos |
 | `data.py` | Oxford-IIIT Pet / generic folder dataset (tests), stratified split, transforms (`none`/`light`/`strong`), masks, `collate_fn` |
-| `models.py` | loading arbitrary HF image classifiers, `model_family`, `set_trainable` |
+| `models.py` | loading arbitrary HF image classifiers (seeded like `transformers` 4), weight names of 4.x runs, `model_family`, `set_trainable` |
 | `lora.py` | **station 1:** LoRA adapters (`apply_lora`), merging after training (`merge_lora`) |
 | `reporting.py` | detailed log per run (`README.md`, learning curves, predictions, data counts) |
 | `data_quality.py` | data quality check (colour modes, sizes, duplicates, share of the animal) for `scripts/data_report.py` |

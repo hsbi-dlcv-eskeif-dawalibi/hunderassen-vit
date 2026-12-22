@@ -23,10 +23,10 @@ import math
 from collections.abc import Sequence
 
 #: Linear layers inside a ViT encoder block (Hugging Face naming).
-#: ``attention.attention.{query,key,value}``, ``attention.output.dense`` (attention output projection),
-#: ``intermediate.dense`` and ``output.dense`` (the two MLP layers).
-ATTENTION_QV = ("query", "value")
-ALL_LINEAR = ("query", "key", "value", "attention.output.dense", "intermediate.dense", "output.dense")
+#: ``attention.{q_proj,k_proj,v_proj}``, ``attention.o_proj`` (attention output projection),
+#: ``mlp.fc1`` and ``mlp.fc2`` (the two MLP layers).
+ATTENTION_QV = ("q_proj", "v_proj")
+ALL_LINEAR = ("q_proj", "k_proj", "v_proj", "o_proj", "fc1", "fc2")
 TARGET_PRESETS = {"qv": ATTENTION_QV, "all": ALL_LINEAR}
 
 
@@ -48,6 +48,7 @@ def _lora_linear_class():
             self.rank, self.alpha = rank, alpha
             self.scaling = alpha / rank
             self.lora_dropout = nn.Dropout(dropout) if dropout > 0 else nn.Identity()
+            self.dropped = None  # input after dropout, if it was already drawn (see _draw_dropout_in_4x_order)
             self.lora_A = nn.Parameter(torch.empty(rank, base.in_features, dtype=base.weight.dtype))
             self.lora_B = nn.Parameter(torch.zeros(base.out_features, rank, dtype=base.weight.dtype))
             # Same initialisation as the paper / reference implementation: A random, B zero.
@@ -60,7 +61,10 @@ def _lora_linear_class():
 
         def forward(self, x):
             """Frozen base output plus the scaled low-rank update ``B A x`` (Hu et al. 2022)."""
-            update = self.lora_dropout(x) @ self.lora_A.t() @ self.lora_B.t()
+            dropped, self.dropped = self.dropped, None
+            if dropped is None:
+                dropped = self.lora_dropout(x)
+            update = dropped @ self.lora_A.t() @ self.lora_B.t()
             return self.base(x) + self.scaling * update
 
         def merged(self) -> nn.Linear:
@@ -77,16 +81,30 @@ def _lora_linear_class():
 
 
 def _encoder(model):
-    """The encoder of a Hugging Face ViT-like classifier (``model.vit.encoder`` etc.)."""
+    """The blocks of a Hugging Face ViT-like classifier (``model.vit.layers``, ``model.swin.encoder``)."""
     backbone = getattr(model, model.base_model_prefix)
-    if not hasattr(backbone, "encoder"):
-        raise ValueError(f"LoRA needs a transformer encoder; {type(model).__name__} has none")
-    return backbone.encoder
+    for name in ("layers", "encoder"):  # ViT/DeiT, Swin
+        if hasattr(backbone, name):
+            return getattr(backbone, name)
+    raise ValueError(f"LoRA needs a transformer encoder; {type(model).__name__} has none")
 
 
 def _matches(name: str, targets: Sequence[str]) -> bool:
-    """``name`` is a full module path; a target matches its end (``...attention.query``)."""
+    """``name`` is a full module path; a target matches its end (``...attention.q_proj``)."""
     return any(name == t or name.endswith("." + t) for t in targets)
+
+
+def _draw_dropout_in_4x_order(attention, args) -> None:
+    """Forward pre-hook of a ViT attention block: draw the LoRA dropout masks as ``transformers`` 4.x did.
+
+    4.x ran key, value, query; 5.x runs query, key, value. All three read the same input, so without
+    this hook query and value would swap their random masks and a seeded LoRA run would not repeat the
+    published one.
+    """
+    for name in ("k_proj", "v_proj", "q_proj"):
+        layer = getattr(attention, name)
+        if hasattr(layer, "lora_dropout"):
+            layer.dropped = layer.lora_dropout(args[0])
 
 
 def apply_lora(model, rank: int, alpha: float, dropout: float = 0.0, targets: str | Sequence[str] = "qv") -> int:
@@ -113,6 +131,10 @@ def apply_lora(model, rank: int, alpha: float, dropout: float = 0.0, targets: st
                 replaced += 1
     if replaced == 0:
         raise ValueError(f"No linear layer matched the LoRA targets {suffixes}")
+    if model.base_model_prefix in ("vit", "deit"):
+        for module in list(encoder.modules()):
+            if hasattr(module, "q_proj"):
+                module.register_forward_pre_hook(_draw_dropout_in_4x_order)
 
     for name, param in model.named_parameters():
         if "classifier" in name:

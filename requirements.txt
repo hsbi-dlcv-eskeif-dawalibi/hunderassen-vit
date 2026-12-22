@@ -1,10 +1,10 @@
 # Runtime dependencies (mirrors pyproject.toml). For development use:
 #   pip install -e ".[dev]"
-torch>=2.2
-torchvision>=0.17
-transformers>=4.48,<5
+torch>=2.6
+torchvision>=0.21
+transformers>=5.25.0,<6
 datasets>=5.0.1,<6
-accelerate>=0.30
+accelerate>=1.1
 numpy>=1.26
 pandas>=2.0
 scikit-learn>=1.4

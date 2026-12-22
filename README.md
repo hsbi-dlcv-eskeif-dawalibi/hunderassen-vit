@@ -9,7 +9,7 @@
 Course project in the module *Deep Learning for Computer Vision* · M.Sc. Computer Science · Hochschule Bielefeld (HSBI) · winter semester 2026/27
 
 [![CI](https://github.com/hsbi-dlcv-eskeif-dawalibi/hunderassen-vit/actions/workflows/ci.yml/badge.svg)](https://github.com/hsbi-dlcv-eskeif-dawalibi/hunderassen-vit/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)
 ![Transformers](https://img.shields.io/badge/%F0%9F%A4%97%20Transformers-4.48%2B-FFD21E)
 ![Dataset](https://img.shields.io/badge/data-Oxford--IIIT%20Pet%20(25%20dog%20breeds)-6A5ACD)

@@ -7,15 +7,15 @@ name = "animal-vit"
 version = "1.0.0"
 description = "Adapting, compressing and explaining Vision Transformers on the 25 dog breeds of Oxford-IIIT Pet (HSBI, Deep Learning for Computer Vision, WS 2026/27)"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [{ name = "Wael Eskeif" }, { name = "Mohammad Tarek Dawalibi" }]
 license = { text = "MIT" }
 dependencies = [
-    "torch>=2.2",
-    "torchvision>=0.17",
-    "transformers>=4.48,<5",
+    "torch>=2.6",
+    "torchvision>=0.21",
+    "transformers>=5.25.0,<6",
     "datasets>=5.0.1,<6",
-    "accelerate>=0.30",
+    "accelerate>=1.1",
     "numpy>=1.26",
     "pandas>=2.0",
     "scikit-learn>=1.4",
@@ -35,7 +35,7 @@ where = ["src"]
 
 [tool.ruff]
 line-length = 120
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM"]
