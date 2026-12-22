@@ -296,6 +296,7 @@ Contributions follow the rules in [`CONTRIBUTING.md`](CONTRIBUTING.md), in short
 - **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `exp:` …), small and focused.
 - Shared code goes to `src/animal_vit/`, experiments as YAML into `configs/`, scripts stay thin CLI wrappers.
 - Before every push: `make test` and `make lint` green, new functions with docstring and test.
+- Changes reach the default branch through a pull request with a passing `test` check, not by direct push.
 - No data, weights or credentials in the repository; numbers in papers and slides only from `results/`.
 
 ---

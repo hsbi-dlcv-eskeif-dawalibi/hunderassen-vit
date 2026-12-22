@@ -7,10 +7,11 @@ Goal: a repository that is runnable, traceable and ready for submission at any t
 
 ## 1. Branches
 
-Commits are made and pushed **directly to `main`**, without pull requests. `main` should nevertheless
-be runnable at all times: go through the checklist in section 8 before every push.
+The default branch (currently `meilenstein-2`) is protected: changes go through a **pull request**, and the
+`test` check must pass before it can be merged. Direct pushes and force pushes to it are rejected. The default
+branch should be runnable at all times: go through the checklist in section 8 before opening a pull request.
 
-Branches are optional, e.g. `exp/<name>` for short-lived experiments that are not meant for `main`.
+Work on a short-lived branch, e.g. `feat/<name>`, `fix/<name>`, `docs/<name>` or `exp/<name>`.
 
 ## 2. Commits: Conventional Commits
 
@@ -95,10 +96,10 @@ The module rules (lecture 01, slide 13) apply:
 - **Do not use or share code of other groups.**
 - **Attribute external sources**, i.e. papers, websites, books and code snippets, in the code
   (comment with a link) and in presentations.
-- The Git history is **not rewritten** (no `push --force` on `main`, no removal of other people's
+- The Git history is **not rewritten** (no `push --force` on the default branch, no removal of other people's
   commits). Who contributed what remains traceable.
 
-## 8. Checklist before pushing to `main`
+## 8. Checklist before opening a pull request
 
 - [ ] `make test` is green
 - [ ] `make lint` is green

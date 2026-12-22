@@ -273,7 +273,7 @@ tensorboard --logdir runs   # live curves
 ## 10. Tests and code quality
 
 ```bash
-make test     # 81 tests, CPU, under a minute, without downloads
+make test     # 83 tests, CPU, under a minute, without downloads
 make lint     # ruff check + format --check
 ```
 

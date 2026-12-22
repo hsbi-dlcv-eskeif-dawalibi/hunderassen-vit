@@ -41,7 +41,9 @@ python scripts/train.py configs/<...>.yaml --set key=value
 - Communicate with the team **in German**; write code, docstrings, commit messages and documentation
   **in English**. The papers in `paper/` are written in German.
 - **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`, `style:`, `exp:`),
-  small and focused. **Commit and push directly to `main`, no pull requests.**
+  small and focused.
+- The default branch (currently `meilenstein-2`) is protected: work on a branch and open a **pull request**;
+  the `test` check must pass before it is merged. No direct pushes.
 - Shared code → `src/animal_vit/`, experiments → YAML in `configs/`, CLI → `scripts/`.
   No logic in notebooks. Paths only via `animal_vit.paths`.
 - Import heavy dependencies (torch, transformers) **inside** the functions, so that tests and
