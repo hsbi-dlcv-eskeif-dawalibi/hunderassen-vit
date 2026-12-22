@@ -17,7 +17,7 @@ Setup and config schema are in [`TECHNICAL.md`](TECHNICAL.md), the subject backg
 flowchart LR
     A[configs/<br/>ms1, ms2, why, extra] --> B[scripts/train.py]
     B --> C[src/animal_vit<br/>training.run_experiment]
-    C --> D[(runs/&lt;name&gt;_s&lt;seed&gt;/<br/>metrics.json, predictions.csv,<br/>history.json, model/)]
+    C --> D[(runs/#lt;name#gt;_s#lt;seed#gt;/<br/>metrics.json, predictions.csv,<br/>history.json, model/)]
     D -->|teacher, ms2| C
     D --> E[scripts/benchmark.py<br/>evaluate_*.py, saliency_maps.py]
     E --> D
