@@ -1,39 +1,39 @@
-# Regeln für dieses Repository
+# Rules for this repository
 
-Diese Regeln gelten für alle Beiträge, von Menschen wie von KI-Assistenten.
-Ziel: Ein Repository, das jederzeit lauffähig, nachvollziehbar und abgabefertig ist.
+These rules apply to all contributions, from humans as well as AI assistants.
+Goal: a repository that is runnable, traceable and ready for submission at any time.
 
 ---
 
 ## 1. Branches
 
-Es wird **direkt auf `main`** committet und gepusht, ohne Pull Requests. `main` soll trotzdem
-jederzeit lauffähig sein: vor jedem Push die Checkliste in Abschnitt 8 durchgehen.
+Commits are made and pushed **directly to `main`**, without pull requests. `main` should nevertheless
+be runnable at all times: go through the checklist in section 8 before every push.
 
-Branches sind optional, z. B. `exp/<name>` für kurzlebige Experimente, die nicht nach `main` sollen.
+Branches are optional, e.g. `exp/<name>` for short-lived experiments that are not meant for `main`.
 
 ## 2. Commits: Conventional Commits
 
 Format:
 
 ```
-<typ>(<optionaler bereich>): <kurze beschreibung im imperativ>
+<type>(<optional scope>): <short description in the imperative>
 
-<optional: warum und was, in ganzen sätzen>
+<optional: why and what, in full sentences>
 ```
 
-| Typ | Wann |
+| Type | When |
 |---|---|
-| `feat` | neue Funktion, neues Experiment, neue Config |
-| `fix` | Fehlerbehebung (beschreiben, **was** falsch war) |
-| `docs` | nur Dokumentation |
-| `refactor` | Codeumbau ohne Verhaltensänderung |
-| `test` | Tests hinzufügen oder ändern |
-| `style` | Formatierung, keine Logikänderung |
-| `chore` | Tooling, Abhängigkeiten, Konfiguration, Aufräumen |
-| `exp` | Ergebnisse eines Experiments in `results/` aufnehmen |
+| `feat` | new function, new experiment, new config |
+| `fix` | bug fix (describe **what** was wrong) |
+| `docs` | documentation only |
+| `refactor` | code restructuring without a change in behaviour |
+| `test` | adding or changing tests |
+| `style` | formatting, no change in logic |
+| `chore` | tooling, dependencies, configuration, cleanup |
+| `exp` | adding the results of an experiment to `results/` |
 
-Beispiele:
+Examples:
 
 ```
 feat(attention): add real attention-entropy regularisation
@@ -42,66 +42,67 @@ docs: document dataset imbalance in CONTEXT.md
 exp(ms1): add LoRA rank ablation results (3 seeds)
 ```
 
-Regeln:
-- **Ein Commit = eine logische Änderung.** Lieber mehrere kleine Commits.
-- Beschreibung auf Englisch, Imperativ, ohne Punkt am Ende, maximal ca. 72 Zeichen.
-- Keine Sammel-Commits wie `update`, `fix stuff` oder `wip`.
+Rules:
+- **One commit = one logical change.** Prefer several small commits.
+- Description in English, imperative mood, no trailing period, at most about 72 characters.
+- No catch-all commits such as `update`, `fix stuff` or `wip`.
 
 ## 3. Code
 
-- **Gemeinsamer Code gehört nach `src/animal_vit/`**, nicht in Notebooks oder Skripte.
-  Wenn Code zum zweiten Mal kopiert wird, gehört er ins Paket.
-- **Skripte** in `scripts/` sind dünne CLI-Hüllen: Argumente parsen, Paketfunktion aufrufen.
-- **Keine hartcodierten Pfade.** Verwende `animal_vit.paths` (`DATA_DIR`, `RESULTS_DIR`, ...).
-- **Keine Magic Numbers in Notebooks.** Experimentparameter gehören in eine YAML-Datei unter `configs/`.
-- **Docstrings** für jedes Modul und jede öffentliche Funktion: was, warum, Besonderheiten.
-  Kommentare erklären das *Warum*, nicht das *Was*.
-- Stil: [Ruff](https://docs.astral.sh/ruff/) mit Zeilenlänge 120, wird per Pre-Commit erzwungen.
-- Type Hints für öffentliche Funktionen.
-- Sprache im Code (Namen, Docstrings, Kommentare): **Englisch**. Dokumentation in `docs/`: **Deutsch**.
+- **Shared code belongs in `src/animal_vit/`**, not in notebooks or scripts.
+  When code is copied for the second time, it belongs in the package.
+- **Scripts** in `scripts/` are thin CLI wrappers: parse arguments, call a package function.
+- **No hard-coded paths.** Use `animal_vit.paths` (`DATA_DIR`, `RESULTS_DIR`, ...).
+- **No magic numbers in notebooks.** Experiment parameters belong in a YAML file under `configs/`.
+- **Docstrings** for every module and every public function: what, why, special cases.
+  Comments explain the *why*, not the *what*.
+- Style: [Ruff](https://docs.astral.sh/ruff/) with line length 120, enforced by pre-commit.
+- Type hints for public functions.
+- Language in code (names, docstrings, comments) and in documentation: **English**. The papers in `paper/`
+  are written in German.
 
-## 4. Experimente
+## 4. Experiments
 
-1. **Config anlegen** unter `configs/msN/<name>.yaml` und darin kurz kommentieren, was getestet wird
-   und warum.
-2. Erst **`make debug`** bzw. `--set data.max_samples=256`, dann den echten Lauf.
-3. **Mindestens 3 Seeds** für jede Aussage, die in eine Abgabe kommt. Berichte Mittelwert ± Std.
-4. **Modellauswahl nur auf `validation`.** Das Testset wird pro finaler Konfiguration genau einmal
-   ausgewertet und **nie** zum Tunen benutzt.
-5. Berichte immer **Accuracy und Macro-F1**. Der Testsplit ist unbalanciert.
-6. Läufe mit den Report-Zielen auswerten (`make report-ms1`, `make why`, `make explain`) und mit
-   `make summary` zusammenfassen. Reports, Tabellen und Abbildungen in `results/` committen (Bilder über
-   Git LFS). **Keine Checkpoints, keine `runs/`.**
-7. Zahlen in die Gliederung des Meilensteins (`docs/milestones/`) und in die Folien übertragen.
+1. **Create a config** under `configs/msN/<name>.yaml` and briefly comment in it what is being tested
+   and why.
+2. First **`make debug`** or `--set data.max_samples=256`, then the real run.
+3. **At least 3 seeds** for every statement that goes into a submission. Report mean ± std.
+4. **Model selection only on `validation`.** The test set is evaluated exactly once per final
+   configuration and is **never** used for tuning.
+5. Always report **accuracy and macro-F1**. The test split is imbalanced.
+6. Evaluate runs with the report targets (`make report-ms1`, `make why`, `make explain`) and summarise
+   them with `make summary`. Commit reports, tables and figures in `results/` (images via
+   Git LFS). **No checkpoints, no `runs/`.**
+7. Transfer numbers into the milestone outline (`docs/milestones/`) and into the slides.
 
-## 5. Was nicht ins Repository gehört
+## 5. What does not belong in the repository
 
-- Datensätze (`data/`), Modellgewichte (`*.pt`, `*.pth`, `*.safetensors`), `runs/`
-- `.ipynb_checkpoints/`, `__pycache__/`, IDE-Ordner
-- Zugangsdaten, Tokens, `kaggle.json`
-- Notebook-Ausgaben (werden von `nbstripout` entfernt)
-- Dateien > 2 MB ohne guten Grund (Abbildungen laufen über Git LFS)
+- Datasets (`data/`), model weights (`*.pt`, `*.pth`, `*.safetensors`), `runs/`
+- `.ipynb_checkpoints/`, `__pycache__/`, IDE folders
+- Credentials, tokens, `kaggle.json`
+- Notebook outputs (removed by `nbstripout`)
+- Files > 2 MB without a good reason (figures go through Git LFS)
 
 ## 6. Notebooks
 
-- Neue Notebooks nur für **Exploration und Visualisierung**. Sie importieren aus `animal_vit` und
-  enthalten keine eigene Trainingslogik.
-- Benennung: `msN_<thema>.ipynb`.
+- New notebooks only for **exploration and visualisation**. They import from `animal_vit` and
+  contain no training logic of their own.
+- Naming: `msN_<topic>.ipynb`.
 
-## 7. Quellen und Redlichkeit
+## 7. Sources and academic integrity
 
-Die Modulregeln (Vorlesung 01, Folie 13) gelten:
-- **Keinen Code anderer Gruppen verwenden oder teilen.**
-- **Externe Quellen kenntlich machen**, also Paper, Webseiten, Bücher und Code-Snippets im Code
-  (Kommentar mit Link) und in Präsentationen.
-- Die Git-Historie wird **nicht umgeschrieben** (kein `push --force` auf `main`, kein Entfernen
-  fremder Commits). Wer was beigetragen hat, bleibt nachvollziehbar.
+The module rules (lecture 01, slide 13) apply:
+- **Do not use or share code of other groups.**
+- **Attribute external sources**, i.e. papers, websites, books and code snippets, in the code
+  (comment with a link) and in presentations.
+- The Git history is **not rewritten** (no `push --force` on `main`, no removal of other people's
+  commits). Who contributed what remains traceable.
 
-## 8. Checkliste vor dem Push auf `main`
+## 8. Checklist before pushing to `main`
 
-- [ ] `make test` ist grün
-- [ ] `make lint` ist grün
-- [ ] neue Funktionen haben Docstrings
-- [ ] neue Experimente haben eine kommentierte Config
-- [ ] `docs/CONTEXT.md`, `docs/TECHNICAL.md` bzw. `docs/milestones/` sind aktualisiert, falls nötig
-- [ ] keine Daten, Gewichte oder Secrets im Diff
+- [ ] `make test` is green
+- [ ] `make lint` is green
+- [ ] new functions have docstrings
+- [ ] new experiments have a commented config
+- [ ] `docs/CONTEXT.md`, `docs/TECHNICAL.md` or `docs/milestones/` are updated if necessary
+- [ ] no data, weights or secrets in the diff

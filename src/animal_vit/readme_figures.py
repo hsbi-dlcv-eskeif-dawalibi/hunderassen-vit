@@ -30,8 +30,8 @@ _PLACEMENT = {
     "ms1_vit_b16_lora_r4": ((-9, 9), "right", "center", "ViT LoRA r=4"),
     "ms1_vit_b16_lora_r8": ((0, 24), "center", "center", "ViT LoRA r=8"),
     "ms1_vit_b16_lora_r16": ((4, 17), "left", "center", "ViT LoRA r=16"),
-    "ms1_vit_b16_lora_r8_all": ((10, -2), "left", "center", "ViT LoRA r=8\n(alle Layer)"),
-    "ms1_vit_b16": ((0, 40), "center", "center", "ViT volles\nFine-Tuning"),
+    "ms1_vit_b16_lora_r8_all": ((10, -2), "left", "center", "ViT LoRA r=8\n(all layers)"),
+    "ms1_vit_b16": ((0, 40), "center", "center", "ViT full\nfine-tuning"),
     "ms1_resnet50": ((-10, 0), "right", "center", "ResNet-50 (CNN)"),
     "ms1_convnext_t": ((10, 0), "left", "center", "ConvNeXt-T\n(CNN)"),
 }
@@ -201,12 +201,12 @@ def plot_efficiency(methods_csv: Path, out_path: Path) -> Path:
         ax.set_xscale("log")
         ax.set_xlim(8e3, 3e8)
         ax.set_ylim(93.2, 96.85)
-        ax.set_xlabel("Trainierbare Parameter (logarithmische Skala)", labelpad=8)
-        ax.set_ylabel("Test-Accuracy (%)", labelpad=8)
-        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.1f}".replace(".", ",")))
+        ax.set_xlabel("Trainable parameters (logarithmic scale)", labelpad=8)
+        ax.set_ylabel("Test accuracy (%)", labelpad=8)
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.1f}"))
         ax.grid(which="major")
-        fig.suptitle("Test-Accuracy gegen trainierbare Parameter", fontfamily=serif, fontsize=18, color=DARK_OLIVE)
-        ax.set_title("Station 1 · Mittelwert ± Standardabweichung über 3 Seeds", fontsize=9.5, color=MUTED, pad=8)
+        fig.suptitle("Test accuracy vs. trainable parameters", fontfamily=serif, fontsize=18, color=DARK_OLIVE)
+        ax.set_title("Station 1 · mean ± standard deviation over 3 seeds", fontsize=9.5, color=MUTED, pad=8)
         out_path = Path(out_path)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(out_path, dpi=220)

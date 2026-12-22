@@ -1,116 +1,116 @@
-# Station 1 „Adaptation" (Paper-Gliederung)
+# Station 1 "Adaptation" (paper outline)
 
-**Leitfrage (Folie 14):** Wie effizient lässt sich ein vortrainierter ViT an eine neue Aufgabe anpassen?
-**Arbeitstitel:** *How Efficiently Can a Pretrained ViT Be Adapted? Linear Probing, LoRA and CNNs on 25 Dog Breeds*
-**Format:** CVPR-Template, max. 6 Seiten (ohne Referenzen und Anhang) · **Sprache:** Deutsch oder Englisch ·
-**Autoren:** Wael Eskeif, Mohammad Tarek Dawalibi
+**Guiding question (slide 14):** How efficiently can a pretrained ViT be adapted to a new task?
+**Working title:** *How Efficiently Can a Pretrained ViT Be Adapted? Linear Probing, LoRA and CNNs on 25 Dog Breeds*
+**Format:** CVPR template, at most 6 pages (without references and appendix) · **Language:** German or English ·
+**Authors:** Wael Eskeif, Mohammad Tarek Dawalibi
 
-> **LaTeX-Vorlage:** [`paper/ms1/`](../../paper/ms1) (CVPR2026-v1), bauen mit `make paper`.
-> **Alles ausführen:** `make setup` (einmal), dann `make station1`.
-> **Zahlen** nur aus `results/ms1/REPORT.md` (bzw. `tables.tex`) und `results/data_quality/README.md`,
-> nie erfundene Werte. Platzhalter im Paper sind rot als `\TODO{}` markiert.
+> **LaTeX template:** [`paper/ms1/`](../../paper/ms1) (CVPR2026-v1; the paper is written in German), build with `make paper`.
+> **Run everything:** `make setup` (once), then `make station1`.
+> **Numbers** only from `results/ms1/REPORT.md` (or `tables.tex`) and `results/data_quality/README.md`,
+> never invented values. Placeholders in the paper are marked in red as `\TODO{}`.
 
 ---
 
-## Aufgabe laut Folie 18 → wo im Paper
+## Task according to slide 18 → where in the paper
 
-| Anforderung | Umsetzung | Abschnitt |
+| Requirement | Implementation | Section |
 |---|---|---|
-| Auswahl eines geeigneten Datensatzes | 25 Hunderassen von Oxford-IIIT Pet | 3.1 |
-| Hinweis: Datenqualität prüfen, Bereinigung, Labeling, Formatierung | `make data-report` | 3.1 |
-| ViT: Linear Probing (nur Kopf nachtrainieren) | `vit_b16_head.yaml` | 3.3, 4.1 |
-| ViT: LoRA mit unterschiedlichen Parametern | Rang 4 / 8 / 16, Query/Value vs. alle Layer | 3.3, 4.2 |
-| CNN: Training einer CNN-Architektur | ResNet-50, ConvNeXt-T | 3.2, 4.1 |
-| Vergleich der Modelle | Tabelle + `efficiency.png` | 4 |
-| Diskutieren Sie Ihre Ergebnisse | | 5 |
+| Selection of a suitable dataset | 25 dog breeds of Oxford-IIIT Pet | 3.1 |
+| Note: check data quality, cleaning, labelling, formatting | `make data-report` | 3.1 |
+| ViT: linear probing (retrain only the head) | `vit_b16_head.yaml` | 3.3, 4.1 |
+| ViT: LoRA with different parameters | rank 4 / 8 / 16, query/value vs. all layers | 3.3, 4.2 |
+| CNN: training of a CNN architecture | ResNet-50, ConvNeXt-T | 3.2, 4.1 |
+| Comparison of the models | table + `efficiency.png` | 4 |
+| Discuss your results | | 5 |
 
-Zusätzlich: volles Fine-Tuning als Obergrenze, Augmentierungs-Vergleich (Professor empfiehlt Augmentierung).
+In addition: full fine-tuning as an upper bound, augmentation comparison (the professor recommends augmentation).
 
 ---
 
-## Seitenbudget (Folie 16)
+## Page budget (slide 16)
 
-| Abschnitt | Vorgabe | Plan |
+| Section | Requirement | Plan |
 |---|---|---|
-| Abstract | 100–150 Wörter | 150 Wörter |
-| 1 Einleitung (mit konkreten Beiträgen) | ½–¾ Seite | ½ Seite |
-| 2 Stand der Forschung (mind. 5 Quellen) | ¾–1 Seite | ¾ Seite |
-| 3 Methode (Datensatz, Modelle, Parameter) | 1–1½ Seiten | 1½ Seiten |
-| 4 Ergebnisse | 1–1½ Seiten | 1¼ Seiten |
-| 5 Diskussion | 1–1½ Seiten | 1½ Seiten |
-| Referenzen, Anhang | zählen nicht | – |
+| Abstract | 100–150 words | 150 words |
+| 1 Introduction (with concrete contributions) | ½–¾ page | ½ page |
+| 2 Related work (at least 5 references) | ¾–1 page | ¾ page |
+| 3 Method (dataset, models, parameters) | 1–1½ pages | 1½ pages |
+| 4 Results | 1–1½ pages | 1¼ pages |
+| 5 Discussion | 1–1½ pages | 1½ pages |
+| References, appendix | do not count | – |
 
 ---
 
-## Gliederung
+## Outline
 
 ### Abstract
-Problem (Anpassung großer vortrainierter Modelle ist teuer) → Vorgehen (Linear Probing, LoRA mit
-verschiedenen Rängen/Layern, volles Fine-Tuning, zwei CNNs; 25 Hunderassen; 3 Seeds) → Ergebnis
-(LoRA r=8 96,21 ± 0,24 % bei 0,36 % trainierbaren Parametern, Linear Probing 96,03 ± 0,12 % bei 0,02 %
-gleichauf; volles Fine-Tuning 95,39 %, schlechteste Methode ResNet-50 94,22 %). Ausformuliert in
-`paper/ms1/sec/0_abstract.tex`.
+Problem (adapting large pretrained models is expensive) → approach (linear probing, LoRA with
+different ranks/layers, full fine-tuning, two CNNs; 25 dog breeds; 3 seeds) → result
+(LoRA r=8 96.21 ± 0.24 % with 0.36 % trainable parameters, linear probing 96.03 ± 0.12 % with 0.02 %
+on a par; full fine-tuning 95.39 %, worst method ResNet-50 94.22 %). Written out in
+`paper/ms1/sec/0_abstract.tex` (in German).
 
-### 1 Einleitung
-- Motivation: große vortrainierte ViTs (Vorlesung 03); volles Fine-Tuning teuer, Linear Probing evtl. zu
-  schwach für feinkörnige Klassen; LoRA als Mittelweg.
-- Feinkörnige Aufgabe: nur eine Tierart (Hinweis des Dozenten), Rassen sehen sich ähnlich.
-- Hypothesen A1–A4 (`docs/CONTEXT.md`, Abschnitt 3).
-- **Konkrete Beiträge:** (1) Vergleich Linear Probing / LoRA / volles Fine-Tuning / CNN bei gleichem
-  Protokoll, (2) LoRA-Ablation (Rang, Ziel-Layer), (3) Kosten-Nutzen-Analyse (Accuracy vs. trainierbare
-  Parameter, Trainingszeit), (4) Datenqualitäts-Analyse, (5) dokumentierter Code.
+### 1 Introduction
+- Motivation: large pretrained ViTs (lecture 03); full fine-tuning is expensive, linear probing possibly too
+  weak for fine-grained classes; LoRA as a middle ground.
+- Fine-grained task: only one animal species (note of the lecturer), breeds look similar.
+- Hypotheses A1–A4 (`docs/CONTEXT.md`, section 3).
+- **Concrete contributions:** (1) comparison of linear probing / LoRA / full fine-tuning / CNN under the same
+  protocol, (2) LoRA ablation (rank, target layers), (3) cost-benefit analysis (accuracy vs. trainable
+  parameters, training time), (4) data quality analysis, (5) documented code.
 
-### 2 Stand der Forschung (mind. 5 Quellen, nur relevante, Konferenz/Journal prüfen)
+### 2 Related work (at least 5 references, only relevant ones, check conference/journal)
 - ViT (Dosovitskiy 2021), ResNet (He 2016), ConvNeXt (Liu 2022)
-- Transfer Learning: Kornblith 2019 (Linear vs. Fine-Tuning, u. a. auf Pets), Kumar 2022, AugReg (Steiner 2022)
+- Transfer learning: Kornblith 2019 (linear vs. fine-tuning, among others on Pets), Kumar 2022, AugReg (Steiner 2022)
 - LoRA (Hu 2022)
-- Art der Bilder: Oxford-IIIT Pet (Parkhi 2012), Stanford Dogs (Khosla 2011)
-- Augmentierung: RandAugment (Cubuk 2020), Random Erasing (Zhong 2020)
+- Type of images: Oxford-IIIT Pet (Parkhi 2012), Stanford Dogs (Khosla 2011)
+- Augmentation: RandAugment (Cubuk 2020), Random Erasing (Zhong 2020)
 
-### 3 Methode
-3.1 **Datensatz:** 25 Hunderassen, Splits, Begründung (eine Art, Hunde wegen doppelter Datenmenge,
-25 > 5–10 Klassen wegen ausreichend Bildern pro Klasse). Datenqualität aus `results/data_quality/`:
-Bilder je Rasse, Farbmodi, Bildgrößen, Duplikate, Anteil des Hundes am Bild. Augmentierung.
-**Abb. 1:** `results/data_quality/examples.png`.
-3.2 **Modelle und Training:** ViT-B/16, ResNet-50, ConvNeXt-T; AdamW, wd 0.05, Cosine + Warmup,
-10 Epochen, 224 px, 3 Seeds, Early Stopping und Auswahl auf Validation.
-3.3 **Anpassungsmethoden:** Linear Probing; LoRA mit Formel `h = Wx + (alpha/r) B A x`, B = 0 zu Beginn,
-Ränge 4/8/16, Query/Value vs. alle Linear-Layer, Mergen nach dem Training; volles Fine-Tuning.
-Lernraten je Methode begründen.
+### 3 Method
+3.1 **Dataset:** 25 dog breeds, splits, justification (one species, dogs because of twice the amount of data,
+25 > 5–10 classes because of enough images per class). Data quality from `results/data_quality/`:
+images per breed, colour modes, image sizes, duplicates, share of the dog in the image. Augmentation.
+**Fig. 1:** `results/data_quality/examples.png`.
+3.2 **Models and training:** ViT-B/16, ResNet-50, ConvNeXt-T; AdamW, wd 0.05, cosine + warmup,
+10 epochs, 224 px, 3 seeds, early stopping and selection on validation.
+3.3 **Adaptation methods:** linear probing; LoRA with formula `h = Wx + (alpha/r) B A x`, B = 0 at the start,
+ranks 4/8/16, query/value vs. all linear layers, merging after training; full fine-tuning.
+Justify the learning rates per method.
 
-### 4 Ergebnisse
-- **Tab. 1:** alle Methoden: Acc, Macro-F1, trainierbare Parameter (absolut und %), Trainingszeit
-  (aus `results/ms1/tables.tex`)
-- **Abb. 2:** `efficiency.png`: Accuracy vs. trainierbare Parameter
-- **Tab. 2:** LoRA-Varianten (Rang, Ziel-Layer)
-- **Tab. 3:** Augmentierung none / light / strong
-- **Abb. 3:** `validation_curves.png` (Konvergenz)
-- Fehleranalyse: `per_breed_f1.png`, häufigste Verwechslungen
+### 4 Results
+- **Tab. 1:** all methods: acc, macro-F1, trainable parameters (absolute and %), training time
+  (from `results/ms1/tables.tex`)
+- **Fig. 2:** `efficiency.png`: accuracy vs. trainable parameters
+- **Tab. 2:** LoRA variants (rank, target layers)
+- **Tab. 3:** augmentation none / light / strong
+- **Fig. 3:** `validation_curves.png` (convergence)
+- Error analysis: `per_breed_f1.png`, most frequent confusions
 
-### 5 Diskussion (dem Professor besonders wichtig)
-- Welche Methode ist die beste, welche die schlechteste, und **warum**?
-- Lohnt sich LoRA gegenüber Linear Probing? Was bringt ein höherer Rang? (A1–A3)
-- ViT vs. CNN (A4): Unterschied größer als Seed-Streuung?
-- Auf welchen Daten würde eine andere Methode gewinnen (Datenmenge, Ähnlichkeit zu ImageNet, Vorlesung 02/03)?
-- Augmentierung: hilft sie bei ca. 2 250 Bildern? „Zu viel" Augmentierung (Vorlesung 02)?
-- Fehleranalyse: welche Rassen werden verwechselt und warum (Aussehen, Datenqualität)?
-- Limitationen: ein Datensatz, Lernraten nicht für jede Methode optimiert, 3 Seeds.
-- Schluss: Ausblick auf die folgenden Stationen.
+### 5 Discussion (particularly important to the professor)
+- Which method is the best, which the worst, and **why**?
+- Is LoRA worth it compared with linear probing? What does a higher rank add? (A1–A3)
+- ViT vs. CNN (A4): is the difference larger than the spread across seeds?
+- On which data would a different method win (amount of data, similarity to ImageNet, lectures 02/03)?
+- Augmentation: does it help with about 2,250 images? "Too much" augmentation (lecture 02)?
+- Error analysis: which breeds are confused and why (appearance, data quality)?
+- Limitations: one dataset, learning rates not optimised for every method, 3 seeds.
+- Conclusion: outlook on the following stations.
 
-### Referenzen und Anhang (zählen nicht zu den 6 Seiten)
-Alle Quellen inkl. Datensatz; Anhang z. B. Hyperparameter-Tabelle, Datenqualitäts-Tabelle je Rasse.
+### References and appendix (do not count towards the 6 pages)
+All references incl. the dataset; appendix e.g. hyperparameter table, data quality table per breed.
 
 ---
 
-## Checkliste vor Abgabe
+## Checklist before submission
 
-- [ ] `make station1` vollständig gelaufen, `results/ms1/REPORT.md` und `results/data_quality/README.md` vorhanden
-- [ ] Aufbau und Seitenzahl nach Folie 16, max. 6 Seiten im CVPR-Template (ohne Referenzen, Anhang)
-- [ ] mind. 5 wissenschaftliche Quellen, nur relevante, Konferenz/Journal geprüft, Datensatz als Referenz
-- [ ] Linear Probing, LoRA (mehrere Parameter) und CNN enthalten und verglichen
-- [ ] alle Zahlen als Mittelwert ± Std über 3 Seeds, Auswahl nur auf Validation (im Text erwähnt)
-- [ ] Diskussion beantwortet „Was bedeutet das?" und „Warum ist A besser als B?"
-- [ ] jede Abbildung mit Achsenbeschriftung und Bildunterschrift
-- [ ] **Quellcode dokumentiert** (sonst keine Punkte)
-- [ ] keine Modelle und keine Bilder im Repo / in ILIAS
-- [ ] Git-Tag `ms1` gesetzt, Link im Paper
+- [ ] `make station1` ran completely, `results/ms1/REPORT.md` and `results/data_quality/README.md` exist
+- [ ] structure and page count according to slide 16, at most 6 pages in the CVPR template (without references, appendix)
+- [ ] at least 5 scientific references, only relevant ones, conference/journal checked, dataset as a reference
+- [ ] linear probing, LoRA (several parameters) and CNN included and compared
+- [ ] all numbers as mean ± std over 3 seeds, selection only on validation (mentioned in the text)
+- [ ] the discussion answers "What does this mean?" and "Why is A better than B?"
+- [ ] every figure with axis labels and caption
+- [ ] **source code documented** (otherwise no points)
+- [ ] no models and no images in the repo / in ILIAS
+- [ ] git tag `ms1` set, link in the paper

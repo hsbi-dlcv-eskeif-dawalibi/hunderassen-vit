@@ -45,11 +45,11 @@ def test_paired_stats_without_common_seeds_is_none():
 def test_compare_independent():
     big = {"mean": 0.02, "se": 0.002, "n": 3}
     small = {"mean": 0.005, "se": 0.002, "n": 3}
-    assert compare_independent(big, small) == "ja"
-    assert compare_independent(small, big) == "nein, umgekehrt"
+    assert compare_independent(big, small) == "yes"
+    assert compare_independent(small, big) == "no, the reverse"
     noisy = {"mean": 0.006, "se": 0.01, "n": 3}
-    assert compare_independent(noisy, small).startswith("nicht unterscheidbar")
-    assert "unbekannt" in compare_independent({"mean": 0.01, "se": math.nan, "n": 1}, small)
+    assert compare_independent(noisy, small).startswith("indistinguishable")
+    assert "unknown" in compare_independent({"mean": 0.01, "se": math.nan, "n": 1}, small)
 
 
 # ------------------------------------------------------------------ run classification
@@ -91,7 +91,7 @@ def test_confusion_rows_pool_other_classes_and_normalise():
     true = ["pit", "pit", "pit", "pit", "staff"]
     pred = ["pit", "staff", "staff", "beagle", "staff"]
     rows = confusion_rows(true, pred, ["pit", "staff", "boxer"])
-    assert rows["pit"] == {"pit": 0.25, "staff": 0.5, "boxer": 0.0, "andere": 0.25}
+    assert rows["pit"] == {"pit": 0.25, "staff": 0.5, "boxer": 0.0, "other": 0.25}
     assert rows["staff"]["staff"] == 1.0
     assert set(rows["boxer"].values()) == {0.0}  # class without images
 

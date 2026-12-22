@@ -153,7 +153,7 @@ def delta_text(d: dict | None, scale: float = 100) -> str:
         return "-"
     sign = "+" if d["mean"] >= 0 else "−"
     spread = "" if is_missing(d["std"]) else f" ± {d['std'] * scale:.2f}"
-    verdict = "" if d["n"] < 2 else (" (> 2·SE)" if d["significant"] else " (im Rauschen)")
+    verdict = "" if d["n"] < 2 else (" (> 2·SE)" if d["significant"] else " (within the noise)")
     return f"{sign}{abs(d['mean']) * scale:.2f}{spread} pp, n={d['n']}{verdict}"
 
 

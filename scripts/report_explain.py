@@ -23,40 +23,40 @@ METHOD_NAMES = {
     "gradcam": "Grad-CAM",
     "rollout": "Attention Rollout",
     "occlusion": "Occlusion",
-    "random": "zufällig (Referenz)",
+    "random": "random (reference)",
 }
 SOURCES = [
-    "Selvaraju et al., Grad-CAM, ICCV 2017; Implementierung: Gildenblat et al., pytorch-grad-cam "
+    "Selvaraju et al., Grad-CAM, ICCV 2017; implementation: Gildenblat et al., pytorch-grad-cam "
     "(github.com/jacobgil/pytorch-grad-cam)",
     "Zeiler & Fergus, Visualizing and Understanding Convolutional Networks, ECCV 2014 (Occlusion); "
-    "Implementierung: Kokhlikyan et al., Captum, 2020 (captum.ai)",
-    "Abnar & Zuidema, Quantifying Attention Flow in Transformers, ACL 2020 (Attention Rollout, eigener Code)",
-    "Prabhushankar et al., Contrastive Explanations in Neural Networks, ICIP 2020 (Idee der kontrastiven Karte)",
-    "Petsiuk et al., RISE, BMVC 2018 (Deletion-Metrik)",
-    "Chefer et al., Transformer Interpretability Beyond Attention Visualization, CVPR 2021 (Grenzen von Grad-CAM "
-    "bei ViTs)",
-    "Parkhi et al., Cats and Dogs, CVPR 2012 (Oxford-IIIT Pet mit Kopf-Boxen)",
+    "implementation: Kokhlikyan et al., Captum, 2020 (captum.ai)",
+    "Abnar & Zuidema, Quantifying Attention Flow in Transformers, ACL 2020 (Attention Rollout, own code)",
+    "Prabhushankar et al., Contrastive Explanations in Neural Networks, ICIP 2020 (idea of the contrastive map)",
+    "Petsiuk et al., RISE, BMVC 2018 (deletion metric)",
+    "Chefer et al., Transformer Interpretability Beyond Attention Visualization, CVPR 2021 (limits of Grad-CAM "
+    "for ViTs)",
+    "Parkhi et al., Cats and Dogs, CVPR 2012 (Oxford-IIIT Pet with head boxes)",
 ]
 
 
 def section_contrastive(out: Path, findings: list[str]) -> list[str]:
     """1. Contrastive maps (why A and not B?): lists the figures written by ``scripts/explain.py``."""
     figs = sorted(out.glob("contrastive_*.png"))
-    lines = ["", "## 1. Warum A und nicht B? Kontrastive Karten", ""]
+    lines = ["", "## 1. Why A and not B? Contrastive maps", ""]
     lines += [
-        "Für die häufigsten Verwechslungen aus Station 1 zeigt jede Zeile ein Testbild der Rasse A: Grad-CAM "
-        "für A, Grad-CAM für B und die **kontrastive Karte** mit dem Ziel `logit_A − logit_B`. Rot sind die "
-        "Bildteile, die für A *und gegen* B sprechen. Die letzte Spalte (Occlusion) ist eine unabhängige "
-        "Kontrolle ohne Gradienten.",
+        "For the most frequent confusions from station 1, every row shows a test image of breed A: Grad-CAM "
+        "for A, Grad-CAM for B and the **contrastive map** with the target `logit_A − logit_B`. Red marks the "
+        "image parts that speak for A *and against* B. The last column (occlusion) is an independent "
+        "check without gradients.",
         "",
         *[f"- `{f.name}`" for f in figs],
     ]
     if figs:
         findings.append(
-            "- **Kontrastive Karten:** In den Abbildungen beschreiben, *welche* Bildteile A von B trennen (Kopfform, "
-            "Schnauze, Ohren, Fell, Körperbau). Oxford-IIIT Pet hat keine Annotationen für Ohren oder Augen; diese "
-            "Zuordnung ist eure qualitative Beobachtung und sollte an mehreren Beispielen belegt werden. Stimmen "
-            "Grad-CAM und Occlusion überein, ist die Aussage belastbarer."
+            "- **Contrastive maps:** describe in the figures *which* image parts separate A from B (head shape, "
+            "snout, ears, coat, build). Oxford-IIIT Pet has no annotations for ears or eyes; this "
+            "assignment is your qualitative observation and should be supported by several examples. If "
+            "Grad-CAM and occlusion agree, the statement is more reliable."
         )
     return lines
 
@@ -69,7 +69,7 @@ def section_faithfulness(out: Path, findings: list[str], areas: dict) -> list[st
     import numpy as np
     import pandas as pd
 
-    lines = ["", "## 2. Stimmt die Erklärung? Deletion-Test", ""]
+    lines = ["", "## 2. Is the explanation correct? Deletion test", ""]
     faith = out / "faithfulness.csv"
     if faith.exists():
         f = pd.read_csv(faith)
@@ -93,12 +93,12 @@ def section_faithfulness(out: Path, findings: list[str], areas: dict) -> list[st
                 ]
             )
         lines += [
-            "Die als wichtig markierten 16×16-Patches werden zuerst grau übermalt. Fällt die Wahrscheinlichkeit "
-            "der richtigen Klasse schneller als beim zufälligen Löschen, zeigt die Methode wirklich, worauf das "
-            "Modell sich stützt. **Kleinere Fläche = treuere Erklärung.**",
+            "The 16×16 patches marked as important are painted grey first. If the probability of the correct "
+            "class falls faster than with random deletion, the method really shows what the model relies on. "
+            "**Smaller area = more faithful explanation.**",
             "",
         ]
-        lines += md_table(["Modell", "Methode", "p (0 % gelöscht)", "p (10 %)", "p (30 %)", "Fläche ↓", "Bilder"], rows)
+        lines += md_table(["Model", "Method", "p (0 % deleted)", "p (10 %)", "p (30 %)", "Area ↓", "Images"], rows)
         import matplotlib
 
         matplotlib.use("Agg")
@@ -125,27 +125,26 @@ def section_faithfulness(out: Path, findings: list[str], areas: dict) -> list[st
                 best = min(cand, key=cand.get)
                 gain = 100 * (1 - cand[best] / rand)
                 findings.append(
-                    f"- **Treue ({model}):** {METHOD_NAMES[best]} ist am treuesten (Fläche {cand[best]:.3f} gegenüber "
-                    f"{rand:.3f} beim zufälligen Löschen, {gain:.0f} % kleiner)"
+                    f"- **Faithfulness ({model}):** {METHOD_NAMES[best]} is the most faithful (area {cand[best]:.3f} "
+                    f"compared with {rand:.3f} for random deletion, {gain:.0f} % smaller)"
                     + (
-                        ". Alle Methoden liegen unter der Zufallsreferenz: Die markierten Regionen tragen mehr zur "
-                        "Entscheidung bei als zufällige. Je größer der Abstand, desto eher darf man die Karte deuten."
+                        ". All methods lie below the random reference: the marked regions contribute more to the "
+                        "decision than random ones. The larger the gap, the more the map may be interpreted."
                         if all(a < rand for a in cand.values())
-                        else "; mindestens eine Methode ist nicht besser als Zufall und sollte nicht interpretiert "
-                        "werden."
+                        else "; at least one method is not better than chance and should not be interpreted."
                     )
                 )
             rnd = f[(f.model == model) & (f.method == "random")].sort_values("removed")
             if len(rnd) and rnd.probability.iloc[0] - rnd.probability.iloc[-1] > 0.15:
                 findings.append(
-                    f"- **Achtung ({model}):** Schon zufälliges Übermalen senkt die Sicherheit stark "
-                    f"({100 * rnd.probability.iloc[0]:.0f} % → {100 * rnd.probability.iloc[-1]:.0f} %). Das Modell "
-                    "reagiert also allgemein empfindlich auf graue Flächen (vgl. Variante „nur Hund auf Grau“ in "
-                    "Station 3). Die Flächen dieses Modells deshalb nur untereinander vergleichen, nicht mit anderen "
-                    "Modellen."
+                    f"- **Caution ({model}):** random painting alone already lowers the confidence strongly "
+                    f"({100 * rnd.probability.iloc[0]:.0f} % → {100 * rnd.probability.iloc[-1]:.0f} %). The model "
+                    'is therefore generally sensitive to grey areas (cf. the variant "dog only on grey" in '
+                    "station 3). So only compare the areas of this model with each other, not with other "
+                    "models."
                 )
     else:
-        lines += ["(fehlt: `make explain`)"]
+        lines += ["(missing: `make explain`)"]
     return lines
 
 
@@ -153,15 +152,15 @@ def section_head_focus(out: Path, findings: list[str], areas: dict) -> list[str]
     """3. Saliency on head, rest of the dog and background, relative to the area of each region."""
     import pandas as pd
 
-    lines = ["", "## 3. Kopf, Körper oder Hintergrund?", ""]
+    lines = ["", "## 3. Head, body or background?", ""]
     head = out / "head_focus.csv"
     if head.exists():
         h = pd.read_csv(head)
         lines += [
-            "Anteil der Saliency in der annotierten **Kopf-Box**, auf dem **übrigen Hund** (Maske ohne Kopf) und im "
-            "**Hintergrund**, jeweils geteilt durch den Flächenanteil der Region: 1 = proportional zur Fläche, "
-            "> 1 = das Modell schaut bevorzugt dorthin. Validierungssplit (nur dort gibt es Kopf-Boxen; diese "
-            "Bilder wurden nicht zum Training benutzt).",
+            "Share of the saliency in the annotated **head box**, on the **rest of the dog** (mask without head) and "
+            "in the **background**, each divided by the region's share of the area: 1 = proportional to the area, "
+            "> 1 = the model preferentially looks there. Validation split (only it has head boxes; these "
+            "images were not used for training).",
             "",
         ]
         piv = h.pivot_table(index=["model", "method"], columns="region", values="focus_mean", sort=False)
@@ -178,8 +177,8 @@ def section_head_focus(out: Path, findings: list[str], areas: dict) -> list[str]
             for m, meth in piv.index
             if meth != "random"
         ]
-        lines += md_table(["Modell", "Methode", "Kopf", "übriger Hund", "Hintergrund", "Bilder"], rows)
-        lines += ["", "Beispiele: `head_examples.png` (weiße Box = annotierter Kopf)."]
+        lines += md_table(["Model", "Method", "Head", "Rest of dog", "Background", "Images"], rows)
+        lines += ["", "Examples: `head_examples.png` (white box = annotated head)."]
         # per model the method that passed the deletion test best (fallback: occlusion, model-agnostic)
         best = {}
         for m in dict.fromkeys(piv.index.get_level_values("model")):
@@ -190,26 +189,26 @@ def section_head_focus(out: Path, findings: list[str], areas: dict) -> list[str]
             ranked = sorted(heads.items(), key=lambda kv: -kv[1])
             spread = ranked[0][1] / max(ranked[-1][1], 1e-9)
             findings.append(
-                "- **Kopf:** Mit der jeweils treuesten Methode (Abschnitt 2) liegt die Saliency am Kopf bei "
+                "- **Head:** with the most faithful method of each model (section 2), the saliency on the head is "
                 + ", ".join(f"{m} {v:.1f}× ({METHOD_NAMES[best[m]]})" for m, v in ranked)
-                + " über dem Flächenanteil. "
+                + " above its share of the area. "
                 + (
-                    "Alle Modelle stützen sich also ähnlich stark auf den Kopf. "
+                    "All models therefore rely on the head to a similar degree. "
                     if spread < 1.5
-                    else f"{ranked[0][0]} konzentriert sich deutlich stärker auf den Kopf als {ranked[-1][0]}. "
+                    else f"{ranked[0][0]} concentrates clearly more on the head than {ranked[-1][0]}. "
                 )
-                + "Rassen unterscheiden sich vor allem am Kopf (Schnauze, Ohren, Augenpartie); das ist dieselbe "
-                "Region, die auch ein Mensch nutzt. Der Hintergrund liegt unter 1, passend zu den Hintergrund-Tests "
-                "in Station 3."
+                + "Breeds differ mainly at the head (snout, ears, eye region); this is the same "
+                "region a human uses too. The background is below 1, in line with the background tests "
+                "in station 3."
             )
             for m in heads:
                 if (m, "gradcam") in piv.index and (m, "occlusion") in piv.index:
                     gc, oc = piv.loc[(m, "gradcam"), "head"], piv.loc[(m, "occlusion"), "head"]
                     if max(gc, oc) / max(min(gc, oc), 1e-9) > 2:
                         findings.append(
-                            f"- **Methoden widersprechen sich ({m}):** Kopf-Fokus mit Grad-CAM {gc:.1f}×, mit "
-                            f"Occlusion {oc:.1f}×. Grad-CAM ist bei ViTs bekannt unzuverlässig (Chefer et al., CVPR "
-                            "2021); hier zählt die Methode, die im Deletion-Test besser abschneidet."
+                            f"- **Methods contradict each other ({m}):** head focus with Grad-CAM {gc:.1f}×, with "
+                            f"occlusion {oc:.1f}×. Grad-CAM is known to be unreliable for ViTs (Chefer et al., CVPR "
+                            "2021); here the method that does better in the deletion test counts."
                         )
     return lines
 
@@ -222,32 +221,32 @@ def section_agreement(out: Path, findings: list[str]) -> list[str]:
     agree = out / "agreement.csv"
     if agree.exists():
         a = pd.read_csv(agree)
-        lines += ["", "## 4. Schauen ViT und CNN auf dasselbe?", ""]
+        lines += ["", "## 4. Do ViT and CNN look at the same thing?", ""]
         lines += [
-            "Überlappung (IoU) der jeweils wichtigsten 20 % des Bildes (Grad-CAM) zwischen zwei Modellen, "
-            "Validierungssplit. Zum Vergleich: zwei zufällige Karten überlappen bei 20 % Fläche im Mittel mit "
-            "IoU ≈ 0.11.",
+            "Overlap (IoU) of the most important 20 % of the image (Grad-CAM) between two models, "
+            "validation split. For comparison: two random maps with 20 % area overlap with "
+            "IoU ≈ 0.11 on average.",
             "",
         ]
         lines += md_table(
-            ["Modell A", "Modell B", "IoU der Top-20 %", "Bilder"],
+            ["Model A", "Model B", "IoU of top 20 %", "Images"],
             [[r.model_a, r.model_b, f"{r.iou_top20:.2f}", r.n] for r in a.itertuples()],
         )
         if len(a):
             lo = a.sort_values("iou_top20").iloc[0]
             random_iou = 0.2 * 0.2 / (1 - 0.8 * 0.8)  # two independent 20 % masks
             verdict = (
-                "kaum mehr als zwei zufällige Karten"
+                "hardly more than two random maps"
                 if lo.iou_top20 < 1.5 * random_iou
-                else "mehr als zufällig, aber weit entfernt von deckungsgleich"
+                else "more than random, but far from congruent"
             )
             findings.append(
-                f"- **Übereinstimmung:** {lo.model_a} und {lo.model_b} überlappen nur zu IoU {lo.iou_top20:.2f} "
-                f"({verdict}, Zufall ≈ {random_iou:.2f}). Gleiche Accuracy heißt also nicht, dass die Modelle "
-                "dieselben Bildteile nutzen; passt zur Leitfrage „Was sehen Vision Transformer?“. Einschränkung: "
-                "Die Übereinstimmung beruht auf Grad-CAM, das beim ViT im Deletion-Test am schwächsten "
-                "abschneidet; außerdem sind die Karten unterschiedlich fein (ViT 14×14 Patches, CNNs 7×7). Dass die "
-                "beiden CNNs untereinander stärker übereinstimmen als mit dem ViT, ist das robustere Ergebnis."
+                f"- **Agreement:** {lo.model_a} and {lo.model_b} overlap with only IoU {lo.iou_top20:.2f} "
+                f"({verdict}, chance ≈ {random_iou:.2f}). Equal accuracy therefore does not mean that the models "
+                'use the same image parts; this fits the guiding question "What do vision transformers see?". '
+                "Limitation: the agreement is based on Grad-CAM, which does worst for the ViT in the deletion "
+                "test; moreover the maps differ in resolution (ViT 14×14 patches, CNNs 7×7). That the "
+                "two CNNs agree more with each other than with the ViT is the more robust result."
             )
     return lines
 
@@ -261,14 +260,14 @@ def main() -> None:
     findings: list[str] = []
     areas: dict = {}  # (model, method) -> deletion area, used to pick the most faithful method per model
     lines = [
-        "# Warum diese Rasse und nicht die andere? Erklärungsmethoden",
+        "# Why this breed and not the other? Explanation methods",
         "",
-        "Automatisch erzeugt von `scripts/report_explain.py` (`make explain`). Modelle: Teacher von Station 2 "
-        "(bester ViT und bestes CNN nach Validation) und das zweite CNN, jeweils Seed 1.",
+        "Generated automatically by `scripts/report_explain.py` (`make explain`). Models: the teachers of station 2 "
+        "(best ViT and best CNN by validation) and the second CNN, seed 1 each.",
         "",
-        "> **Vorlesungsbezug:** Attention und Attention-Visualisierung (Vorlesung 03), „Was lernt das Modell "
-        "wirklich?“ und „hohe Accuracy beweist nicht, dass das Richtige gelernt wurde“ (Vorlesung 04). Die "
-        "Kopf-Analyse nutzt die Annotationen des Datensatzes, die Deletion-Kurve prüft, ob eine Erklärung stimmt.",
+        '> **Lecture reference:** attention and attention visualisation (lecture 03), "What does the model '
+        'really learn?" and "high accuracy does not prove that the right thing was learned" (lecture 04). The '
+        "head analysis uses the annotations of the dataset, the deletion curve checks whether an explanation holds.",
     ]
     lines += section_contrastive(out, findings)
     lines += section_faithfulness(out, findings, areas)
@@ -277,16 +276,16 @@ def main() -> None:
 
     lines += [
         "",
-        "## 5. Befunde (Material für die Diskussion)",
+        "## 5. Findings (material for the discussion)",
         "",
-        "Aus den Zahlen abgeleitet; Formulierung und Gewichtung sind eure Aufgabe.",
+        "Derived from the numbers; wording and weighting are your job.",
         "",
         *findings,
     ]
-    lines += ["", "## Quellen (im Paper zitieren)", "", *[f"- {s}" for s in SOURCES]]
+    lines += ["", "## Sources (cite in the paper)", "", *[f"- {s}" for s in SOURCES]]
     lines += [
         "",
-        "## Dateien",
+        "## Files",
         "",
         "- `contrastive_*.png`, `head_examples.png`, `deletion_curves.png`",
         "- `faithfulness.csv`, `head_focus.csv`, `agreement.csv`, `runs.json`",

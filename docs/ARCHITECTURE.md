@@ -1,17 +1,17 @@
-# Architektur
+# Architecture
 
-Wie das Repository aufgebaut ist, wie die Daten durch die Pipeline fließen und wo man was ändert.
-Setup und Config-Schema stehen in [`TECHNICAL.md`](TECHNICAL.md), der fachliche Hintergrund in
+How the repository is structured, how the data flows through the pipeline and where to change what.
+Setup and config schema are in [`TECHNICAL.md`](TECHNICAL.md), the subject background in
 [`CONTEXT.md`](CONTEXT.md).
 
-## 1. Überblick
+## 1. Overview
 
 <p align="center">
-  <img src="assets/hunderassen-vit-training-pipeline.png" alt="Von der Config zum Paper: configs, train.py, run_experiment, runs, Berichte, results und paper" width="100%">
+  <img src="assets/hunderassen-vit-training-pipeline.png" alt="From the config to the paper: configs, train.py, run_experiment, runs, reports, results and paper" width="100%">
 </p>
 
 <details>
-<summary>Diagrammquelle (Mermaid)</summary>
+<summary>Diagram source (Mermaid)</summary>
 
 ```mermaid
 flowchart LR
@@ -21,45 +21,45 @@ flowchart LR
     D --> E[scripts/report_*.py]
     D --> F[scripts/evaluate_*.py<br/>explain.py, why_analysis.py]
     F --> D
-    E --> G[(results/<br/>REPORT.md, Abbildungen, tables.tex)]
+    E --> G[(results/<br/>REPORT.md, figures, tables.tex)]
     G --> H[paper/ms1<br/>make paper]
 ```
 
 </details>
 
-- **Eine Pipeline für alle Modelle.** ViT, ResNet und ConvNeXt laufen über
-  `AutoModelForImageClassification` und denselben Hugging-Face-`Trainer`, mit identischem Protokoll.
-- **Läufe sind die Schnittstelle.** Jeder Trainingslauf schreibt einen Ordner `runs/<name>_s<seed>/`.
-  Alle Auswertungen lesen nur diese Ordner, nie interne Zustände.
-- **Reports erzeugen Zahlen und Text.** `scripts/report_*.py` schreiben `results/<station>/REPORT.md`
-  mit Tabellen, Abbildungen, geprüften Hypothesen und Befunden. Jeder Abschnitt des Reports ist eine eigene
-  Funktion (`section_*` bzw. `check_*`), gemeinsame Hilfen liegen in `report_tools`. Das Paper bindet
-  `results/` ein.
-- **`make` orchestriert alles** und überspringt fertige Läufe (`scripts/train_if_missing.sh`), damit
-  abgebrochene GPU-Sitzungen einfach neu gestartet werden können.
+- **One pipeline for all models.** ViT, ResNet and ConvNeXt run through
+  `AutoModelForImageClassification` and the same Hugging Face `Trainer`, with an identical protocol.
+- **Runs are the interface.** Every training run writes a folder `runs/<name>_s<seed>/`.
+  All evaluations read only these folders, never internal state.
+- **Reports produce numbers and text.** `scripts/report_*.py` write `results/<station>/REPORT.md`
+  with tables, figures, tested hypotheses and findings. Every section of a report is its own
+  function (`section_*` or `check_*`), shared helpers live in `report_tools`. The paper includes
+  `results/`.
+- **`make` orchestrates everything** and skips finished runs (`scripts/train_if_missing.sh`), so that
+  interrupted GPU sessions can simply be restarted.
 
-## 2. Verzeichnisse
+## 2. Directories
 
-| Ordner | Inhalt | Git |
+| Folder | Content | Git |
 |---|---|---|
-| `src/animal_vit/` | Python-Paket: Daten, Modelle, Training, Analysen | ✅ |
-| `scripts/` | Kommandozeilen-Werkzeuge (Training, Auswertung, Reports, Setup) | ✅ |
-| `configs/` | ein YAML pro Experiment: `ms1/`, `why/`, `extra/`, `debug.yaml` | ✅ |
-| `tests/` | pytest, CPU, ohne Downloads (Mini-ViT aus `conftest.py`) | ✅ |
-| `results/` | Reports, Abbildungen, Tabellen je Station + `summary.md` | ✅ (Bilder über LFS) |
-| `paper/ms1` | Paper im CVPR-2026-Template (LaTeX, Deutsch) | ✅ |
-| `docs/` | Kontext, Technik, Architektur, Anforderungen, Gliederungen, RunPod | ✅ |
-| `data/` | Oxford-IIIT Pet (Download per `make data`) | ❌ |
-| `runs/` | Trainingsläufe inkl. Gewichte | ❌ |
+| `src/animal_vit/` | Python package: data, models, training, analyses | ✅ |
+| `scripts/` | command-line tools (training, evaluation, reports, setup) | ✅ |
+| `configs/` | one YAML per experiment: `ms1/`, `why/`, `extra/`, `debug.yaml` | ✅ |
+| `tests/` | pytest, CPU, without downloads (mini ViT from `conftest.py`) | ✅ |
+| `results/` | reports, figures, tables per station + `summary.md` | ✅ (images via LFS) |
+| `paper/ms1` | paper in the CVPR 2026 template (LaTeX, German) | ✅ |
+| `docs/` | context, technical docs, architecture, requirements, outlines, RunPod | ✅ |
+| `data/` | Oxford-IIIT Pet (download via `make data`) | ❌ |
+| `runs/` | training runs including weights | ❌ |
 
-## 3. Paket `animal_vit`
+## 3. Package `animal_vit`
 
 <p align="center">
-  <img src="assets/hunderassen-vit-modules.png" alt="Modul-Abhaengigkeiten im Paket animal_vit" width="100%">
+  <img src="assets/hunderassen-vit-modules.png" alt="Module dependencies in the package animal_vit" width="100%">
 </p>
 
 <details>
-<summary>Diagrammquelle (Mermaid)</summary>
+<summary>Diagram source (Mermaid)</summary>
 
 ```mermaid
 flowchart TB
@@ -83,49 +83,49 @@ flowchart TB
 
 </details>
 
-| Modul | Aufgabe | Station |
+| Module | Task | Station |
 |---|---|---|
-| `paths.py` | alle Pfade (Repo, Daten, Läufe, Ergebnisse), Umgebungsvariablen | alle |
-| `config.py` | Dataclasses `model`, `modifications`, `distillation`, `data`, `training`; YAML + `--set` | alle |
-| `data.py` | Oxford-IIIT Pet (25 Hunderassen, Masken), stratifizierter Split, Transforms, `collate_fn` | alle |
-| `models.py` | Hugging-Face-Klassifikatoren laden, `model_family`, `set_trainable` | alle |
-| `lora.py` | LoRA-Adapter einsetzen und nach dem Training einrechnen | 1 |
-| `training.py` | `ExperimentTrainer` (Cross Entropy, optional Distillation vom Teacher), `run_experiment`, `load_run` | 1, 2 |
-| `distillation_analysis.py` | Auswertung je Bild: gepaarte Differenzen (2-SE-Regel), übernommene Teacher-Fehler, Fehler auf den Bully-Rassen, Verwechslungen | 2 |
-| `clip_zeroshot.py` | Bild-Text-Merkmale (CLIP) für die Fast-Duplikat-Suche und Few-Shot-Kurven | why |
-| `variants.py` | Testbild-Varianten: nur Hund, nur Hintergrund, fremder Hintergrund, Graustufen, Patch-Shuffle | 3 |
-| `efficiency.py` | Parameter, GFLOPs, Latenz (Batch 1 und 32) | 1, 2 |
-| `why.py` | ImageNet-Abgleich der Rassen, Nachbarsuche für Fast-Duplikate, eingefrorene Merkmale | why |
-| `explain.py` | Grad-CAM (pytorch-grad-cam), Occlusion (Captum), kontrastive Karten, Kopf-Fokus, Deletion-Test | explain |
-| `saliency.py` | Attention Rollout, Grad-CAM, Foreground Focus | explain |
-| `metrics.py` | Accuracy, Macro-F1, Cross Entropy, ECE | alle |
-| `reporting.py` | ausführliches Protokoll je Lauf (README, Lernkurven, Vorhersagen) | alle |
-| `report_tools.py` | gepaarte Differenzen (`paired_delta`), Tabellen, Abbildungen, Dezimalkomma | Reports |
-| `readme_figures.py` | Ergebnisgrafiken des README im Hausstil (`make readme-figures` -> `docs/assets/`), getrennt von den Paper-Abbildungen | 1 |
-| `data_quality.py` | Datenqualität (Balance, Farbmodi, Größen, Duplikate, Anteil des Hundes) | 1 |
-| `components.py`, `attention.py`, `style_transfer.py` | optionale Analysen (`configs/extra`, `make analysis`) | – |
+| `paths.py` | all paths (repo, data, runs, results), environment variables | all |
+| `config.py` | dataclasses `model`, `modifications`, `distillation`, `data`, `training`; YAML + `--set` | all |
+| `data.py` | Oxford-IIIT Pet (25 dog breeds, masks), stratified split, transforms, `collate_fn` | all |
+| `models.py` | load Hugging Face classifiers, `model_family`, `set_trainable` | all |
+| `lora.py` | insert LoRA adapters and merge them after training | 1 |
+| `training.py` | `ExperimentTrainer` (cross entropy, optional distillation from the teacher), `run_experiment`, `load_run` | 1, 2 |
+| `distillation_analysis.py` | per-image evaluation: paired differences (2 SE rule), inherited teacher errors, errors on the bully breeds, confusions | 2 |
+| `clip_zeroshot.py` | image-text features (CLIP) for the near-duplicate search and few-shot curves | why |
+| `variants.py` | test image variants: dog only, background only, foreign background, grayscale, patch shuffle | 3 |
+| `efficiency.py` | parameters, GFLOPs, latency (batch 1 and 32) | 1, 2 |
+| `why.py` | matching the breeds with ImageNet, neighbour search for near duplicates, frozen features | why |
+| `explain.py` | Grad-CAM (pytorch-grad-cam), occlusion (Captum), contrastive maps, head focus, deletion test | explain |
+| `saliency.py` | attention rollout, Grad-CAM, foreground focus | explain |
+| `metrics.py` | accuracy, macro-F1, cross entropy, ECE | all |
+| `reporting.py` | detailed log per run (README, learning curves, predictions) | all |
+| `report_tools.py` | paired differences (`paired_delta`), tables, figures, decimal comma | reports |
+| `readme_figures.py` | result charts of the README in the house style (`make readme-figures` -> `docs/assets/`), separate from the paper figures | 1 |
+| `data_quality.py` | data quality (balance, colour modes, sizes, duplicates, share of the dog) | 1 |
+| `components.py`, `attention.py`, `style_transfer.py` | optional analyses (`configs/extra`, `make analysis`) | – |
 
-## 4. Ablauf (Meilensteine 1 und 2)
+## 4. Pipeline (milestones 1 and 2)
 
 <p align="center">
-  <img src="assets/hunderassen-vit-make-stations.png" alt="Die Make-Schritte von Station 1 und Station 2 im Detail" width="100%">
+  <img src="assets/hunderassen-vit-make-stations.png" alt="The make steps of station 1 and station 2 in detail" width="100%">
 </p>
 
 <details>
-<summary>Diagrammquelle (Mermaid)</summary>
+<summary>Diagram source (Mermaid)</summary>
 
 ```mermaid
 flowchart LR
     subgraph S1[Station 1: Adaptation]
-        a1[ms1: ViT Linear Probing, LoRA r4/8/16/all,<br/>volles Fine-Tuning, ResNet-50, ConvNeXt-T x 3 Seeds]
-        a2[ms1-cnn-lr: CNN-Lernrate auf Validation]
+        a1[ms1: ViT linear probing, LoRA r4/8/16/all,<br/>full fine-tuning, ResNet-50, ConvNeXt-T x 3 seeds]
+        a2[ms1-cnn-lr: CNN learning rate on validation]
         a3[report-ms1]
     end
-    a1 --> B[best-models: bester ViT und bestes CNN<br/>nach Validation]
-    a1 --> W[why: ohne Pretraining, ImageNet-Köpfe,<br/>Fast-Duplikate, Few-Shot, Rest-Fehler]
-    B --> X[explain: Grad-CAM, Occlusion,<br/>kontrastive Karten, Kopf-Fokus]
+    a1 --> B[best-models: best ViT and best CNN<br/>by validation]
+    a1 --> W[why: without pretraining, ImageNet heads,<br/>near duplicates, few-shot, remaining error]
+    B --> X[explain: Grad-CAM, occlusion,<br/>contrastive maps, head focus]
     subgraph S2[Station 2: Compression]
-        c1[ms2: DeiT-Ti und DeiT-S ohne / mit ViT-Teacher x 3 Seeds]
+        c1[ms2: DeiT-Ti and DeiT-S without / with ViT teacher x 3 seeds]
         c2[ms2-cnn-teacher, ms2-kd-sweep alpha x T, ms2-data 25/50 %]
         c3[ms2-benchmark, report-ms2, paper-ms2]
     end
@@ -137,37 +137,37 @@ flowchart LR
 
 </details>
 
-`scripts/select_teacher.py` wählt das beste Modell **nur nach Validation-Accuracy** (Gleichstand →
-kleinerer Validation-Loss) und schreibt `results/ms1/best_models.json`; `explain`, `why` und Station 2
-(Teacher) nutzen es. In Station 2 lernt Student-Seed *k* vom Teacher-Lauf mit Seed *k*; alle Vergleiche
-mit und ohne Distillation sind deshalb nach Seed gepaart.
+`scripts/select_teacher.py` chooses the best model **by validation accuracy only** (tie →
+smaller validation loss) and writes `results/ms1/best_models.json`; `explain`, `why` and station 2
+(teacher) use it. In station 2, student seed *k* learns from the teacher run with seed *k*; all comparisons
+with and without distillation are therefore paired by seed.
 
-## 5. Ein Lauf im Detail
+## 5. One run in detail
 
-1. `scripts/train.py configs/ms1/vit_b16_lora_r4.yaml --set training.seed=2` lädt die YAML in
-   `ExperimentConfig` (Tippfehler in Schlüsseln führen zu einem Fehler).
-2. `run_experiment` baut Datensätze (`data.build_datasets`), Modell (`models` + `lora`/`components`),
-   optional den Teacher (`load_run`) und den `ExperimentTrainer`.
-3. Training mit Early Stopping; der beste Checkpoint wird **auf Validation** gewählt.
-4. Einmalige Auswertung auf `test`: `metrics.json`, `predictions.csv`, `classification_report.csv`,
-   Confusion Matrix, Lernkurven, `README.md` des Laufs; LoRA wird vor dem Speichern eingerechnet.
-5. Spätere Analysen (`evaluate_variants`, `benchmark`, `explain`) laden den Lauf mit `load_run` und
-   ergänzen Dateien im selben Ordner (`variants.csv`, `efficiency.json`).
+1. `scripts/train.py configs/ms1/vit_b16_lora_r4.yaml --set training.seed=2` loads the YAML into
+   `ExperimentConfig` (typos in keys lead to an error).
+2. `run_experiment` builds the datasets (`data.build_datasets`), the model (`models` + `lora`/`components`),
+   optionally the teacher (`load_run`) and the `ExperimentTrainer`.
+3. Training with early stopping; the best checkpoint is chosen **on validation**.
+4. A single evaluation on `test`: `metrics.json`, `predictions.csv`, `classification_report.csv`,
+   confusion matrix, learning curves, `README.md` of the run; LoRA is merged before saving.
+5. Later analyses (`evaluate_variants`, `benchmark`, `explain`) load the run with `load_run` and
+   add files to the same folder (`variants.csv`, `efficiency.json`).
 
-## 6. Wo ändere ich was?
+## 6. Where do I change what?
 
-| Ich möchte … | Datei |
+| I want … | File |
 |---|---|
-| ein neues Experiment | neue YAML in `configs/`, Ziel im `Makefile` |
-| ein anderes Modell | `model.checkpoint` in der YAML (jeder HF-Bildklassifikator) |
-| eine neue Anpassungsmethode | `src/animal_vit/` (wie `lora.py`) + Feld in `config.py` + Test |
-| eine neue Auswertung pro Lauf | Skript in `scripts/`, liest `runs/<name>/` über `load_run` |
-| eine neue Aussage im Report | passende `section_*`/`check_*`-Funktion in `scripts/report_*.py` (ein Abschnitt = eine Funktion), Signifikanz über `report_tools.paired_delta` |
-| Text oder Zahlen im Paper | `paper/ms*/sec/*.tex`; Tabellen kommen aus `results/ms*/tables.tex` |
+| a new experiment | new YAML in `configs/`, target in the `Makefile` |
+| a different model | `model.checkpoint` in the YAML (any HF image classifier) |
+| a new adaptation method | `src/animal_vit/` (like `lora.py`) + field in `config.py` + test |
+| a new evaluation per run | script in `scripts/`, reads `runs/<name>/` via `load_run` |
+| a new statement in the report | the matching `section_*`/`check_*` function in `scripts/report_*.py` (one section = one function), significance via `report_tools.paired_delta` |
+| text or numbers in the paper | `paper/ms*/sec/*.tex` (in German); tables come from `results/ms*/tables.tex` |
 
-## 7. Qualität
+## 7. Quality
 
-- `make test`: 83 Tests auf der CPU, inklusive End-to-End-Lauf mit Mini-ViT und Ordner-Datensatz.
-- `make lint`: `ruff` (Stil, Importe, Bugbear), Zeilenlänge 120.
-- GitHub Actions (`.github/workflows/ci.yml`) führt beides bei jedem Push aus.
-- `make smoke`: die komplette Pipeline auf einer Mini-Teilmenge in Minuten.
+- `make test`: 83 tests on the CPU, including an end-to-end run with a mini ViT and a folder dataset.
+- `make lint`: `ruff` (style, imports, bugbear), line length 120.
+- GitHub Actions (`.github/workflows/ci.yml`) runs both on every push.
+- `make smoke`: the complete pipeline on a tiny subset in minutes.

@@ -237,15 +237,15 @@ def latex_rows(summary) -> str:
 def section_methods(main_methods, best_group: str) -> list[str]:
     """1. Main table of the adaptation methods, ranking and gaps to the best ViT relative to the seed spread."""
     lines = [
-        "# Station 1 - Ergebnisbericht",
+        "# Station 1 - Results report",
         "",
-        "Automatisch erzeugt von `scripts/report_ms1.py`. Alle Werte: Testsplit, Mittelwert ± Standardabweichung",
-        "über die Seeds. Auswahl des besten Checkpoints und der besten Methode nur auf Validation.",
+        "Generated automatically by `scripts/report_ms1.py`. All values: test split, mean ± standard deviation",
+        "over the seeds. Selection of the best checkpoint and the best method on validation only.",
         "",
-        "## 1. Anpassungsmethoden (Kern von Station 1)",
+        "## 1. Adaptation methods (core of station 1)",
         "",
-        "| Methode | Seeds | Test-Acc (%) | Macro-F1 (%) | Val-Acc (%) | Trainierbare Parameter "
-        "| Trainingszeit (min) | Beste Epoche | ECE |",
+        "| Method | Seeds | Test acc (%) | Macro-F1 (%) | Val acc (%) | Trainable parameters "
+        "| Training time (min) | Best epoch | ECE |",
         "|---|---|---|---|---|---|---|---|---|",
     ]
     for _, r in main_methods.iterrows():
@@ -257,16 +257,16 @@ def section_methods(main_methods, best_group: str) -> list[str]:
     best, worst = ranked.iloc[0], ranked.iloc[-1]
     lines += [
         "",
-        "**Rangfolge nach Test-Accuracy:** " + " > ".join(ranked["label"]),
+        "**Ranking by test accuracy:** " + " > ".join(ranked["label"]),
         "",
-        f"- Beste Methode: **{best['label']}** ({pm(best, 'accuracy')} %), schlechteste: **{worst['label']}** "
+        f"- Best method: **{best['label']}** ({pm(best, 'accuracy')} %), worst: **{worst['label']}** "
         f"({pm(worst, 'accuracy')} %).",
-        f"- Auf Validation beste Methode (für Station 2 als Teacher): **{label_of(best_group)}**.",
+        f"- Best method on validation (teacher for station 2): **{label_of(best_group)}**.",
     ]
     vit = main_methods[main_methods.index.str.startswith("ms1_vit")]
     if len(vit) > 1:
         lines.append(
-            "- Abstände zur besten ViT-Methode im Vergleich zur Seed-Streuung (nur größere Abstände interpretieren):"
+            "- Gaps to the best ViT method compared with the spread across seeds (only interpret larger gaps):"
         )
         top = vit.sort_values("accuracy_mean").iloc[-1]
         for _, r in vit.iterrows():
@@ -277,10 +277,10 @@ def section_methods(main_methods, best_group: str) -> list[str]:
                 *(x if x == x else 0 for x in (top["accuracy_std"], r["accuracy_std"]))  # NaN with 1 seed
             )
             if min(top["n_seeds"], r["n_seeds"]) < 2:
-                verdict = "nur 1 Seed, Streuung unbekannt (mit SEEDS='1 2 3' wiederholen)"
+                verdict = "only 1 seed, spread unknown (repeat with SEEDS='1 2 3')"
             else:
-                verdict = "größer als die Streuung" if gap > 2 * spread else "innerhalb der Streuung"
-            lines.append(f"  - {r['label']}: −{gap:.2f} Pp. (Streuung ±{spread:.2f}) → {verdict}")
+                verdict = "larger than the spread" if gap > 2 * spread else "within the spread"
+            lines.append(f"  - {r['label']}: −{gap:.2f} pp (spread ±{spread:.2f}) → {verdict}")
     return lines
 
 
@@ -291,9 +291,9 @@ def section_lora(main_methods, df) -> list[str]:
     if len(lora):
         lines += [
             "",
-            "## 2. LoRA mit unterschiedlichen Parametern",
+            "## 2. LoRA with different parameters",
             "",
-            "| Variante | Rang | alpha | Ziel-Layer | Test-Acc (%) | Trainierbar |",
+            "| Variant | Rank | alpha | Target layers | Test acc (%) | Trainable |",
             "|---|---|---|---|---|---|",
         ]
         for g, r in lora.iterrows():
@@ -311,9 +311,9 @@ def section_augmentation(main_methods, aug_methods) -> list[str]:
     if len(aug_methods):
         lines += [
             "",
-            "## 3. Augmentierung",
+            "## 3. Augmentation",
             "",
-            "| Lauf | Test-Acc (%) | Macro-F1 (%) | Val-Acc (%) |",
+            "| Run | Test acc (%) | Macro-F1 (%) | Val acc (%) |",
             "|---|---|---|---|",
         ]
         # The main run of the same method uses the default preset "light".
@@ -333,29 +333,27 @@ def section_cost(main_methods) -> list[str]:
     """4. Inference cost (only if ``make ms1-benchmark`` wrote ``efficiency.json``)."""
     lines: list[str] = []
     if "gflops_mean" in main_methods.columns:
-        lines += ["", "## 4. Kosten zur Inferenz", "", "| Methode | GFLOPs | Latenz (ms, Batch 1) |", "|---|---|---|"]
+        lines += ["", "## 4. Inference cost", "", "| Method | GFLOPs | Latency (ms, batch 1) |", "|---|---|---|"]
         for _, r in main_methods.iterrows():
             lines.append(f"| {r['label']} | {pm(r, 'gflops', 1, 2)} | {pm(r, 'latency_ms', 1, 1)} |")
-        lines.append("\nLoRA wird nach dem Training in die Gewichte gemergt: gleiche Inferenzkosten wie der Basis-ViT.")
+        lines.append("\nLoRA is merged into the weights after training: same inference cost as the base ViT.")
     return lines
 
 
 def section_errors(best_group: str, f1, conf) -> list[str]:
     """5. Hardest and easiest breeds and the most frequent confusions of the best method."""
     lines: list[str] = []
-    lines += ["", f"## 5. Fehleranalyse: {label_of(best_group)}", ""]
+    lines += ["", f"## 5. Error analysis: {label_of(best_group)}", ""]
     if f1 is not None:
-        lines.append("Schwierigste Rassen (F1): " + ", ".join(f"{k} {100 * v:.1f} %" for k, v in f1.head(5).items()))
+        lines.append("Hardest breeds (F1): " + ", ".join(f"{k} {100 * v:.1f} %" for k, v in f1.head(5).items()))
         lines.append("")
-        lines.append(
-            "Leichteste Rassen (F1): " + ", ".join(f"{k} {100 * v:.1f} %" for k, v in f1.tail(5)[::-1].items())
-        )
+        lines.append("Easiest breeds (F1): " + ", ".join(f"{k} {100 * v:.1f} %" for k, v in f1.tail(5)[::-1].items()))
     if conf is not None and len(conf):
         lines += [
             "",
-            "Häufigste Verwechslungen (über alle Seeds):",
+            "Most frequent confusions (over all seeds):",
             "",
-            "| Wahr | Vorhergesagt | Anzahl |",
+            "| True | Predicted | Count |",
             "|---|---|---|",
         ]
         lines += [f"| {r['true']} | {r['predicted']} | {r['count']} |" for _, r in conf.iterrows()]
@@ -427,14 +425,14 @@ def main() -> None:
     lines += interpretation(main_methods, aug_methods, conf)
     lines += [
         "",
-        "## 6. Dateien",
+        "## 6. Files",
         "",
-        "- `efficiency.png`: Accuracy vs. trainierbare Parameter (Kernabbildung)",
-        "- `validation_curves.png`: Lernkurven aller Methoden",
-        "- `per_breed_f1.png`, `confusions.csv`: Fehleranalyse",
-        "- `tables.tex`: Tabellenzeilen für `paper/ms1/sec/4_results.tex`",
-        "- `methods.csv`, `runs.csv`: alle Zahlen",
-        "- Datenqualität: `results/data_quality/README.md`; pro Lauf: `runs/<name>/README.md`",
+        "- `efficiency.png`: accuracy vs. trainable parameters (core figure)",
+        "- `validation_curves.png`: learning curves of all methods",
+        "- `per_breed_f1.png`, `confusions.csv`: error analysis",
+        "- `tables.tex`: table rows for `paper/ms1/sec/4_results.tex` (German, for the paper)",
+        "- `methods.csv`, `runs.csv`: all numbers",
+        "- Data quality: `results/data_quality/README.md`; per run: `runs/<name>/README.md`",
     ]
     (args.out / "REPORT.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines[:20]))
@@ -453,17 +451,17 @@ def interpretation(main_methods, aug_methods, conf) -> list[str]:
         ra, rb = main_methods.loc[a], main_methods.loc[b]
         gap = 100 * (ra["accuracy_mean"] - rb["accuracy_mean"])
         if min(ra["n_seeds"], rb["n_seeds"]) < 2:
-            return f"{gap:+.2f} pp (1 Seed, Streuung unbekannt)"
+            return f"{gap:+.2f} pp (1 seed, spread unknown)"
         spread = 100 * max(x if x == x else 0 for x in (ra["accuracy_std"], rb["accuracy_std"]))
-        verdict = "größer als die" if abs(gap) > 2 * spread else "innerhalb der"
-        return f"{gap:+.2f} pp ({verdict} Seed-Streuung)"
+        verdict = "larger than the" if abs(gap) > 2 * spread else "within the"
+        return f"{gap:+.2f} pp ({verdict} seed spread)"
 
     out = [
         "",
-        "## 5b. Befunde und Erklärungsansätze (Material für die Diskussion)",
+        "## 5b. Findings and possible explanations (material for the discussion)",
         "",
-        "Aus den Ergebnissen abgeleitet: Befund, möglicher Grund mit Quelle, was im Paper zu begründen ist. "
-        "Formulierung und Abwägung sind eure Aufgabe.",
+        "Derived from the results: finding, possible reason with source, what has to be argued in the paper. "
+        "Wording and weighing are your job.",
         "",
     ]
     lora = [g for g in main_methods.index if "lora" in g]
@@ -471,44 +469,45 @@ def interpretation(main_methods, aug_methods, conf) -> list[str]:
     head, full = "ms1_vit_b16_head", "ms1_vit_b16"
     if best_lora and head in main_methods.index:
         out.append(
-            f"- **LoRA vs. Linear Probing:** {main_methods.loc[best_lora, 'label']} gegenüber Linear Probing "
-            f"{gap_text(best_lora, head)}. Erklärungsansatz: Linear Probing kann nur die eingefrorenen "
-            "ImageNet-Merkmale neu gewichten; LoRA passt zusätzlich die Attention an und kann feine "
-            "Rassenunterschiede herausarbeiten (Hu et al. 2022). Ist der Abstand klein, sind die ImageNet-Merkmale "
-            "für Hunde schon gut (ImageNet enthält ca. 120 Hunderassen; vgl. Kornblith et al. 2019)."
+            f"- **LoRA vs. linear probing:** {main_methods.loc[best_lora, 'label']} compared with linear probing "
+            f"{gap_text(best_lora, head)}. Possible explanation: linear probing can only reweight the frozen "
+            "ImageNet features; LoRA additionally adapts the attention and can work out fine breed "
+            "differences (Hu et al. 2022). If the gap is small, the ImageNet features are already good "
+            "for dogs (ImageNet contains about 120 dog breeds; cf. Kornblith et al. 2019)."
         )
     if best_lora and full in main_methods.index:
         share = (
             100 * main_methods.loc[best_lora, "trainable_params_mean"] / main_methods.loc[full, "trainable_params_mean"]
         )
         out.append(
-            f"- **LoRA vs. volles Fine-Tuning:** {gap_text(best_lora, full)} bei {share:.2f} % der trainierbaren "
-            "Parameter. Erklärungsansatz: Die nötige Anpassung hat einen niedrigen Rang (Hu et al. 2022); volles "
-            "Fine-Tuning kann auf ca. 2 250 Bildern eher überanpassen. Lernkurven prüfen (validation_curves.png)."
+            f"- **LoRA vs. full fine-tuning:** {gap_text(best_lora, full)} with {share:.2f} % of the trainable "
+            "parameters. Possible explanation: the required adaptation has a low rank (Hu et al. 2022); full "
+            "fine-tuning is more likely to overfit on about 2,250 images. "
+            "Check the learning curves (validation_curves.png)."
         )
     ranks = [(int(re.search(r"lora_r(\d+)$", g).group(1)), g) for g in lora if re.search(r"lora_r\d+$", g)]
     if len(ranks) > 1:
         ranks.sort()
         trend = " → ".join(f"r={r}: {100 * acc(g):.1f} %" for r, g in ranks)
         out.append(
-            f"- **LoRA-Rang:** {trend}. Steigt die Accuracy kaum, reicht ein kleiner Rang (abnehmender Ertrag, "
-            "Hypothese A3); entscheidend ist dann, *welche* Layer angepasst werden."
+            f"- **LoRA rank:** {trend}. If the accuracy hardly rises, a small rank is enough (diminishing returns, "
+            "hypothesis A3); what matters then is *which* layers are adapted."
         )
     if "ms1_vit_b16_lora_r8_all" in main_methods.index and "ms1_vit_b16_lora_r8" in main_methods.index:
         out.append(
-            f"- **Ziel-Layer:** alle Linear-Layer vs. nur Query/Value (r = 8): "
-            f"{gap_text('ms1_vit_b16_lora_r8_all', 'ms1_vit_b16_lora_r8')}. Hu et al. (2022) passen nur Query/Value "
-            "an; mehr Layer geben mehr Freiheitsgrade, aber auch mehr Parameter."
+            f"- **Target layers:** all linear layers vs. query/value only (r = 8): "
+            f"{gap_text('ms1_vit_b16_lora_r8_all', 'ms1_vit_b16_lora_r8')}. Hu et al. (2022) adapt only "
+            "query/value; more layers give more degrees of freedom, but also more parameters."
         )
     vit = [g for g in main_methods.index if g.startswith("ms1_vit")]
     cnn = [g for g in main_methods.index if g in ("ms1_resnet50", "ms1_convnext_t")]
     if vit and cnn:
         bv, bc = max(vit, key=acc), max(cnn, key=acc)
         out.append(
-            f"- **ViT vs. CNN:** bester ViT ({main_methods.loc[bv, 'label']}) gegenüber bestem CNN "
-            f"({main_methods.loc[bc, 'label']}) {gap_text(bv, bc)}. Einordnen: unterschiedliches Pretraining "
-            "(ViT ImageNet-21k, CNNs ImageNet-1k), induktive Verzerrung der CNNs hilft bei wenig Daten "
-            "(Vorlesung 03), ConvNeXt übernimmt Designentscheidungen der Transformer (Liu et al. 2022)."
+            f"- **ViT vs. CNN:** best ViT ({main_methods.loc[bv, 'label']}) compared with best CNN "
+            f"({main_methods.loc[bc, 'label']}) {gap_text(bv, bc)}. For context: different pretraining "
+            "(ViT ImageNet-21k, CNNs ImageNet-1k), the inductive bias of CNNs helps with little data "
+            "(lecture 03), ConvNeXt adopts design decisions of transformers (Liu et al. 2022)."
         )
     if len(aug_methods):
         rows = {re.search(r"_aug_(none|strong)$", g).group(1): r["accuracy_mean"] for g, r in aug_methods.iterrows()}
@@ -527,34 +526,34 @@ def interpretation(main_methods, aug_methods, conf) -> list[str]:
                 reverse=True,
             )
             out.append(
-                "- **Augmentierung:** Reihenfolge "
+                "- **Augmentation:** order "
                 + " > ".join(f"{k} ({100 * v:.1f} %)" for k, v in order if v is not None)
-                + ". Erklärungsansatz: Augmentierung wirkt bei wenig Daten als Regularisierung (Vorlesung 01, "
-                "Steiner et al. 2022); zu starke Augmentierung verändert Rassemerkmale (Fellfarbe, Form) und "
-                "schadet (Vorlesung 02: „zu viel Augmentierung vermeiden“)."
+                + ". Possible explanation: with little data, augmentation acts as regularisation (lecture 01, "
+                "Steiner et al. 2022); too strong augmentation changes breed features (coat colour, shape) and "
+                'hurts (lecture 02: "avoid too much augmentation").'
             )
     for _, r in main_methods.iterrows():
         ece, epoch = r.get("ece_mean"), r.get("best_epoch_mean")
         if ece is not None and ece == ece and ece > 0.3:  # mean confidence far below accuracy
             out.append(
-                f"- **Achtung, {r['label']} ist schlecht kalibriert (ECE {ece:.2f}, beste Epoche {epoch:.1f}).** "
-                "Liegt die beste Epoche am Ende des Trainings und ist der Validation-Loss noch hoch "
-                "(`runs/<name>/history.json`), ist das Modell nicht konvergiert: Lernrate oder Epochenzahl passen "
-                "nicht zur Architektur (CNN-Kopf und BatchNorm brauchen meist eine höhere Lernrate als ein ViT). "
-                "Dann ist der Vergleich mit dem ViT unfair; Lernrate auf Validation nachjustieren "
-                "(`make ms1-cnn-lr`) oder als Limitation nennen."
+                f"- **Caution, {r['label']} is poorly calibrated (ECE {ece:.2f}, best epoch {epoch:.1f}).** "
+                "If the best epoch is at the end of training and the validation loss is still high "
+                "(`runs/<name>/history.json`), the model has not converged: learning rate or number of epochs do "
+                "not fit the architecture (CNN head and BatchNorm usually need a higher learning rate than a ViT). "
+                "The comparison with the ViT is then unfair; readjust the learning rate on validation "
+                "(`make ms1-cnn-lr`) or name it as a limitation."
             )
     if conf is not None and len(conf):
         top = conf.iloc[0]
         out.append(
-            f"- **Fehler:** häufigste Verwechslung {top['true']} → {top['predicted']} ({top['count']}×). "
-            "Mit Beispielbildern begründen: optisch ähnliche Rassen, Welpen, ungewöhnliche Perspektiven?"
+            f"- **Errors:** most frequent confusion {top['true']} → {top['predicted']} ({top['count']}×). "
+            "Justify with example images: visually similar breeds, puppies, unusual perspectives?"
         )
     out += [
         "",
-        "**Fragen, die die Diskussion beantworten sollte:** Welche Methode ist am besten und warum? Lohnt sich "
-        "LoRA gegenüber Linear Probing und vollem Fine-Tuning (Genauigkeit pro Parameter, Trainingszeit)? Sind die "
-        "Unterschiede größer als die Seed-Streuung? Auf welchen Daten würde eine andere Methode gewinnen?",
+        "**Questions the discussion should answer:** Which method is best and why? Is LoRA worth it compared "
+        "with linear probing and full fine-tuning (accuracy per parameter, training time)? Are the "
+        "differences larger than the spread across seeds? On which data would a different method win?",
     ]
     return out
 

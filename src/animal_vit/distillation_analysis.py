@@ -62,17 +62,17 @@ def compare_independent(a: Mapping, b: Mapping) -> str:
 
     Assumes the two gains are **independent** (no shared runs), so their standard errors add in
     quadrature. Gains that share runs, such as two teachers distilling into the same student, must be
-    compared directly with ``paired_stats`` on the two conditions instead. Returns ``"ja"``,
-    ``"nein, umgekehrt"`` or ``"nicht unterscheidbar (...)"`` (gap within two combined standard errors).
+    compared directly with ``paired_stats`` on the two conditions instead. Returns ``"yes"``,
+    ``"no, the reverse"`` or ``"indistinguishable (...)"`` (gap within two combined standard errors).
     """
     gap = a["mean"] - b["mean"]
     ses = [x.get("se", math.nan) for x in (a, b)]
     if min(a["n"], b["n"]) < 2 or any(math.isnan(s) for s in ses):
-        return ("ja" if gap > 0 else "nein") + " (Streuung unbekannt)"
+        return ("yes" if gap > 0 else "no") + " (spread unknown)"
     se = math.sqrt(sum(s**2 for s in ses))
     if se == 0 or abs(gap) <= 2 * se:
-        return f"nicht unterscheidbar (Differenz {100 * gap:+.2f} pp, im Rauschen)"
-    return "ja" if gap > 0 else "nein, umgekehrt"
+        return f"indistinguishable (difference {100 * gap:+.2f} pp, within the noise)"
+    return "yes" if gap > 0 else "no, the reverse"
 
 
 def repeated_teacher_errors(
@@ -106,7 +106,7 @@ def errors_inside_outside(true: Sequence[str], predicted: Sequence[str], group: 
 
 
 def confusion_rows(
-    true: Sequence[str], predicted: Sequence[str], group: Sequence[str], other: str = "andere"
+    true: Sequence[str], predicted: Sequence[str], group: Sequence[str], other: str = "other"
 ) -> dict[str, dict[str, float]]:
     """Row-normalised confusions for the classes in ``group``.
 

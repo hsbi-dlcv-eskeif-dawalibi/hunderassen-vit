@@ -44,4 +44,4 @@ def test_records_and_summary(tmp_path):
     assert len(summary["duplicates_across_splits"]) == 1
     assert summary["size"]["short_side_below_224"] == 1
     text = " ".join(findings(summary))
-    assert "Duplikate" in text and "RGB" in text
+    assert "duplicates" in text and "RGB" in text

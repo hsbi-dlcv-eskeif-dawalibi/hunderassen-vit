@@ -1,11 +1,11 @@
-# Station 1 - Ergebnisbericht
+# Station 1 - Results report
 
-Automatisch erzeugt von `scripts/report_ms1.py`. Alle Werte: Testsplit, Mittelwert ± Standardabweichung
-über die Seeds. Auswahl des besten Checkpoints und der besten Methode nur auf Validation.
+Generated automatically by `scripts/report_ms1.py`. All values: test split, mean ± standard deviation
+over the seeds. Selection of the best checkpoint and the best method on validation only.
 
-## 1. Anpassungsmethoden (Kern von Station 1)
+## 1. Adaptation methods (core of station 1)
 
-| Methode | Seeds | Test-Acc (%) | Macro-F1 (%) | Val-Acc (%) | Trainierbare Parameter | Trainingszeit (min) | Beste Epoche | ECE |
+| Method | Seeds | Test acc (%) | Macro-F1 (%) | Val acc (%) | Trainable parameters | Training time (min) | Best epoch | ECE |
 |---|---|---|---|---|---|---|---|---|
 | ViT linear probing | 3 | 96.03 ± 0.12 | 95.92 ± 0.13 | 97.07 ± 0.23 | 0.019 M (0.02 %) | 0.3 ± 0.1 | 3.7 ± 1.2 | 0.012 ± 0.005 |
 | ViT LoRA r=4 | 3 | 96.11 ± 0.21 | 96.00 ± 0.21 | 97.87 ± 0.83 | 0.167 M (0.19 %) | 0.5 ± 0.1 | 6.7 ± 2.1 | 0.011 ± 0.002 |
@@ -16,37 +16,37 @@ Automatisch erzeugt von `scripts/report_ms1.py`. Alle Werte: Testsplit, Mittelwe
 | ResNet-50 (CNN) | 3 | 94.22 ± 0.85 | 93.92 ± 0.99 | 97.47 ± 0.46 | 23.559 M (100.00 %) | 0.5 ± 0.1 | 5.0 ± 1.0 | 0.032 ± 0.011 |
 | ConvNeXt-T (CNN) | 3 | 94.78 ± 0.46 | 94.63 ± 0.46 | 97.47 ± 0.46 | 27.839 M (100.00 %) | 1.0 ± 0.1 | 6.0 ± 1.0 | 0.017 ± 0.003 |
 
-**Rangfolge nach Test-Accuracy:** ViT LoRA r=8 > ViT LoRA r=4 > ViT linear probing > ViT LoRA r=16 > ViT LoRA r=8 (all layers) > ViT full fine-tuning > ConvNeXt-T (CNN) > ResNet-50 (CNN)
+**Ranking by test accuracy:** ViT LoRA r=8 > ViT LoRA r=4 > ViT linear probing > ViT LoRA r=16 > ViT LoRA r=8 (all layers) > ViT full fine-tuning > ConvNeXt-T (CNN) > ResNet-50 (CNN)
 
-- Beste Methode: **ViT LoRA r=8** (96.21 ± 0.24 %), schlechteste: **ResNet-50 (CNN)** (94.22 ± 0.85 %).
-- Auf Validation beste Methode (für Station 2 als Teacher): **ViT LoRA r=4**.
-- Abstände zur besten ViT-Methode im Vergleich zur Seed-Streuung (nur größere Abstände interpretieren):
-  - ViT linear probing: −0.17 Pp. (Streuung ±0.24) → innerhalb der Streuung
-  - ViT LoRA r=4: −0.09 Pp. (Streuung ±0.24) → innerhalb der Streuung
-  - ViT LoRA r=16: −0.24 Pp. (Streuung ±0.24) → innerhalb der Streuung
-  - ViT LoRA r=8 (all layers): −0.39 Pp. (Streuung ±0.24) → innerhalb der Streuung
-  - ViT full fine-tuning: −0.82 Pp. (Streuung ±0.39) → größer als die Streuung
+- Best method: **ViT LoRA r=8** (96.21 ± 0.24 %), worst: **ResNet-50 (CNN)** (94.22 ± 0.85 %).
+- Best method on validation (teacher for station 2): **ViT LoRA r=4**.
+- Gaps to the best ViT method compared with the spread across seeds (only interpret larger gaps):
+  - ViT linear probing: −0.17 pp (spread ±0.24) → within the spread
+  - ViT LoRA r=4: −0.09 pp (spread ±0.24) → within the spread
+  - ViT LoRA r=16: −0.24 pp (spread ±0.24) → within the spread
+  - ViT LoRA r=8 (all layers): −0.39 pp (spread ±0.24) → within the spread
+  - ViT full fine-tuning: −0.82 pp (spread ±0.39) → larger than the spread
 
-## 2. LoRA mit unterschiedlichen Parametern
+## 2. LoRA with different parameters
 
-| Variante | Rang | alpha | Ziel-Layer | Test-Acc (%) | Trainierbar |
+| Variant | Rank | alpha | Target layers | Test acc (%) | Trainable |
 |---|---|---|---|---|---|
 | ViT LoRA r=4 | 4 | 8 | qv | 96.11 ± 0.21 | 0.167 M (0.19 %) |
 | ViT LoRA r=8 | 8 | 16 | qv | 96.21 ± 0.24 | 0.314 M (0.36 %) |
 | ViT LoRA r=16 | 16 | 32 | qv | 95.96 ± 0.15 | 0.609 M (0.70 %) |
 | ViT LoRA r=8 (all layers) | 8 | 16 | all | 95.82 ± 0.18 | 1.346 M (1.54 %) |
 
-## 3. Augmentierung
+## 3. Augmentation
 
-| Lauf | Test-Acc (%) | Macro-F1 (%) | Val-Acc (%) |
+| Run | Test acc (%) | Macro-F1 (%) | Val acc (%) |
 |---|---|---|---|
 | ViT LoRA r=8 [aug light] | 96.21 ± 0.24 | 96.12 ± 0.25 | 97.73 ± 0.83 |
 | ViT LoRA r=8 [aug none] | 95.99 ± 0.16 | 95.88 ± 0.18 | 97.07 ± 0.61 |
 | ViT LoRA r=8 [aug strong] | 95.91 ± 0.36 | 95.79 ± 0.36 | 96.80 ± 1.06 |
 
-## 4. Kosten zur Inferenz
+## 4. Inference cost
 
-| Methode | GFLOPs | Latenz (ms, Batch 1) |
+| Method | GFLOPs | Latency (ms, batch 1) |
 |---|---|---|
 | ViT linear probing | 35.13 ± 0.00 | 3.7 ± 0.0 |
 | ViT LoRA r=4 | 35.13 ± 0.00 | 3.4 ± 0.0 |
@@ -57,17 +57,17 @@ Automatisch erzeugt von `scripts/report_ms1.py`. Alle Werte: Testsplit, Mittelwe
 | ResNet-50 (CNN) | 8.17 ± 0.00 | 3.4 ± 0.0 |
 | ConvNeXt-T (CNN) | 8.91 ± 0.00 | 2.5 ± 0.0 |
 
-LoRA wird nach dem Training in die Gewichte gemergt: gleiche Inferenzkosten wie der Basis-ViT.
+LoRA is merged into the weights after training: same inference cost as the base ViT.
 
-## 5. Fehleranalyse: ViT LoRA r=4
+## 5. Error analysis: ViT LoRA r=4
 
-Schwierigste Rassen (F1): American Pit Bull Terrier 77.2 %, Staffordshire Bull Terrier 78.2 %, American Bulldog 88.7 %, Boxer 93.0 %, Miniature Pinscher 94.6 %
+Hardest breeds (F1): American Pit Bull Terrier 77.2 %, Staffordshire Bull Terrier 78.2 %, American Bulldog 88.7 %, Boxer 93.0 %, Miniature Pinscher 94.6 %
 
-Leichteste Rassen (F1): Scottish Terrier 100.0 %, Leonberger 99.8 %, English Setter 99.8 %, Newfoundland 99.7 %, Keeshond 99.3 %
+Easiest breeds (F1): Scottish Terrier 100.0 %, Leonberger 99.8 %, English Setter 99.8 %, Newfoundland 99.7 %, Keeshond 99.3 %
 
-Häufigste Verwechslungen (über alle Seeds):
+Most frequent confusions (over all seeds):
 
-| Wahr | Vorhergesagt | Anzahl |
+| True | Predicted | Count |
 |---|---|---|
 | American Pit Bull Terrier | Staffordshire Bull Terrier | 62 |
 | Staffordshire Bull Terrier | American Pit Bull Terrier | 27 |
@@ -80,25 +80,25 @@ Häufigste Verwechslungen (über alle Seeds):
 | Chihuahua | Miniature Pinscher | 10 |
 | American Bulldog | Boxer | 10 |
 
-## 5b. Befunde und Erklärungsansätze (Material für die Diskussion)
+## 5b. Findings and possible explanations (material for the discussion)
 
-Aus den Ergebnissen abgeleitet: Befund, möglicher Grund mit Quelle, was im Paper zu begründen ist. Formulierung und Abwägung sind eure Aufgabe.
+Derived from the results: finding, possible reason with source, what has to be argued in the paper. Wording and weighing are your job.
 
-- **LoRA vs. Linear Probing:** ViT LoRA r=8 gegenüber Linear Probing +0.17 pp (innerhalb der Seed-Streuung). Erklärungsansatz: Linear Probing kann nur die eingefrorenen ImageNet-Merkmale neu gewichten; LoRA passt zusätzlich die Attention an und kann feine Rassenunterschiede herausarbeiten (Hu et al. 2022). Ist der Abstand klein, sind die ImageNet-Merkmale für Hunde schon gut (ImageNet enthält ca. 120 Hunderassen; vgl. Kornblith et al. 2019).
-- **LoRA vs. volles Fine-Tuning:** +0.82 pp (größer als die Seed-Streuung) bei 0.37 % der trainierbaren Parameter. Erklärungsansatz: Die nötige Anpassung hat einen niedrigen Rang (Hu et al. 2022); volles Fine-Tuning kann auf ca. 2 250 Bildern eher überanpassen. Lernkurven prüfen (validation_curves.png).
-- **LoRA-Rang:** r=4: 96.1 % → r=8: 96.2 % → r=16: 96.0 %. Steigt die Accuracy kaum, reicht ein kleiner Rang (abnehmender Ertrag, Hypothese A3); entscheidend ist dann, *welche* Layer angepasst werden.
-- **Ziel-Layer:** alle Linear-Layer vs. nur Query/Value (r = 8): -0.39 pp (innerhalb der Seed-Streuung). Hu et al. (2022) passen nur Query/Value an; mehr Layer geben mehr Freiheitsgrade, aber auch mehr Parameter.
-- **ViT vs. CNN:** bester ViT (ViT LoRA r=8) gegenüber bestem CNN (ConvNeXt-T (CNN)) +1.42 pp (größer als die Seed-Streuung). Einordnen: unterschiedliches Pretraining (ViT ImageNet-21k, CNNs ImageNet-1k), induktive Verzerrung der CNNs hilft bei wenig Daten (Vorlesung 03), ConvNeXt übernimmt Designentscheidungen der Transformer (Liu et al. 2022).
-- **Augmentierung:** Reihenfolge light (96.2 %) > none (96.0 %) > strong (95.9 %). Erklärungsansatz: Augmentierung wirkt bei wenig Daten als Regularisierung (Vorlesung 01, Steiner et al. 2022); zu starke Augmentierung verändert Rassemerkmale (Fellfarbe, Form) und schadet (Vorlesung 02: „zu viel Augmentierung vermeiden“).
-- **Fehler:** häufigste Verwechslung American Pit Bull Terrier → Staffordshire Bull Terrier (62×). Mit Beispielbildern begründen: optisch ähnliche Rassen, Welpen, ungewöhnliche Perspektiven?
+- **LoRA vs. linear probing:** ViT LoRA r=8 compared with linear probing +0.17 pp (within the seed spread). Possible explanation: linear probing can only reweight the frozen ImageNet features; LoRA additionally adapts the attention and can work out fine breed differences (Hu et al. 2022). If the gap is small, the ImageNet features are already good for dogs (ImageNet contains about 120 dog breeds; cf. Kornblith et al. 2019).
+- **LoRA vs. full fine-tuning:** +0.82 pp (larger than the seed spread) with 0.37 % of the trainable parameters. Possible explanation: the required adaptation has a low rank (Hu et al. 2022); full fine-tuning is more likely to overfit on about 2,250 images. Check the learning curves (validation_curves.png).
+- **LoRA rank:** r=4: 96.1 % → r=8: 96.2 % → r=16: 96.0 %. If the accuracy hardly rises, a small rank is enough (diminishing returns, hypothesis A3); what matters then is *which* layers are adapted.
+- **Target layers:** all linear layers vs. query/value only (r = 8): -0.39 pp (within the seed spread). Hu et al. (2022) adapt only query/value; more layers give more degrees of freedom, but also more parameters.
+- **ViT vs. CNN:** best ViT (ViT LoRA r=8) compared with best CNN (ConvNeXt-T (CNN)) +1.42 pp (larger than the seed spread). For context: different pretraining (ViT ImageNet-21k, CNNs ImageNet-1k), the inductive bias of CNNs helps with little data (lecture 03), ConvNeXt adopts design decisions of transformers (Liu et al. 2022).
+- **Augmentation:** order light (96.2 %) > none (96.0 %) > strong (95.9 %). Possible explanation: with little data, augmentation acts as regularisation (lecture 01, Steiner et al. 2022); too strong augmentation changes breed features (coat colour, shape) and hurts (lecture 02: "avoid too much augmentation").
+- **Errors:** most frequent confusion American Pit Bull Terrier → Staffordshire Bull Terrier (62×). Justify with example images: visually similar breeds, puppies, unusual perspectives?
 
-**Fragen, die die Diskussion beantworten sollte:** Welche Methode ist am besten und warum? Lohnt sich LoRA gegenüber Linear Probing und vollem Fine-Tuning (Genauigkeit pro Parameter, Trainingszeit)? Sind die Unterschiede größer als die Seed-Streuung? Auf welchen Daten würde eine andere Methode gewinnen?
+**Questions the discussion should answer:** Which method is best and why? Is LoRA worth it compared with linear probing and full fine-tuning (accuracy per parameter, training time)? Are the differences larger than the spread across seeds? On which data would a different method win?
 
-## 6. Dateien
+## 6. Files
 
-- `efficiency.png`: Accuracy vs. trainierbare Parameter (Kernabbildung)
-- `validation_curves.png`: Lernkurven aller Methoden
-- `per_breed_f1.png`, `confusions.csv`: Fehleranalyse
-- `tables.tex`: Tabellenzeilen für `paper/ms1/sec/4_results.tex`
-- `methods.csv`, `runs.csv`: alle Zahlen
-- Datenqualität: `results/data_quality/README.md`; pro Lauf: `runs/<name>/README.md`
+- `efficiency.png`: accuracy vs. trainable parameters (core figure)
+- `validation_curves.png`: learning curves of all methods
+- `per_breed_f1.png`, `confusions.csv`: error analysis
+- `tables.tex`: table rows for `paper/ms1/sec/4_results.tex` (German, for the paper)
+- `methods.csv`, `runs.csv`: all numbers
+- Data quality: `results/data_quality/README.md`; per run: `runs/<name>/README.md`

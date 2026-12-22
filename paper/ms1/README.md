@@ -1,47 +1,49 @@
-# Paper Station 1 (CVPR 2026 Author Kit)
+# Paper station 1 (CVPR 2026 Author Kit)
 
-`cvpr.sty`, `ieeenat_fullname.bst` und `preamble.tex` sind unverändert aus dem Author Kit
+The paper itself (`main.tex`, `sec/*.tex`) is submitted coursework written in German; this note is in English.
+
+`cvpr.sty`, `ieeenat_fullname.bst` and `preamble.tex` are taken unchanged from the Author Kit
 [CVPR2026-v1(latex)](https://github.com/cvpr-org/author-kit/releases/tag/CVPR2026-v1(latex)),
-identisch mit der Version im Projektordner `author-kit-CVPR2026-v1-latex-`.
-`ieeenat_fullname_unsrt.bst` ist eine Kopie des Kit-Stils ohne Sortierung: Quellen werden in der
-Reihenfolge ihrer ersten Zitierung nummeriert.
+identical to the version in the project folder `author-kit-CVPR2026-v1-latex-`.
+`ieeenat_fullname_unsrt.bst` is a copy of the kit style without sorting: references are numbered in the
+order of their first citation.
 
 ```bash
-make paper          # -> paper/ms1/main.pdf (oder: cd paper/ms1 && latexmk -pdf main.tex)
+make paper          # -> paper/ms1/main.pdf (or: cd paper/ms1 && latexmk -pdf main.tex)
 ```
 
-## Aufbau (Folie 16, max. 6 Seiten ohne Referenzen und Anhang)
+## Structure (slide 16, at most 6 pages without references and appendix)
 
-| Datei | Abschnitt | Umfang |
+| File | Section | Length |
 |---|---|---|
-| `sec/0_abstract.tex` | Abstract | 100–150 Wörter |
-| `sec/1_intro.tex` | Einleitung mit konkreten Beiträgen | ½–¾ Seite |
-| `sec/2_related.tex` | Stand der Forschung, mind. 5 Quellen | ¾–1 Seite |
-| `sec/3_method.tex` | Methode: Datensatz, Modelle, Parameter | 1–1½ Seiten |
-| `sec/4_results.tex` | Ergebnisse | 1–1½ Seiten |
-| `sec/5_discussion.tex` | Diskussion | 1–1½ Seiten |
-| `main.bib` | Referenzen (zählen nicht) | |
-| `sec/X_appendix.tex` | Anhang im Supplementary-Format des Kits (zählt nicht) | |
+| `sec/0_abstract.tex` | abstract | 100–150 words |
+| `sec/1_intro.tex` | introduction with concrete contributions | ½–¾ page |
+| `sec/2_related.tex` | related work, at least 5 references | ¾–1 page |
+| `sec/3_method.tex` | method: dataset, models, parameters | 1–1½ pages |
+| `sec/4_results.tex` | results | 1–1½ pages |
+| `sec/5_discussion.tex` | discussion | 1–1½ pages |
+| `main.bib` | references (do not count) | |
+| `sec/X_appendix.tex` | appendix in the kit's supplementary format (does not count) | |
 
-## Ergebnisse automatisch einbinden
+## Including results automatically
 
-Nach `make station1` werden eingebunden, ohne dass man etwas kopieren muss:
-`results/ms1/tables.tex` (Zeilen der Methodentabelle), `results/ms1/efficiency.png`,
-`results/data_quality/examples.png` und `class_counts.png`. Fehlt eine Datei, steht dort ein rotes TODO.
-Weitere Abbildungen mit `\resultfigure{<Pfad unter results/>}{<Breite>}{<TODO-Text>}`.
-Alle Zahlen im Text kommen aus `results/ms1/REPORT.md`.
+After `make station1` the following are included without copying anything:
+`results/ms1/tables.tex` (rows of the method table), `results/ms1/efficiency.png`,
+`results/data_quality/examples.png` and `class_counts.png`. If a file is missing, a red TODO appears instead.
+Further figures with `\resultfigure{<path under results/>}{<width>}{<TODO text>}`.
+All numbers in the text come from `results/ms1/REPORT.md`.
 
-## Regeln aus dem Author Kit (`sec/2_formatting.tex`, `sec/1_intro.tex`)
+## Rules from the Author Kit (`sec/2_formatting.tex`, `sec/1_intro.tex`)
 
-- Tabellenunterschrift **über** der Tabelle, Abbildungsunterschrift **unter** der Abbildung.
-- Verweise mit `\cref{...}` (am Satzanfang `\Cref{...}`), Labels `sec:`, `tab:`, `fig:`, `eq:`.
-- Alle Gleichungen nummerieren (`equation` mit `\label`).
-- `\eg`, `\ie`, `\etal` statt „e.g.", „et al."; `\etal` nur ab drei Autoren.
-- Fußnoten möglichst vermeiden; Abbildungen mit `\centering` und Breite als Vielfaches von `\linewidth`.
-- Abbildungen auch in Graustufen lesbar: nicht nur Farbe, sondern Marker/Linienstil (die Plots von
-  `scripts/report_ms1.py` machen das).
-- Finale Fassung: `\usepackage{cvpr}` (ohne Lineal, ohne Seitenzahlen). Für Entwürfe mit Seitenzahlen
+- Table captions **above** the table, figure captions **below** the figure.
+- References with `\cref{...}` (at the start of a sentence `\Cref{...}`), labels `sec:`, `tab:`, `fig:`, `eq:`.
+- Number all equations (`equation` with `\label`).
+- `\eg`, `\ie`, `\etal` instead of "e.g.", "et al."; `\etal` only from three authors on.
+- Avoid footnotes where possible; figures with `\centering` and width as a multiple of `\linewidth`.
+- Figures must also be readable in grayscale: not only colour, but markers/line styles (the plots of
+  `scripts/report_ms1.py` do this).
+- Final version: `\usepackage{cvpr}` (no ruler, no page numbers). For drafts with page numbers use
   `\usepackage[pagenumbers]{cvpr}`.
-- `\TODO{...}` vor der Abgabe alle ersetzen; zur Kontrolle in `preamble.tex`
-  `\renewcommand{\TODO}[1]{}` aktivieren und prüfen, dass nichts fehlt.
-- Das Kit verlangt Englisch für CVPR; laut Dozent ist Deutsch oder Englisch erlaubt.
+- Replace every `\TODO{...}` before submission; to check, enable
+  `\renewcommand{\TODO}[1]{}` in `preamble.tex` and make sure nothing is missing.
+- The kit requires English for CVPR; according to the lecturer, German or English is allowed.

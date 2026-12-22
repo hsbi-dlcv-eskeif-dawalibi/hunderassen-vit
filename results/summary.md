@@ -1,4 +1,4 @@
-| Gruppe | Seeds | accuracy | f1_macro | ece | val_accuracy | trainable_m | train_min | acc_original | acc_foreground | acc_background | acc_mixed_random | acc_grayscale | acc_patch_shuffle_4 | acc_patch_shuffle_8 | params_m | gflops | latency_ms |
+| Group | Seeds | accuracy | f1_macro | ece | val_accuracy | trainable_m | train_min | acc_original | acc_foreground | acc_background | acc_mixed_random | acc_grayscale | acc_patch_shuffle_4 | acc_patch_shuffle_8 | params_m | gflops | latency_ms |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | ms1_convnext_t | 3 | 94.78 ± 0.46 | 94.63 ± 0.46 | 0.02 ± 0.00 | 97.47 ± 0.46 | 27.84 ± 0.00 | 0.98 ± 0.08 | 94.65 ± 0.00 | 94.25 ± 0.00 | 12.39 ± 0.00 | 93.97 ± 0.00 | 87.33 ± 0.00 | 87.89 ± 0.00 | 69.59 ± 0.00 | 27.84 ± 0.00 | 8.91 ± 0.00 | 2.50 ± 0.00 |
 | ms1_resnet50 | 3 | 94.22 ± 0.85 | 93.92 ± 0.99 | 0.03 ± 0.01 | 97.47 ± 0.46 | 23.56 ± 0.00 | 0.54 ± 0.07 | 93.28 ± 0.00 | 51.13 ± 0.00 | 4.51 ± 0.00 | 91.87 ± 0.00 | 87.77 ± 0.00 | 79.73 ± 0.00 | 28.80 ± 0.00 | 23.56 ± 0.00 | 8.17 ± 0.00 | 3.44 ± 0.00 |
