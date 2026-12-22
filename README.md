@@ -233,7 +233,7 @@ Abgebrochene Läufe einfach neu starten: Fertige Läufe werden übersprungen.
 
 ## 🐳 Docker
 
-Das Image enthält die CPU-Umgebung mit Code und Konfigurationen. Es wird ab Version v1.1.0 mit jeder Version
+Das Image enthält die CPU-Umgebung mit Code und Konfigurationen. Es wird ab Version v1.1.1 mit jeder Version
 veröffentlicht. Datensatz und Modellgewichte werden zur Laufzeit geladen; für GPU-Läufe gilt weiterhin `make setup`.
 
 ```bash
