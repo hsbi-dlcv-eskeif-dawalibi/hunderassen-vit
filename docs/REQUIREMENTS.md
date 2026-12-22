@@ -70,7 +70,7 @@ Legend: ✅ implemented · ⚠️ implemented, decision/justification needed in 
 | At most 2 people | ✅ | Wael Eskeif, Mohammad Tarek Dawalibi |
 | Attribute external sources | ✅ | sources in docstrings, `docs/CONTEXT.md` §10, `main.bib` |
 | Give references | ✅ | bibliographies of both papers, sources in the code and in `docs/` |
-| "No code from external sources, e.g. generative AI tools" | ⚠️ 👤 | Commits created with AI assistance are marked with `Co-Authored-By`. **Clarify with the lecturer before submission** whether and how this is permitted |
+| "No code from external sources, e.g. generative AI tools" | ⚠️ 👤 | AI assistance is disclosed in the appendix of both papers (`paper/ms1`, `paper/ms2`); individual commits are not marked. **Clarify with the lecturer before submission** whether and how this is permitted |
 
 ---
 
