@@ -57,24 +57,15 @@ GRID_SOURCE_SIZE = (1560, 858)
 GRID_COLUMNS = ((20, 257), (276, 514), (533, 770), (790, 1027), (1046, 1284), (1303, 1541))
 GRID_ROWS = (72, 335, 598)
 GRID_PANEL_HEIGHT = 237
-#: Breed of each of the six validation images, as named in ``paper/ms1/sec/5_discussion.tex``.
-GRID_BREEDS = (
-    "American\nBulldog",
-    "Havanese",
-    "Saint Bernard",
-    "American\nBulldog",
-    "English Cocker\nSpaniel",
-    "Newfoundland",
-)
 #: Rows from top to bottom (``results/explain/runs.json``): name, second line, accent colour.
 GRID_MODELS = (("ViT", "LoRA r=4", DARK_OLIVE), ("ConvNeXt-T", "CNN", BRASS), ("ResNet-50", "CNN", BRASS))
 #: Top left corner of the first panel in the output, and the gap between panels, in pixels.
-GRID_ORIGIN = (258, 250)
+GRID_ORIGIN = (258, 194)
 GRID_GAP = 10
 
 
 def plot_gradcam_grid(source: Path, out_path: Path) -> Path:
-    """Lay out the panels of the Grad-CAM figure of ``make explain`` with title, captions and legend.
+    """Lay out the panels of the Grad-CAM figure of ``make explain`` with title, row labels and legend.
 
     The raw maps and the trained models are not in the repository, so nothing is recomputed: every panel
     (photo, ``jet`` overlay and head box) is copied pixel by pixel from ``source`` without resampling.
@@ -104,25 +95,22 @@ def plot_gradcam_grid(source: Path, out_path: Path) -> Path:
     canvas = Image.new("RGB", (right + margin, bottom + 190), CREAM)
     draw = ImageDraw.Draw(canvas)
 
-    def text(xy, value: str, size: int, colour: str, font: str = body, anchor: str = "ls", width: float = 0):
+    def text(xy, value: str, size: int, colour: str, font: str = body, width: float = 0):
         """One line of text; the size shrinks until it fits ``width`` (fallback fonts are wider)."""
         face = ImageFont.truetype(font, size)
         while width and face.getlength(value) > width:
             size -= 1
             face = ImageFont.truetype(font, size)
-        draw.text(xy, value, font=face, fill=colour, anchor=anchor)
+        draw.text(xy, value, font=face, fill=colour, anchor="ls")
         return face.getlength(value)
 
-    text((margin, 88), "Worauf schauen die Modelle?", 68, DARK_OLIVE, serif)
-    subtitle = "Grad-CAM für die annotierte Rasse  ·  sechs Bilder aus dem Validierungssplit  ·  Modelle mit Seed 1"
+    text((margin, 88), "Where do the models look?", 68, DARK_OLIVE, serif)
+    subtitle = "Grad-CAM for the annotated breed  ·  six images from the validation split  ·  seed 1 models"
     text((margin, 134), subtitle, 27, MUTED, width=right - margin)
     draw.rectangle((margin, 158, margin + 96, 161), fill=BRASS)
 
-    for col, ((x0, x1), breed) in enumerate(zip(GRID_COLUMNS, GRID_BREEDS)):
+    for col, (x0, x1) in enumerate(GRID_COLUMNS):
         x = left + col * (cell + GRID_GAP)
-        lines = breed.split("\n")
-        for i, line in enumerate(reversed(lines)):
-            text((x + cell / 2, top - 16 - 28 * i), line, 24, INK, anchor="ms", width=cell)
         for row, y in enumerate(GRID_ROWS):
             panel = original.crop((x0, y, x1, y + GRID_PANEL_HEIGHT))
             canvas.paste(panel, (x, top + row * (GRID_PANEL_HEIGHT + GRID_GAP)))
@@ -136,22 +124,22 @@ def plot_gradcam_grid(source: Path, out_path: Path) -> Path:
 
     # Legend: the colour map of the overlay and the meaning of the white box.
     y = bottom + 34
-    x = left + text((left, y + 20), "Beitrag im Bild:  gering", 23, INK) + 16
+    x = left + text((left, y + 20), "Contribution within the image:  low", 23, INK) + 16
     ramp = matplotlib.colormaps["jet"](np.linspace(0, 1, 260))[:, :3]
     bar = Image.fromarray(np.tile((ramp * 255).astype(np.uint8), (24, 1, 1)))
     canvas.paste(bar, (int(x), y))
     x += bar.width + 16
-    x += text((x, y + 20), "hoch", 23, INK) + 64
+    x += text((x, y + 20), "high", 23, INK) + 64
     draw.rectangle((x, y - 4, x + 32, y + 28), fill=DARK_OLIVE)
     draw.rectangle((x + 6, y + 2, x + 26, y + 22), outline="white", width=2)
-    text((x + 46, y + 20), "annotierte Kopf-Box", 23, INK)
+    text((x + 46, y + 20), "annotated head box", 23, INK)
 
     draw.line((margin, bottom + 90, right, bottom + 90), fill=GRID, width=2)
     notes = (
-        "Die Farben sind je Bild skaliert und nicht zwischen Bildern vergleichbar. "
-        "Beim ViT war Grad-CAM im Deletion-Test die am wenigsten treue Methode.",
-        "Bilder: Oxford-IIIT Pet (Parkhi et al., CVPR 2012), CC BY-SA 4.0  ·  "
-        "skaliert, zugeschnitten und mit Grad-CAM-Karten überlagert",
+        "Colours are scaled per image and cannot be compared between images. "
+        "On the ViT, Grad-CAM was the least faithful method in the deletion test.",
+        "Images: Oxford-IIIT Pet (Parkhi et al., CVPR 2012), CC BY-SA 4.0  ·  "
+        "resized, cropped and overlaid with Grad-CAM maps",
     )
     for i, note in enumerate(notes):
         text((margin, bottom + 128 + 34 * i), note, 22, MUTED, width=right - margin)

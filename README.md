@@ -116,9 +116,9 @@ Testsplit (2 486 Bilder), Mittelwert ± Standardabweichung über 3 Seeds.
 <p align="center"><sub>Accuracy gegen trainierbare Parameter (log).</sub></p>
 
 <p align="center">
-  <img src="docs/assets/hunderassen-vit-gradcam.png" alt="Grad-CAM-Karten von ViT LoRA r=4, ConvNeXt-T und ResNet-50 für sechs Validierungsbilder mit annotierter Kopf-Box" width="100%">
+  <img src="docs/assets/hunderassen-vit-gradcam.png" alt="Grad-CAM maps of ViT LoRA r=4, ConvNeXt-T and ResNet-50 for six validation images with the annotated head box" width="100%">
 </p>
-<p align="center"><sub>Worauf die Modelle schauen (Grad-CAM): warme Farben = höherer Beitrag im jeweiligen Bild, weiße Box = annotierter Kopf. Bilder: <a href="https://www.robots.ox.ac.uk/~vgg/data/pets/">Oxford-IIIT Pet</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</sub></p>
+<p align="center"><sub>Where the models look (Grad-CAM): warm colours = higher contribution within that image, white box = annotated head. Images: <a href="https://www.robots.ox.ac.uk/~vgg/data/pets/">Oxford-IIIT Pet</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</sub></p>
 
 Details mit Tabellen, Abbildungen und geprüften Hypothesen: [Report Station 1](results/ms1/REPORT.md) ·
 [Warum > 90 %](results/why/REPORT.md) · [Erklärungen](results/explain/REPORT.md) ·
