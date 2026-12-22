@@ -21,26 +21,16 @@ from pathlib import Path
 
 import _bootstrap  # noqa: F401
 
-from animal_vit.paper_style import COLUMN
+from animal_vit.paper_style import COLUMN, METHOD_MARKERS
+from animal_vit.paper_style import METHOD_LABELS as LABELS
 from animal_vit.paper_style import apply_paper_style as _style
 from animal_vit.paper_style import comma_axis as _comma
 from animal_vit.paths import PETS_DIR, RESULTS_DIR, RUNS_DIR
 from animal_vit.report_tools import group_of
 
-LABELS = {
-    "ms1_vit_b16_head": "ViT Linear Probing",
-    "ms1_vit_b16_lora_r4": "ViT LoRA r=4",
-    "ms1_vit_b16_lora_r8": "ViT LoRA r=8",
-    "ms1_vit_b16_lora_r16": "ViT LoRA r=16",
-    "ms1_vit_b16_lora_r8_all": "ViT LoRA r=8 (alle Layer)",
-    "ms1_vit_b16": "ViT volles Fine-Tuning",
-    "ms1_resnet50": "ResNet-50 (CNN)",
-    "ms1_convnext_t": "ConvNeXt-T (CNN)",
-}
 # One colour and marker per method, identical in every figure (colour-blind and grayscale friendly).
-MARKERS = ("o", "s", "^", "D", "v", "P", "X", "*")
 COLORS = ("#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2", "#7f7f7f")
-STYLE = {g: (m, c) for g, m, c in zip(LABELS, MARKERS, COLORS)}
+STYLE = {g: (METHOD_MARKERS[g], c) for g, c in zip(LABELS, COLORS)}
 
 
 def efficiency(methods_csv: Path, out: Path) -> None:

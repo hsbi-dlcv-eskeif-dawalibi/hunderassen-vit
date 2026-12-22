@@ -44,7 +44,7 @@ EXTRA = pos_embedding_none pos_embedding_shuffled conv_stem swin_t
 
 .PHONY: help setup all smoke station1 station2 install data data-report debug \
 	ms2 ms2-cnn-teacher ms2-kd-sweep ms2-data ms2-benchmark report-ms2 paper-ms2 \
-	ms1 ms1-vit ms1-augment ms1-cnn-lr ms1-benchmark report-ms1 best-models why explain extra cue-conflict analysis summary pack paper-figures paper tag \
+	ms1 ms1-vit ms1-augment ms1-cnn-lr ms1-benchmark report-ms1 best-models why explain extra cue-conflict analysis summary pack paper-figures readme-figures paper tag \
 	test lint format clean
 
 help:            ## Show this help
@@ -191,6 +191,9 @@ pack:            ## Bundle all results without model weights -> results_bundle_<
 
 paper-figures:   ## German, column-sized figures for the paper -> results/paper/
 	$(PYTHON) scripts/paper_figures.py --runs $(RUNS)
+
+readme-figures:  ## Result figures of the README in the house style -> docs/assets/
+	$(PYTHON) scripts/readme_figures.py
 
 paper:           ## Build the station 1 paper (CVPR 2026 template) -> paper/ms1/main.pdf
 	cd paper/ms1 && $(LATEX)

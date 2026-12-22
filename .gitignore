@@ -25,6 +25,9 @@ venv/
 build/
 dist/
 
+# --- fonts for the README figures (not distributed with the repository) ---
+fonts/
+
 # --- notebooks ---
 .ipynb_checkpoints/
 
