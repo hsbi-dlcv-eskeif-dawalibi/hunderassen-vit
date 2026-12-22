@@ -15,7 +15,7 @@ Projektarbeit im Modul *Deep Learning for Computer Vision* · M.Sc. Informatik �
 ![Dataset](https://img.shields.io/badge/data-Oxford--IIIT%20Pet%20(25%20Hunderassen)-6A5ACD)
 ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-blue)
 ![Code style](https://img.shields.io/badge/code%20style-ruff-D7FF64?logo=ruff&logoColor=black)
-![Tests](https://img.shields.io/badge/tests-82%20passed-brightgreen?logo=pytest&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-83%20passed-brightgreen?logo=pytest&logoColor=white)
 ![Seeds](https://img.shields.io/badge/Seeds-3%20je%20Konfiguration-informational)
 ![Paper](https://img.shields.io/badge/Paper-CVPR%202026%20Template-B31B1B?logo=latex&logoColor=white)
 ![Git LFS](https://img.shields.io/badge/Abbildungen-Git%20LFS-F64935?logo=git&logoColor=white)
@@ -86,7 +86,7 @@ Validierungssplit, und Unterschiede werden nur interpretiert, wenn sie größer 
 | 🔍 **Erklärungen, die geprüft werden** | Grad-CAM, Occlusion und kontrastive Karten („warum A und nicht B?“), bewertet mit dem Deletion-Test statt nur hübscher Heatmaps. |
 | 🕵️ **Gegenprobe auf Leakage** | Fast-Duplikat-Suche mit CLIP zwischen Test und Training, Läufe ohne Pretraining und ImageNet-Köpfe ohne Training erklären die > 90 %. |
 | 📝 **Reports schreiben sich selbst** | `scripts/report_*.py` erzeugen Tabellen, Abbildungen und Befunde direkt aus den Läufen, dazu die LaTeX-Tabellen fürs Paper. |
-| ✅ **Software-Qualität** | 82 Tests auf der CPU, GitHub Actions bei jedem Push, Ruff und Pre-Commit, Docstrings für jede öffentliche Funktion. |
+| ✅ **Software-Qualität** | 83 Tests auf der CPU, GitHub Actions bei jedem Push, Ruff und Pre-Commit, Docstrings für jede öffentliche Funktion. |
 
 ---
 
@@ -111,11 +111,14 @@ Testsplit (2 486 Bilder), Mittelwert ± Standardabweichung über 3 Seeds.
 - Alle Modelle stützen sich auf den Kopf des Hundes (Saliency etwa dreimal so stark wie nach Flächenanteil).
 
 <p align="center">
-  <img src="docs/assets/hunderassen-vit-effizienz.png" alt="Test-Accuracy gegen trainierbare Parameter" width="46%">
-  &nbsp;
-  <img src="results/paper/gradcam.png" alt="Saliency-Karten von ViT, ConvNeXt-T und ResNet-50 mit annotierter Kopf-Box" width="50%">
+  <img src="docs/assets/hunderassen-vit-effizienz.png" alt="Test-Accuracy gegen trainierbare Parameter" width="60%">
 </p>
-<p align="center"><sub>Links: Accuracy gegen trainierbare Parameter (log). Rechts: Worauf die Modelle schauen; weiße Box = annotierter Kopf.</sub></p>
+<p align="center"><sub>Accuracy gegen trainierbare Parameter (log).</sub></p>
+
+<p align="center">
+  <img src="docs/assets/hunderassen-vit-gradcam.png" alt="Grad-CAM-Karten von ViT LoRA r=4, ConvNeXt-T und ResNet-50 für sechs Validierungsbilder mit annotierter Kopf-Box" width="100%">
+</p>
+<p align="center"><sub>Worauf die Modelle schauen (Grad-CAM): warme Farben = höherer Beitrag im jeweiligen Bild, weiße Box = annotierter Kopf. Bilder: <a href="https://www.robots.ox.ac.uk/~vgg/data/pets/">Oxford-IIIT Pet</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</sub></p>
 
 Details mit Tabellen, Abbildungen und geprüften Hypothesen: [Report Station 1](results/ms1/REPORT.md) ·
 [Warum > 90 %](results/why/REPORT.md) · [Erklärungen](results/explain/REPORT.md) ·

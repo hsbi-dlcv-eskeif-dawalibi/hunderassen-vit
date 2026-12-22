@@ -101,7 +101,7 @@ flowchart TB
 | `metrics.py` | Accuracy, Macro-F1, Cross Entropy, ECE | alle |
 | `reporting.py` | ausführliches Protokoll je Lauf (README, Lernkurven, Vorhersagen) | alle |
 | `report_tools.py` | gepaarte Differenzen (`paired_delta`), Tabellen, Abbildungen, Dezimalkomma | Reports |
-| `readme_figures.py` | Ergebnisgrafik des README im Hausstil (`make readme-figures` -> `docs/assets/`), getrennt von den Paper-Abbildungen | 1 |
+| `readme_figures.py` | Ergebnisgrafiken des README im Hausstil (`make readme-figures` -> `docs/assets/`), getrennt von den Paper-Abbildungen | 1 |
 | `data_quality.py` | Datenqualität (Balance, Farbmodi, Größen, Duplikate, Anteil des Hundes) | 1 |
 | `components.py`, `attention.py`, `style_transfer.py` | optionale Analysen (`configs/extra`, `make analysis`) | – |
 
@@ -167,7 +167,7 @@ mit und ohne Distillation sind deshalb nach Seed gepaart.
 
 ## 7. Qualität
 
-- `make test`: 82 Tests auf der CPU, inklusive End-to-End-Lauf mit Mini-ViT und Ordner-Datensatz.
+- `make test`: 83 Tests auf der CPU, inklusive End-to-End-Lauf mit Mini-ViT und Ordner-Datensatz.
 - `make lint`: `ruff` (Stil, Importe, Bugbear), Zeilenlänge 120.
 - GitHub Actions (`.github/workflows/ci.yml`) führt beides bei jedem Push aus.
 - `make smoke`: die komplette Pipeline auf einer Mini-Teilmenge in Minuten.
