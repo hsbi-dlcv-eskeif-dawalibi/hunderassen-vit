@@ -20,7 +20,7 @@ Course project in the module *Deep Learning for Computer Vision* · M.Sc. Comput
 ![Paper](https://img.shields.io/badge/Paper-CVPR%202026%20Template-B31B1B?logo=latex&logoColor=white)
 ![Git LFS](https://img.shields.io/badge/Figures-Git%20LFS-F64935?logo=git&logoColor=white)
 
-[Highlights](#-highlights) · [Results](#-results-station-1) · [Quick start](#-quick-start) · [Structure](#-structure) · [Documentation](#-documentation) · [Team](#-team) · [Contributing](#-contributing) · [License](#-license) · [Citation](#-citation)
+[Highlights](#-highlights) · [Results](#-results-station-1) · [Quick start](#-quick-start) · [Structure](#%EF%B8%8F-structure) · [Documentation](#-documentation) · [Team](#-team) · [Contributing](#-contributing) · [License](#-license) · [Citation](#-citation)
 
 </div>
 
