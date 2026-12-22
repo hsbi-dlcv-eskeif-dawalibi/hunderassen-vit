@@ -1,6 +1,6 @@
 """README figures in one house style: cream background, dark olive and brass.
 
-They are drawn from the committed result tables into ``docs/assets/``. The figures of the submitted
+They are drawn from the committed results into ``docs/assets/``. The figures of the submitted
 papers (``results/paper/``, ``scripts/paper_figures*.py``) keep their own look and are not touched.
 
 The fonts (Cormorant Garamond for titles, DM Sans for labels) are not part of the repository. They are
@@ -49,6 +49,105 @@ def _font(files: tuple[str, ...], family: str, fallback: str) -> str:
             return font_manager.FontProperties(fname=str(path)).get_name()
     installed = {font.name for font in font_manager.fontManager.ttflist}
     return family if family in installed else fallback
+
+
+#: Panels of ``results/explain/head_examples.png`` as rendered by ``scripts/explain.py``: left and right
+#: edge of the six columns, top edge of the three model rows and panel height, in pixels.
+GRID_SOURCE_SIZE = (1560, 858)
+GRID_COLUMNS = ((20, 257), (276, 514), (533, 770), (790, 1027), (1046, 1284), (1303, 1541))
+GRID_ROWS = (72, 335, 598)
+GRID_PANEL_HEIGHT = 237
+#: Rows from top to bottom (``results/explain/runs.json``): name, second line, accent colour.
+GRID_MODELS = (("ViT", "LoRA r=4", DARK_OLIVE), ("ConvNeXt-T", "CNN", BRASS), ("ResNet-50", "CNN", BRASS))
+#: Top left corner of the first panel in the output, and the gap between panels, in pixels.
+GRID_ORIGIN = (258, 194)
+GRID_GAP = 10
+
+
+def plot_gradcam_grid(source: Path, out_path: Path) -> Path:
+    """Lay out the panels of the Grad-CAM figure of ``make explain`` with title, row labels and legend.
+
+    The raw maps and the trained models are not in the repository, so nothing is recomputed: every panel
+    (photo, ``jet`` overlay and head box) is copied pixel by pixel from ``source`` without resampling.
+    ``source`` is stored with Git LFS.
+    """
+    import matplotlib
+    import numpy as np
+    from matplotlib import font_manager
+    from PIL import Image, ImageDraw, ImageFont
+
+    with Image.open(source) as image:
+        if image.size != GRID_SOURCE_SIZE:
+            raise ValueError(f"{source}: expected a {GRID_SOURCE_SIZE} figure, got {image.size}")
+        original = image.convert("RGB")
+
+    def file_of(family: str) -> str:
+        return font_manager.findfont(font_manager.FontProperties(family=family))
+
+    body = file_of(_font(("sans.ttf", "DMSans-Regular.ttf"), "DM Sans", "DejaVu Sans"))
+    serif = file_of(_font(("editorial.ttf", "CormorantGaramond-Regular.ttf"), "Cormorant Garamond", "DejaVu Serif"))
+
+    left, top = GRID_ORIGIN
+    cell = max(x1 - x0 for x0, x1 in GRID_COLUMNS)
+    right = left + len(GRID_COLUMNS) * (cell + GRID_GAP) - GRID_GAP
+    bottom = top + len(GRID_ROWS) * (GRID_PANEL_HEIGHT + GRID_GAP) - GRID_GAP
+    margin = 48
+    canvas = Image.new("RGB", (right + margin, bottom + 190), CREAM)
+    draw = ImageDraw.Draw(canvas)
+
+    def text(xy, value: str, size: int, colour: str, font: str = body, width: float = 0):
+        """One line of text; the size shrinks until it fits ``width`` (fallback fonts are wider)."""
+        face = ImageFont.truetype(font, size)
+        while width and face.getlength(value) > width:
+            size -= 1
+            face = ImageFont.truetype(font, size)
+        draw.text(xy, value, font=face, fill=colour, anchor="ls")
+        return face.getlength(value)
+
+    text((margin, 88), "Where do the models look?", 68, DARK_OLIVE, serif)
+    subtitle = "Grad-CAM for the annotated breed  ·  six images from the validation split  ·  seed 1 models"
+    text((margin, 134), subtitle, 27, MUTED, width=right - margin)
+    draw.rectangle((margin, 158, margin + 96, 161), fill=BRASS)
+
+    for col, (x0, x1) in enumerate(GRID_COLUMNS):
+        x = left + col * (cell + GRID_GAP)
+        for row, y in enumerate(GRID_ROWS):
+            panel = original.crop((x0, y, x1, y + GRID_PANEL_HEIGHT))
+            canvas.paste(panel, (x, top + row * (GRID_PANEL_HEIGHT + GRID_GAP)))
+
+    for row, (name, detail, accent) in enumerate(GRID_MODELS):
+        y = top + row * (GRID_PANEL_HEIGHT + GRID_GAP)
+        draw.rectangle((margin, y, margin + 5, y + GRID_PANEL_HEIGHT - 1), fill=accent)
+        middle = y + GRID_PANEL_HEIGHT // 2
+        text((margin + 24, middle - 4), name, 38, DARK_OLIVE, serif, width=left - margin - 36)
+        text((margin + 24, middle + 32), detail, 23, MUTED)
+
+    # Legend: the colour map of the overlay and the meaning of the white box.
+    y = bottom + 34
+    x = left + text((left, y + 20), "Contribution within the image:  low", 23, INK) + 16
+    ramp = matplotlib.colormaps["jet"](np.linspace(0, 1, 260))[:, :3]
+    bar = Image.fromarray(np.tile((ramp * 255).astype(np.uint8), (24, 1, 1)))
+    canvas.paste(bar, (int(x), y))
+    x += bar.width + 16
+    x += text((x, y + 20), "high", 23, INK) + 64
+    draw.rectangle((x, y - 4, x + 32, y + 28), fill=DARK_OLIVE)
+    draw.rectangle((x + 6, y + 2, x + 26, y + 22), outline="white", width=2)
+    text((x + 46, y + 20), "annotated head box", 23, INK)
+
+    draw.line((margin, bottom + 90, right, bottom + 90), fill=GRID, width=2)
+    notes = (
+        "Colours are scaled per image and cannot be compared between images. "
+        "On the ViT, Grad-CAM was the least faithful method in the deletion test.",
+        "Images: Oxford-IIIT Pet (Parkhi et al., CVPR 2012), CC BY-SA 4.0  ·  "
+        "resized, cropped and overlaid with Grad-CAM maps",
+    )
+    for i, note in enumerate(notes):
+        text((margin, bottom + 128 + 34 * i), note, 22, MUTED, width=right - margin)
+
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_path, optimize=True)
+    return out_path
 
 
 def plot_efficiency(methods_csv: Path, out_path: Path) -> Path:
