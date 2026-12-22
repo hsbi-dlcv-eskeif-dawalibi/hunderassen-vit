@@ -91,7 +91,7 @@ def main() -> None:
         scale = 100 if metric.startswith(("acc", "f1", "val_acc")) else 1
         return f"{mean * scale:.2f} ± {0 if pd.isna(std) else std * scale:.2f}"
 
-    lines = ["| Gruppe | Seeds | " + " | ".join(metrics) + " |", "|---|---" + "|---" * len(metrics) + "|"]
+    lines = ["| Group | Seeds | " + " | ".join(metrics) + " |", "|---|---" + "|---" * len(metrics) + "|"]
     for group in summary.index:
         cells = [fmt(group, m) for m in metrics]
         lines.append(f"| {group} | {summary.loc[group, 'n_seeds']} | " + " | ".join(cells) + " |")

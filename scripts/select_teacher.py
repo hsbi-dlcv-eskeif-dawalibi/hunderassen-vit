@@ -1,6 +1,6 @@
 """Pick the station-2 teachers automatically from the station-1 results.
 
-The task of station 2 is "Modell aus Station 1 als Teacher". This script chooses the best
+The task of station 2 is "model from station 1 as teacher". This script chooses the best
 station-1 model per family by **validation** accuracy (mean over seeds) - never by test
 accuracy, so the test split stays untouched for the final comparison:
 

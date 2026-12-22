@@ -1,91 +1,91 @@
-# Anforderungen des Moduls → Umsetzung (Nachweis)
+# Module requirements → implementation (evidence)
 
-Jede Anforderung aus Vorlesung 01 (Folien 13, 14, 16, 18–20) und den Hinweisen vom 15.10.2026 mit der
-Stelle, an der sie umgesetzt ist, und der Datei, in der das Ergebnis steht. Alles wird mit **einem
-Befehl** erzeugt: `make all` (bzw. `bash scripts/runpod.sh all`).
+Every requirement from lecture 01 (slides 13, 14, 16, 18–20) and the notes of 15 October 2026, with the
+place where it is implemented and the file that holds the result. Everything is produced with **one
+command**: `make all` (or `bash scripts/runpod.sh all`).
 
-Legende: ✅ umgesetzt · ⚠️ umgesetzt, Entscheidung/Begründung im Paper nötig · 👤 nur durch das Team möglich
-
----
-
-## Station 1 „Adaptation" (30 %)
-
-| Anforderung | Status | Umsetzung | Ergebnis |
-|---|---|---|---|
-| Geeigneten Datensatz auswählen | ✅ | Oxford-IIIT Pet, 25 Hunderassen (`data.species: dogs`) | `docs/CONTEXT.md` §4 |
-| Datenqualität prüfen, Bereinigung, Labeling, Formatierung | ✅ | `make data-report`: Bilder je Rasse, Farbmodi, Größen, exakte Duplikate (auch über Splits und mit unterschiedlichem Label), Anteil des Hundes; RGB-Konvertierung im Loader | `results/data_quality/README.md`, `examples.png` |
-| ViT mit Linear Probing (nur Kopf) | ✅ | `configs/ms1/vit_b16_head.yaml` | `results/ms1/REPORT.md` |
-| ViT mit LoRA, unterschiedliche Parameter | ✅ | Rang 4 / 8 / 16 und Query/Value vs. alle Layer (`vit_b16_lora_*.yaml`) | `REPORT.md` §2 |
-| CNN trainieren | ✅ | ResNet-50, ConvNeXt-T (gleiches Protokoll) | `REPORT.md`, `efficiency.png` |
-| Modelle vergleichen | ✅ | Tabelle mit Mittelwert ± Std über 3 Seeds, Accuracy vs. trainierbare Parameter, Lernkurven, Kosten | `tables.tex`, `efficiency.png`, `validation_curves.png` |
-| Ergebnisse diskutieren | 👤 | Report liefert Rangfolge, Abstände vs. Seed-Streuung, Fehleranalyse; Diskussion schreibt das Team | `REPORT.md`, `per_breed_f1.png`, `confusions.csv` |
-| „Etwas größeres Modell" in Station 1 | ✅ | ViT-B/16 (86 M) | – |
-| Augmentierung machen | ✅ | `light` in allen Läufen, Vergleich none / light / strong (`make ms1-augment`) | `REPORT.md` |
-
-## Station 2 „Compression" (30 %)
-
-| Anforderung | Status | Umsetzung | Ergebnis |
-|---|---|---|---|
-| Modell aus Station 1 als Teacher | ✅ | `scripts/select_teacher.py` wählt den besten ViT (und das beste CNN) nur nach Validation | `results/ms1/best_models.json`, `REPORT.md` §1 |
-| Deutlich kleinerer ViT als Student | ✅ | DeiT-Ti (5,5 M) und DeiT-S (21,7 M), `configs/ms2/` | `results/ms2/REPORT.md` §2, §6 |
-| Student mit und ohne Distillation | ✅ | gleiche Configs ohne / mit `distillation.teacher`, 3 Seeds, nach Seed gepaart (`make ms2`) | `REPORT.md` §2–3, `tables.tex` |
-| Mit Station 1 vergleichen | ✅ | Station-1-Methoden in Tabelle und Abbildung, ConvNeXt-T als zweiter Teacher | `REPORT.md` §2, `paper/ms2` Abb. 1 |
-| Ergebnisse diskutieren | ✅ | Q1–Q6, Auswertung je Bild: übernommene Teacher-Fehler, Bully-Rassen, Kalibrierung | `REPORT.md` §7–8, `paper/ms2` |
-
-## Über die Stationen hinaus: Warum über 90 %?
-
-| Frage | Status | Umsetzung | Ergebnis |
-|---|---|---|---|
-| Woher kommen die hohen Werte? | ✅ | `make why`: ohne Pretraining, ImageNet-Köpfe ohne Training, Fast-Duplikate, Few-Shot auf eingefrorenen Merkmalen, Rest-Fehler; jede Prüfung mit Vorlesungsbezug (`docs/CONTEXT.md` §6) | `results/why/REPORT.md`, 5 Abbildungen |
-| Warum diese Rasse und nicht die andere? | ✅ | `make explain`: kontrastive Grad-CAM-Karten, Occlusion, Attention Rollout, Kopf-Fokus, Deletion-Test, Übereinstimmung ViT/CNN; Bibliotheken pytorch-grad-cam und Captum (zitiert) | `results/explain/REPORT.md` |
-| Faire Hyperparameter für die CNNs | ✅ | Lernrate von ResNet-50 und ConvNeXt-T auf Validation gewählt (`make ms1-cnn-lr`) | `results/ms1/lr_sweep_*.md` |
-
-## Abgaben
-
-| Anforderung | Status | Umsetzung |
-|---|---|---|
-| Station 1: PDF, max. 6 Seiten, CVPR-Template | ✅ / 👤 | Vorlage `paper/ms1/` (Tabellen/Abbildungen automatisch), Text schreibt das Team; `make paper` |
-| Station 2: PDF, max. 6 Seiten, CVPR-Template | ✅ / 👤 | `paper/ms2/` (deutsche Abbildungen aus `scripts/paper_figures_ms2.py`, Tabellenzeilen aus `results/ms2/tables.tex`); `make paper-ms2` |
-| Git-Link | ✅ | Tags `ms1` und `ms2`, Link steht im jeweiligen Paper; Releases mit PDF und Abgabe-ZIP |
-| Aufbau nach Folie 16 (Abstract 100–150 Wörter, Einleitung mit Beiträgen, ≥ 5 Quellen, Methode, Ergebnisse, Diskussion) | ✅ / 👤 | Abschnitte und Seitenbudget in `paper/ms1/`, `paper/ms2/` und `docs/milestones/` |
-| Literatur auch zur Art der Bilder, Datensatz als Quelle | ✅ | Oxford-IIIT Pet, Stanford Dogs in `main.bib` |
-| PDF auf Deutsch oder Englisch | ✅ | beide Paper auf Deutsch (babel ngerman, Dezimalkomma) |
-
-## Allgemeine Hinweise (15.10.2026)
-
-| Hinweis | Status | Umsetzung |
-|---|---|---|
-| Quellcode dokumentiert (sonst keine Punkte) | ✅ | Docstrings in jedem Modul/Skript, `docs/TECHNICAL.md`, kommentierte Configs |
-| Modelle und Bilder nicht hochladen | ✅ | `.gitignore` (`data/`, `runs/`, Gewichte), `make pack` ohne Gewichte |
-| 224 × 224, Standard-ViT von Hugging Face | ✅ | `google/vit-base-patch16-224` |
-| Nur eine Tierart | ✅ | nur Hunde |
-| 5–10 Klassen empfohlen | ⚠️ | 25 Rassen; Begründung im Paper (ca. 200 Bilder pro Rasse, schwierigere feinkörnige Aufgabe). Falls gewünscht vorab mit dem Dozenten abstimmen |
-| Ergebnisse und Diskussion besonders wichtig | ✅ / 👤 | Reports prüfen Hypothesen automatisch gegen die Seed-Streuung; Begründungen schreibt das Team |
-| Ressourcen können entzogen werden | ✅ | alle Läufe fortsetzbar (fertige werden übersprungen) |
-
-## Regeln (Folie 13)
-
-| Regel | Status | Hinweis |
-|---|---|---|
-| Max. 2 Personen | ✅ | Wael Eskeif, Mohammad Tarek Dawalibi |
-| Externe Quellen kenntlich machen | ✅ | Quellen in Docstrings, `docs/CONTEXT.md` §10, `main.bib` |
-| Quellen angeben | ✅ | Literaturverzeichnisse beider Paper, Quellen im Code und in `docs/` |
-| „Kein Code aus externen Quellen, z. B. generative KI-Werkzeuge" | ⚠️ 👤 | Mit KI-Unterstützung entstandene Commits sind mit `Co-Authored-By` gekennzeichnet. **Vor der Abgabe mit dem Dozenten klären**, ob und wie das zulässig ist |
+Legend: ✅ implemented · ⚠️ implemented, decision/justification needed in the paper · 👤 only the team can do it
 
 ---
 
-## Was ein Befehl erzeugt (`make all`)
+## Station 1 "Adaptation" (30 %)
+
+| Requirement | Status | Implementation | Result |
+|---|---|---|---|
+| Select a suitable dataset | ✅ | Oxford-IIIT Pet, 25 dog breeds (`data.species: dogs`) | `docs/CONTEXT.md` §4 |
+| Check data quality, cleaning, labelling, formatting | ✅ | `make data-report`: images per breed, colour modes, sizes, exact duplicates (also across splits and with different labels), share of the dog; RGB conversion in the loader | `results/data_quality/README.md`, `examples.png` |
+| ViT with linear probing (head only) | ✅ | `configs/ms1/vit_b16_head.yaml` | `results/ms1/REPORT.md` |
+| ViT with LoRA, different parameters | ✅ | rank 4 / 8 / 16 and query/value vs. all layers (`vit_b16_lora_*.yaml`) | `REPORT.md` §2 |
+| Train a CNN | ✅ | ResNet-50, ConvNeXt-T (same protocol) | `REPORT.md`, `efficiency.png` |
+| Compare the models | ✅ | table with mean ± std over 3 seeds, accuracy vs. trainable parameters, learning curves, cost | `tables.tex`, `efficiency.png`, `validation_curves.png` |
+| Discuss the results | 👤 | the report provides ranking, gaps vs. spread across seeds, error analysis; the team writes the discussion | `REPORT.md`, `per_breed_f1.png`, `confusions.csv` |
+| A "somewhat larger model" in station 1 | ✅ | ViT-B/16 (86 M) | – |
+| Use augmentation | ✅ | `light` in all runs, comparison none / light / strong (`make ms1-augment`) | `REPORT.md` |
+
+## Station 2 "Compression" (30 %)
+
+| Requirement | Status | Implementation | Result |
+|---|---|---|---|
+| Model from station 1 as teacher | ✅ | `scripts/select_teacher.py` chooses the best ViT (and the best CNN) by validation only | `results/ms1/best_models.json`, `REPORT.md` §1 |
+| Considerably smaller ViT as student | ✅ | DeiT-Ti (5.5 M) and DeiT-S (21.7 M), `configs/ms2/` | `results/ms2/REPORT.md` §2, §6 |
+| Student with and without distillation | ✅ | same configs without / with `distillation.teacher`, 3 seeds, paired by seed (`make ms2`) | `REPORT.md` §2–3, `tables.tex` |
+| Compare with station 1 | ✅ | station 1 methods in table and figure, ConvNeXt-T as second teacher | `REPORT.md` §2, `paper/ms2` Fig. 1 (in German) |
+| Discuss the results | ✅ | Q1–Q6, per-image evaluation: inherited teacher errors, bully breeds, calibration | `REPORT.md` §7–8, `paper/ms2` (in German) |
+
+## Beyond the stations: why above 90 %?
+
+| Question | Status | Implementation | Result |
+|---|---|---|---|
+| Where do the high values come from? | ✅ | `make why`: without pretraining, ImageNet heads without training, near duplicates, few-shot on frozen features, remaining error; every check with a lecture reference (`docs/CONTEXT.md` §6) | `results/why/REPORT.md`, 5 figures |
+| Why this breed and not the other? | ✅ | `make explain`: contrastive Grad-CAM maps, occlusion, attention rollout, head focus, deletion test, ViT/CNN agreement; libraries pytorch-grad-cam and Captum (cited) | `results/explain/REPORT.md` |
+| Fair hyperparameters for the CNNs | ✅ | learning rate of ResNet-50 and ConvNeXt-T chosen on validation (`make ms1-cnn-lr`) | `results/ms1/lr_sweep_*.md` |
+
+## Submissions
+
+| Requirement | Status | Implementation |
+|---|---|---|
+| Station 1: PDF, at most 6 pages, CVPR template | ✅ / 👤 | template `paper/ms1/` (tables/figures automatically), the team writes the text (in German); `make paper` |
+| Station 2: PDF, at most 6 pages, CVPR template | ✅ / 👤 | `paper/ms2/` (in German; German figures from `scripts/paper_figures_ms2.py`, table rows from `results/ms2/tables.tex`); `make paper-ms2` |
+| Git link | ✅ | tags `ms1` and `ms2`, the link is given in the respective paper; releases with PDF and submission ZIP |
+| Structure according to slide 16 (abstract 100–150 words, introduction with contributions, ≥ 5 references, method, results, discussion) | ✅ / 👤 | sections and page budget in `paper/ms1/`, `paper/ms2/` and `docs/milestones/` |
+| Literature also on the type of images, dataset as a reference | ✅ | Oxford-IIIT Pet, Stanford Dogs in `main.bib` |
+| PDF in German or English | ✅ | both papers in German (babel ngerman, decimal comma) |
+
+## General notes (15 October 2026)
+
+| Note | Status | Implementation |
+|---|---|---|
+| Source code documented (otherwise no points) | ✅ | docstrings in every module/script, `docs/TECHNICAL.md`, commented configs |
+| Do not upload models and images | ✅ | `.gitignore` (`data/`, `runs/`, weights), `make pack` without weights |
+| 224 × 224, standard ViT from Hugging Face | ✅ | `google/vit-base-patch16-224` |
+| Only one animal species | ✅ | dogs only |
+| 5–10 classes recommended | ⚠️ | 25 breeds; justification in the paper (about 200 images per breed, harder fine-grained task). If desired, agree with the lecturer beforehand |
+| Results and discussion particularly important | ✅ / 👤 | the reports test hypotheses automatically against the spread across seeds; the team writes the reasoning |
+| Resources can be withdrawn | ✅ | all runs resumable (finished ones are skipped) |
+
+## Rules (slide 13)
+
+| Rule | Status | Note |
+|---|---|---|
+| At most 2 people | ✅ | Wael Eskeif, Mohammad Tarek Dawalibi |
+| Attribute external sources | ✅ | sources in docstrings, `docs/CONTEXT.md` §10, `main.bib` |
+| Give references | ✅ | bibliographies of both papers, sources in the code and in `docs/` |
+| "No code from external sources, e.g. generative AI tools" | ⚠️ 👤 | Commits created with AI assistance are marked with `Co-Authored-By`. **Clarify with the lecturer before submission** whether and how this is permitted |
+
+---
+
+## What one command produces (`make all`)
 
 ```
 results/
 ├── data_quality/      README.md, examples.png, class_counts.png, per_breed.csv
 ├── ms1/               REPORT.md, tables.tex, efficiency.png, validation_curves.png, per_breed_f1.png, ...
-├── ms2/               REPORT.md, tables.tex, runs.csv, 7 Abbildungen (Distillation)
-├── paper/             deutsche Paper-Abbildungen (ms2/ für Station 2)
-├── why/               REPORT.md, 5 Abbildungen, CSV-Dateien
-├── explain/           REPORT.md, Erklärungskarten, CSV-Dateien
-└── summary.md         alle Läufe, Mittelwert ± Std
-results_bundle_<Datum>.tar.gz   alles ohne Modellgewichte (Download von RunPod)
+├── ms2/               REPORT.md, tables.tex, runs.csv, 7 figures (distillation)
+├── paper/             German paper figures (ms2/ for station 2)
+├── why/               REPORT.md, 5 figures, CSV files
+├── explain/           REPORT.md, explanation maps, CSV files
+└── summary.md         all runs, mean ± std
+results_bundle_<date>.tar.gz    everything without model weights (download from RunPod)
 ```
 
-Danach lokal: `make paper` und `make paper-ms2` (LaTeX).
+Afterwards locally: `make paper` and `make paper-ms2` (LaTeX).

@@ -1,18 +1,18 @@
-# Datenqualität: Oxford-IIIT Pet, `dogs`
+# Data quality: Oxford-IIIT Pet, `dogs`
 
-4978 Bilder, 25 Rassen. Splits: trainval 2492, test 2486. Quelle: Parkhi et al., CVPR 2012, CC BY-SA 4.0.
+4978 images, 25 breeds. Splits: trainval 2492, test 2486. Source: Parkhi et al., CVPR 2012, CC BY-SA 4.0.
 
-## Befunde
+## Findings
 
-- Klassenbalance: 189–200 Bilder pro Rasse (Verhältnis 1.06), nahezu balanciert.
-- 33 Bilder sind inhaltlich Graustufen (alle Kanäle gleich).
-- Bildgröße im Median 500×375 px; 133 Bilder mit kürzerer Seite < 224 px (werden hochskaliert).
-- Das Tier bedeckt im Mittel 40 % des Bildes; 123 Bilder mit < 10 % (Hintergrund dominiert).
-- Keine exakten Duplikate gefunden.
+- Class balance: 189–200 images per breed (ratio 1.06), nearly balanced.
+- 33 images are grayscale in content (all channels equal).
+- Median image size 500×375 px; 133 images with a shorter side < 224 px (are upscaled).
+- The animal covers 40 % of the image on average; 123 images with < 10 % (background dominates).
+- No exact duplicates found.
 
-## Bilder pro Rasse
+## Images per breed
 
-| Rasse | test | trainval | total |
+| Breed | test | trainval | total |
 |---|---|---|---|
 | American Bulldog | 100 | 100 | 200 |
 | American Pit Bull Terrier | 100 | 100 | 200 |
@@ -40,4 +40,4 @@
 | Newfoundland | 100 | 96 | 196 |
 | Staffordshire Bull Terrier | 89 | 100 | 189 |
 
-Abbildungen: `class_counts.png`, `examples.png` (gelb: Umriss der Maske). Rohdaten: `images.csv`.
+Figures: `class_counts.png`, `examples.png` (yellow: outline of the mask). Raw data: `images.csv`.

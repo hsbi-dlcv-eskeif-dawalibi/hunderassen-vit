@@ -106,23 +106,23 @@ def main() -> None:
     plot_examples(sources, args.out / "examples.png")
 
     lines = [
-        f"# Datenqualität: Oxford-IIIT Pet, `{args.species}`",
+        f"# Data quality: Oxford-IIIT Pet, `{args.species}`",
         "",
-        f"{summary['images']} Bilder, {summary['breeds']} Rassen. Splits: "
+        f"{summary['images']} images, {summary['breeds']} breeds. Splits: "
         + ", ".join(f"{k} {v}" for k, v in summary["per_split"].items())
-        + ". Quelle: Parkhi et al., CVPR 2012, CC BY-SA 4.0.",
+        + ". Source: Parkhi et al., CVPR 2012, CC BY-SA 4.0.",
         "",
-        "## Befunde",
+        "## Findings",
         "",
         *[f"- {f}" for f in findings(summary)],
         "",
-        "## Bilder pro Rasse",
+        "## Images per breed",
         "",
-        "| Rasse | " + " | ".join(per_breed.columns) + " |",
+        "| Breed | " + " | ".join(per_breed.columns) + " |",
         "|---" * (len(per_breed.columns) + 1) + "|",
         *[f"| {breed} | " + " | ".join(str(int(v)) for v in row) + " |" for breed, row in per_breed.iterrows()],
         "",
-        "Abbildungen: `class_counts.png`, `examples.png` (gelb: Umriss der Maske). Rohdaten: `images.csv`.",
+        "Figures: `class_counts.png`, `examples.png` (yellow: outline of the mask). Raw data: `images.csv`.",
     ]
     (args.out / "README.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines[:12]))

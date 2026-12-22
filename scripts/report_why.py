@@ -44,27 +44,26 @@ OVERLAP_GROUPS = {
 #: Link of each check to the lectures (docs/CONTEXT.md, section 2), printed under each heading.
 LECTURES = {
     1: (
-        "Transfer Learning statt Neutraining und die Faustregel „mindestens 1000 Bilder pro Klasse“ "
-        "(Vorlesung 02, wir haben ca. 90); ViTs brauchen viele Daten, CNNs haben eine induktive Verzerrung "
-        "(Vorlesung 02/03)."
+        'Transfer learning instead of training from scratch and the rule of thumb "at least 1000 images per class" '
+        "(lecture 02, we have about 90); ViTs need a lot of data, CNNs have an inductive bias "
+        "(lectures 02/03)."
     ),
     2: (
-        "Die Wahl der Transfer-Methode hängt von der *Ähnlichkeit zum Originaldatensatz* ab (Vorlesung 02); "
-        "hier wird diese Ähnlichkeit gemessen. Fine-Tuning-Tabelle für kleine Datensätze: „nur Head "
-        "trainieren“ (Vorlesung 03)."
+        "The choice of transfer method depends on the *similarity to the original dataset* (lecture 02); "
+        'this similarity is measured here. Fine-tuning table for small datasets: "train only the head" '
+        "(lecture 03)."
     ),
     3: (
-        "„Hohe Accuracy beweist nicht, dass das Richtige gelernt wurde“ (Zhang et al. 2017, Vorlesung 04) und"
-        " saubere Trennung von Train und Test (Vorlesung 02, Praxis-Strategien). Die Suche nutzt Bild-"
-        "Embeddings und Ähnlichkeit wie Bildsuche und Siamese Networks (Vorlesung 05)."
+        '"High accuracy does not prove that the right thing was learned" (Zhang et al. 2017, lecture 04) and'
+        " a clean separation of train and test (lecture 02, practical strategies). The search uses image "
+        "embeddings and similarity like image search and Siamese networks (lecture 05)."
     ),
     4: (
-        "Linear Probing / „mit der letzten Schicht beginnen“ (Vorlesung 02, Station 1) und Embeddings, in "
-        "denen ähnliche Bilder nah beieinander liegen (Similarity Learning, Vorlesung 05)."
+        'Linear probing / "start with the last layer" (lecture 02, station 1) and embeddings in '
+        "which similar images lie close together (similarity learning, lecture 05)."
     ),
     5: (
-        "„Loss und Labels prüfen“ (Vorlesung 02, Praxis-Strategien), Outlier betrachten und Bias beim Labeln "
-        "(Vorlesung 04)."
+        '"Check loss and labels" (lecture 02, practical strategies), look at outliers and labelling bias (lecture 04).'
     ),
 }
 DUPLICATE_THRESHOLD = 0.95
@@ -88,7 +87,7 @@ def best_vit_group(results_root: Path) -> str:
 
 def section_header(number: int, title: str) -> list[str]:
     """Markdown heading of one check plus its link to the lectures."""
-    return ["", f"## {number}. {title}", "", f"> **Vorlesungsbezug:** {LECTURES[number]}", ""]
+    return ["", f"## {number}. {title}", "", f"> **Lecture reference:** {LECTURES[number]}", ""]
 
 
 def check_pretraining(runs_dir: Path, out: Path, findings: list[str]) -> list[str]:
@@ -96,7 +95,7 @@ def check_pretraining(runs_dir: Path, out: Path, findings: list[str]) -> list[st
     import numpy as np
     import pandas as pd
 
-    lines = section_header(1, "Pretraining: dieselbe Architektur ohne vortrainierte Gewichte")
+    lines = section_header(1, "Pretraining: the same architecture without pretrained weights")
     rows = [
         r
         for g in SCRATCH_PAIRS
@@ -125,28 +124,35 @@ def check_pretraining(runs_dir: Path, out: Path, findings: list[str]) -> list[st
             )
             bars.append((label, p.accuracy_mean, p.accuracy_std, s.accuracy_mean, s.accuracy_std))
             findings.append(
-                f"- **Pretraining ({label}):** mit ImageNet-Gewichten {100 * p.accuracy_mean:.1f} %, ohne "
-                f"{100 * s.accuracy_mean:.1f} % (Zufall {100 * CHANCE:.0f} %), Differenz "
+                f"- **Pretraining ({label}):** with ImageNet weights {100 * p.accuracy_mean:.1f} %, without "
+                f"{100 * s.accuracy_mean:.1f} % (chance {100 * CHANCE:.0f} %), difference "
                 f"{100 * (p.accuracy_mean - s.accuracy_mean):.1f} pp"
-                + (" (gepaart über Seeds, > 2·SE)" if d and d["significant"] else "")
-                + ". Der größte Teil der Accuracy stammt aus dem Pretraining, nicht aus den ca. 2 250 "
-                "Trainingsbildern. "
+                + (" (paired over seeds, > 2·SE)" if d and d["significant"] else "")
+                + ". Most of the accuracy comes from pretraining, not from the about 2,250 "
+                "training images. "
                 + (
-                    "Beim ViT ist der Einbruch erwartungsgemäß stärker: ohne die induktive Verzerrung der "
-                    "Faltung braucht er sehr viele Daten (Dosovitskiy et al. 2021)."
+                    "As expected, the drop is stronger for the ViT: without the inductive bias of "
+                    "convolution it needs very much data (Dosovitskiy et al. 2021)."
                     if label.startswith("ViT")
-                    else "Die CNN profitiert ohne Pretraining von ihrer induktiven Verzerrung (Lokalität, "
-                    "Translationsinvarianz; Vorlesung 02/03)."
+                    else "Without pretraining the CNN benefits from its inductive bias (locality, "
+                    "translation invariance; lectures 02/03)."
                 )
             )
         lines += md_table(
-            ["Architektur", "mit Pretraining (Station 1)", "ohne Pretraining", "Differenz", "Macro-F1 ohne", "Seeds"],
+            [
+                "Architecture",
+                "with pretraining (station 1)",
+                "without pretraining",
+                "Difference",
+                "Macro-F1 without",
+                "Seeds",
+            ],
             table,
         )
         lines += [
             "",
-            "Gleiche Daten, Splits und Auswertung; ohne Pretraining 30 statt 10 Epochen und eine größere "
-            "Lernrate (`configs/why/`), damit das Training eine faire Chance hat.",
+            "Same data, splits and evaluation; without pretraining 30 instead of 10 epochs and a larger "
+            "learning rate (`configs/why/`), so that the training has a fair chance.",
         ]
         if bars:
             fig, ax = figure(5.0, 3.6)
@@ -159,7 +165,7 @@ def check_pretraining(runs_dir: Path, out: Path, findings: list[str]) -> list[st
             ax.legend(fontsize=8)
             save(fig, out / "scratch_vs_pretrained.png")
     else:
-        lines += ["(noch keine Läufe, `make why`)"]
+        lines += ["(no runs yet, `make why`)"]
     return lines
 
 
@@ -168,10 +174,10 @@ def check_prior_knowledge(runs_dir: Path, out: Path, findings: list[str]) -> lis
     import numpy as np
     import pandas as pd
 
-    lines = section_header(2, "Vorwissen: 22 der 25 Rassen sind ImageNet-1k-Klassen")
+    lines = section_header(2, "Prior knowledge: 22 of the 25 breeds are ImageNet-1k classes")
     lines += [
-        f"In ImageNet-1k (Russakovsky et al. 2015) fehlen nur {', '.join(NOT_IN_IMAGENET)}. Die Checkpoints von "
-        "Station 1 sind auf ImageNet-1k trainiert, haben diese Rassen also schon als Klassen gelernt.",
+        f"Only {', '.join(NOT_IN_IMAGENET)} are missing in ImageNet-1k (Russakovsky et al. 2015). The "
+        "checkpoints of station 1 are trained on ImageNet-1k, so they have already learned these breeds as classes.",
         "",
     ]
     heads = out / "imagenet_head.csv"
@@ -179,12 +185,12 @@ def check_prior_knowledge(runs_dir: Path, out: Path, findings: list[str]) -> lis
         h = pd.read_csv(heads)
         lines += md_table(
             [
-                "Modell (Original-Kopf, kein Training)",
-                "Rassen",
-                "Testbilder",
-                "Acc 22 Rassen (%)",
-                "Top-1 aus 1000 (%)",
-                "Top-5 aus 1000 (%)",
+                "Model (original head, no training)",
+                "Breeds",
+                "Test images",
+                "Acc 22 breeds (%)",
+                "Top-1 of 1000 (%)",
+                "Top-5 of 1000 (%)",
             ],
             [
                 [
@@ -207,20 +213,20 @@ def check_prior_knowledge(runs_dir: Path, out: Path, findings: list[str]) -> lis
         if ft_acc is not None:
             lines += [
                 "",
-                f"Zum Vergleich auf denselben 22 Rassen: das trainierte `{group}` {100 * ft_acc:.2f} % "
-                "(25 Klassen zur Auswahl, also eher schwerer als die 22-Klassen-Auswahl des ImageNet-Kopfs).",
+                f"For comparison on the same 22 breeds: the trained `{group}` reaches {100 * ft_acc:.2f} % "
+                "(25 classes to choose from, so rather harder than the 22-class choice of the ImageNet head).",
             ]
         findings.append(
-            f"- **Vorwissen:** Ohne ein einziges Trainingsbild erkennt der ImageNet-Kopf von {best.model} die 22 "
-            f"Rassen zu {100 * best.accuracy_22way:.1f} %"
-            + (f"; das trainierte Modell erreicht auf denselben Rassen {100 * ft_acc:.1f} %" if ft_acc else "")
-            + ". Unser Training lernt die Aufgabe also nicht neu, sondern passt eine schon vorhandene "
-            "Unterscheidung an. Das relativiert die hohen Werte von Station 1 und erklärt, warum Linear Probing (nur "
-            "ein neuer Kopf) so gut ist. Fairness: Der ImageNet-Kopf wählt nur zwischen 22 Rassen und kennt den "
-            "schwierigen American Bulldog nicht."
+            f"- **Prior knowledge:** without a single training image, the ImageNet head of {best.model} recognises "
+            f"the 22 breeds with {100 * best.accuracy_22way:.1f} %"
+            + (f"; the trained model reaches {100 * ft_acc:.1f} % on the same breeds" if ft_acc else "")
+            + ". So our training does not learn the task from scratch, it adapts an already existing "
+            "distinction. This puts the high values of station 1 into perspective and explains why linear probing "
+            "(only a new head) is so good. Fairness: the ImageNet head only chooses between 22 breeds and does "
+            "not know the difficult American Bulldog."
         )
     else:
-        lines += ["(fehlt: `python scripts/why_analysis.py --only heads`)"]
+        lines += ["(missing: `python scripts/why_analysis.py --only heads`)"]
     groups = {g: runs_of(runs_dir, g) for g in OVERLAP_GROUPS}
     rows = []
     for g, runs in groups.items():
@@ -238,12 +244,12 @@ def check_prior_knowledge(runs_dir: Path, out: Path, findings: list[str]) -> lis
             ]
         )
     if rows:
-        lines += ["", "F1 je Rassengruppe (Station-Läufe, Mittel über Seeds):", ""]
-        lines += md_table(["Modell", "F1 in ImageNet (22)", "F1 nicht in ImageNet (3)", "einzeln (%)"], rows)
+        lines += ["", "F1 per breed group (station runs, mean over seeds):", ""]
+        lines += md_table(["Model", "F1 in ImageNet (22)", "F1 not in ImageNet (3)", "individually (%)"], rows)
         findings.append(
-            "- **Rassen ohne ImageNet-Klasse** sind nur wenig schlechter, und der Abstand kommt vor allem von "
-            "American Bulldog (verwechselbar mit Pit Bull). Havanese und Shiba Inu erkennen die Modelle trotzdem "
-            "gut: Die Merkmale übertragen sich auf neue, ähnliche Klassen. Einschränkung: nur 3 Rassen."
+            "- **Breeds without an ImageNet class** are only slightly worse, and the gap comes mainly from "
+            "American Bulldog (easily confused with Pit Bull). The models still recognise Havanese and Shiba Inu "
+            "well: the features transfer to new, similar classes. Limitation: only 3 breeds."
         )
     return lines
 
@@ -253,7 +259,7 @@ def check_leakage(runs_dir: Path, out: Path, findings: list[str]) -> list[str]:
     import numpy as np
     import pandas as pd
 
-    lines = section_header(3, "Leakage: Fast-Duplikate zwischen Test und Training")
+    lines = section_header(3, "Leakage: near duplicates between test and training")
     sims = out / "test_max_sim.csv"
     if sims.exists():
         s = pd.read_csv(sims)
@@ -261,8 +267,11 @@ def check_leakage(runs_dir: Path, out: Path, findings: list[str]) -> list[str]:
             [f"≥ {t}", int((s.max_similarity >= t).sum()), f"{100 * (s.max_similarity >= t).mean():.2f} %"]
             for t in (0.90, 0.95, 0.98)
         ]
-        lines += ["Kosinus-Ähnlichkeit (CLIP ViT-B/16) jedes Testbilds zum ähnlichsten Train-/Validation-Bild:", ""]
-        lines += md_table(["Ähnlichkeit", "Testbilder", "Anteil"], counts)
+        lines += [
+            "Cosine similarity (CLIP ViT-B/16) of every test image to the most similar train/validation image:",
+            "",
+        ]
+        lines += md_table(["Similarity", "Test images", "Share"], counts)
         fig, ax = figure(5.0, 3.2)
         ax.hist(s.max_similarity, bins=50)
         ax.axvline(DUPLICATE_THRESHOLD, color="red", linestyle="--", label=f"{DUPLICATE_THRESHOLD}")
@@ -285,29 +294,29 @@ def check_leakage(runs_dir: Path, out: Path, findings: list[str]) -> list[str]:
             a_all, a_clean = np.mean([a for a, _ in accs]), np.mean([c for _, c in accs])
             lines += [
                 "",
-                f"Bester ViT (`{best_group}`): alle Testbilder {100 * a_all:.2f} %, ohne die "
-                f"{len(dup)} Bilder ≥ {DUPLICATE_THRESHOLD}: {100 * a_clean:.2f} %.",
+                f"Best ViT (`{best_group}`): all test images {100 * a_all:.2f} %, without the "
+                f"{len(dup)} images ≥ {DUPLICATE_THRESHOLD}: {100 * a_clean:.2f} %.",
             ]
             findings.append(
-                f"- **Leakage:** {len(dup)} Testbilder ({100 * len(dup) / len(s):.1f} %) haben ein sehr ähnliches "
-                f"Trainingsbild (≥ {DUPLICATE_THRESHOLD}); ohne sie ändert sich die Accuracy um "
+                f"- **Leakage:** {len(dup)} test images ({100 * len(dup) / len(s):.1f} %) have a very similar "
+                f"training image (≥ {DUPLICATE_THRESHOLD}); without them the accuracy changes by "
                 f"{100 * (a_clean - a_all):+.2f} pp. "
                 + (
-                    "Die hohen Werte sind also nicht durch Duplikate aufgebläht. "
+                    "So the high values are not inflated by duplicates. "
                     if abs(a_clean - a_all) < 0.005
-                    else "Das ist ein messbarer Effekt und gehört in die Limitationen. "
+                    else "This is a measurable effect and belongs in the limitations. "
                 )
-                + "`duplicates.png` ansehen: echte Duplikate oder nur ähnliche Motive (gleicher Hund, andere Pose)?"
+                + "Look at `duplicates.png`: real duplicates or only similar motifs (same dog, different pose)?"
             )
         same = (dup.test_breed == dup.neighbour_breed).mean() if len(dup) else float("nan")
         if len(dup):
             lines += [
                 "",
-                f"Davon gleiche Rasse wie der Nachbar: {100 * same:.0f} %. Abbildungen: `duplicates.png`, "
+                f"Of these, same breed as the neighbour: {100 * same:.0f} %. Figures: `duplicates.png`, "
                 "`max_sim_hist.png`.",
             ]
     else:
-        lines += ["(fehlt: `python scripts/why_analysis.py --only duplicates`)"]
+        lines += ["(missing: `python scripts/why_analysis.py --only duplicates`)"]
     return lines
 
 
@@ -316,7 +325,7 @@ def check_separability(runs_dir: Path, out: Path, findings: list[str]) -> list[s
     import numpy as np
     import pandas as pd
 
-    lines = section_header(4, "Trennbarkeit: wie wenige Bilder reichen?")
+    lines = section_header(4, "Separability: how few images are enough?")
     fs_path = out / "fewshot_backbones.csv"
     curves = {}
     if fs_path.exists():
@@ -339,7 +348,7 @@ def check_separability(runs_dir: Path, out: Path, findings: list[str]) -> list[s
     if curves:
         shots = sorted({k for c in curves.values() for k in c.index})
         lines += md_table(
-            ["Merkmale (eingefroren) + Linear Probe", *[f"k={k}" for k in shots], "alle Bilder"],
+            ["Features (frozen) + linear probe", *[f"k={k}" for k in shots], "all images"],
             [
                 [
                     m,
@@ -363,12 +372,12 @@ def check_separability(runs_dir: Path, out: Path, findings: list[str]) -> list[s
         vit = curves.get("ViT-B/16 (ImageNet)")
         if vit is not None and 1 in vit.index:
             findings.append(
-                f"- **Trennbarkeit:** Mit eingefrorenen ImageNet-ViT-Merkmalen reicht **ein** Bild pro Rasse für "
+                f"- **Separability:** with frozen ImageNet ViT features, **one** image per breed is enough for "
                 f"{100 * vit.loc[1, 'mean']:.0f} %"
-                + (f", 16 Bilder für {100 * vit.loc[16, 'mean']:.0f} %" if 16 in vit.index else "")
-                + ". Die Rassen liegen im Merkmalsraum schon weitgehend linear getrennt; die übrigen "
-                "Trainingsbilder bringen vergleichsweise wenig dazu. "
-                "Vergleich mit CLIP: welches Pretraining liefert die besser trennbaren Merkmale?"
+                + (f", 16 images for {100 * vit.loc[16, 'mean']:.0f} %" if 16 in vit.index else "")
+                + ". In feature space the breeds are already largely linearly separated; the remaining "
+                "training images add comparatively little. "
+                "Comparison with CLIP: which pretraining delivers the more separable features?"
             )
         # Frozen features vs. full fine-tuning of the same backbone (station 1)
         pairs = {
@@ -385,23 +394,23 @@ def check_separability(runs_dir: Path, out: Path, findings: list[str]) -> list[s
         if cmp:
             lines += [
                 "",
-                "Eingefrorene Merkmale (Linear Probe, alle Bilder) gegen volles Fine-Tuning aus Station 1:",
+                "Frozen features (linear probe, all images) against full fine-tuning from station 1:",
                 "",
             ]
             lines += md_table(
-                ["Backbone", "eingefroren + Linear Probe (%)", "volles Fine-Tuning (%)", "Differenz"],
+                ["Backbone", "frozen + linear probe (%)", "full fine-tuning (%)", "Difference"],
                 [[lab, f"{100 * fr:.2f}", f"{100 * fu:.2f}", f"{100 * (fr - fu):+.2f} pp"] for lab, fr, fu in cmp],
             )
             if all(fr > fu for _, fr, fu in cmp):
                 findings.append(
-                    "- **Eingefroren schlägt volles Fine-Tuning:** "
-                    + ", ".join(f"{lab} {100 * fr:.1f} % gegenüber {100 * fu:.1f} %" for lab, fr, fu in cmp)
-                    + ". Volles Fine-Tuning auf ca. 2 250 Bildern verschiebt die guten ImageNet-Merkmale eher, "
-                    "als dass "
-                    "es sie verbessert (Kumar et al., ICLR 2022: „Fine-Tuning can Distort Pretrained Features“). Das "
-                    "stützt die Empfehlung der Vorlesung 03, bei kleinen Datensätzen nur den Kopf zu trainieren. "
-                    "Einschränkung: Die Linear Probe ist eine logistische Regression mit auf Validation gewähltem C, "
-                    "das Fine-Tuning lief 10 Epochen mit festem Schema; nur ein Lauf je Probe."
+                    "- **Frozen beats full fine-tuning:** "
+                    + ", ".join(f"{lab} {100 * fr:.1f} % compared with {100 * fu:.1f} %" for lab, fr, fu in cmp)
+                    + ". Full fine-tuning on about 2,250 images rather shifts the good ImageNet features "
+                    "than "
+                    'improving them (Kumar et al., ICLR 2022: "Fine-Tuning can Distort Pretrained Features"). This '
+                    "supports the recommendation of lecture 03 to train only the head on small datasets. "
+                    "Limitation: the linear probe is a logistic regression with C chosen on validation, "
+                    "fine-tuning ran 10 epochs with a fixed schedule; only one run per probe."
                 )
     return lines
 
@@ -410,7 +419,7 @@ def check_remaining_error(runs_dir: Path, out: Path, findings: list[str]) -> lis
     """5. Where the remaining error lies: bully breeds and test images wrong in every seed."""
     import pandas as pd
 
-    lines = section_header(5, "Wo liegt der Rest-Fehler?")
+    lines = section_header(5, "Where is the remaining error?")
     best_group = best_vit_group(out.parent)
     preds = [
         pd.read_csv(r / "predictions.csv") for r in runs_of(runs_dir, best_group) if (r / "predictions.csv").exists()
@@ -421,27 +430,27 @@ def check_remaining_error(runs_dir: Path, out: Path, findings: list[str]) -> lis
         errors = p[~p.correct]
         in_hard = errors.true.isin(HARD_SUBSET) & errors.predicted.isin(HARD_SUBSET)
         lines += md_table(
-            ["Teilmenge", "Anteil der Testbilder", "Accuracy (%)"],
+            ["Subset", "Share of test images", "Accuracy (%)"],
             [
                 [
-                    f"{len(HARD_SUBSET)} Bully-Rassen ({', '.join(HARD_SUBSET)})",
+                    f"{len(HARD_SUBSET)} bully breeds ({', '.join(HARD_SUBSET)})",
                     f"{100 * hard.mean():.0f} %",
                     f"{100 * p.correct[hard].mean():.2f}",
                 ],
-                ["übrige Rassen", f"{100 * (~hard).mean():.0f} %", f"{100 * p.correct[~hard].mean():.2f}"],
+                ["other breeds", f"{100 * (~hard).mean():.0f} %", f"{100 * p.correct[~hard].mean():.2f}"],
             ],
         )
         lines += [
             "",
-            f"Modell: `{best_group}` (auf Validation gewählt), {len(preds)} Seeds. Fehler innerhalb der "
-            f"Bully-Rassen: {100 * in_hard.mean():.0f} % aller Fehler.",
+            f"Model: `{best_group}` (chosen on validation), {len(preds)} seeds. Errors within the "
+            f"bully breeds: {100 * in_hard.mean():.0f} % of all errors.",
         ]
         findings.append(
-            f"- **Rest-Fehler:** {100 * hard.mean():.0f} % der Testbilder (Bully-Rassen) verursachen "
-            f"{100 * in_hard.mean():.0f} % aller Fehler; dort liegt die Accuracy bei "
-            f"{100 * p.correct[hard].mean():.1f} % statt {100 * p.correct[~hard].mean():.1f} %. Diese Rassen "
-            "unterscheiden sich vor allem in Größe und Proportionen, die auf einem Foto ohne Maßstab kaum "
-            "erkennbar sind; selbst die Rassestandards überschneiden sich (American Pit Bull vs. Staffordshire)."
+            f"- **Remaining error:** {100 * hard.mean():.0f} % of the test images (bully breeds) cause "
+            f"{100 * in_hard.mean():.0f} % of all errors; the accuracy there is "
+            f"{100 * p.correct[hard].mean():.1f} % instead of {100 * p.correct[~hard].mean():.1f} %. These breeds "
+            "differ mainly in size and proportions, which are hardly visible on a photo without a "
+            "scale; even the breed standards overlap (American Pit Bull vs. Staffordshire)."
         )
         always = p.groupby("index").agg(
             wrong=("correct", lambda c: (~c).all()),
@@ -453,14 +462,14 @@ def check_remaining_error(runs_dir: Path, out: Path, findings: list[str]) -> lis
         always.head(20).to_csv(out / "confident_errors.csv")
         lines += [
             "",
-            f"In allen Seeds falsch: {len(always)} Testbilder. Die sichersten davon "
-            "(`confident_errors.csv`, `confident_errors.png`) von Hand prüfen: Label-Fehler im Datensatz?",
+            f"Wrong in all seeds: {len(always)} test images. Check the most confident of them "
+            "(`confident_errors.csv`, `confident_errors.png`) by hand: label errors in the dataset?",
         ]
         findings.append(
-            f"- **Label-Rauschen?** {len(always)} Testbilder sind in jedem Seed falsch, viele davon mit hoher "
-            "Konfidenz. Bei der Durchsicht von `confident_errors.png` zählen: falsches Label, Mischling, mehrere "
-            "Hunde, Hund kaum sichtbar. Ein Teil des Rest-Fehlers ist dann keine Modellschwäche, sondern eine "
-            "Obergrenze des Datensatzes."
+            f"- **Label noise?** {len(always)} test images are wrong in every seed, many of them with high "
+            "confidence. When looking through `confident_errors.png`, count: wrong label, mixed breed, several "
+            "dogs, dog hardly visible. Part of the remaining error is then not a weakness of the model but an "
+            "upper limit of the dataset."
         )
         try:
             plot_errors(always.head(8), out / "confident_errors.png")
@@ -477,33 +486,33 @@ def main() -> None:
     args = parser.parse_args()
     out, runs_dir = args.out, args.runs_dir
     out.mkdir(parents=True, exist_ok=True)
-    findings: list[str] = []  # one bullet per check, collected for the "Befunde" section
+    findings: list[str] = []  # one bullet per check, collected for the "Findings" section
 
     lines = [
-        "# Warum über 90 %? Belege aus Experimenten",
+        "# Why above 90 %? Evidence from experiments",
         "",
-        "Automatisch erzeugt von `scripts/report_why.py` (`make why`). Testsplit der 25 Hunderassen, "
-        "Mittelwert ± Std über Seeds. Jeder Abschnitt prüft eine mögliche Erklärung.",
+        "Generated automatically by `scripts/report_why.py` (`make why`). Test split of the 25 dog breeds, "
+        "mean ± std over seeds. Every section tests one possible explanation.",
     ]
     for check in (check_pretraining, check_prior_knowledge, check_leakage, check_separability, check_remaining_error):
         lines += check(runs_dir, out, findings)
 
     lines += [
         "",
-        "## 6. Befunde (Material für die Diskussion)",
+        "## 6. Findings (material for the discussion)",
         "",
-        "Aus den Zahlen abgeleitet; Formulierung und Gewichtung sind eure Aufgabe.",
+        "Derived from the numbers; wording and weighting are your job.",
         "",
         *findings,
     ]
     lines += [
         "",
-        "**Gesamtbild prüfen:** Ergeben Pretraining (1), Vorwissen (2) und Trennbarkeit (4) zusammen eine "
-        "schlüssige Erklärung, und schließt (3) Leakage aus? Was bedeutet das für die Aussagekraft von 96 % "
-        "auf einem Datensatz, dessen Klassen im Pretraining vorkamen? Auf welchem Datensatz wäre die Aufgabe "
-        "wirklich schwer (Rassen außerhalb von ImageNet, wenige Bilder, andere Domäne)?",
+        "**Check the overall picture:** do pretraining (1), prior knowledge (2) and separability (4) together give "
+        "a coherent explanation, and does (3) rule out leakage? What does this mean for the significance of 96 % "
+        "on a dataset whose classes occurred in pretraining? On which dataset would the task be "
+        "really hard (breeds outside ImageNet, few images, a different domain)?",
         "",
-        "## Dateien",
+        "## Files",
         "",
         "- `scratch_vs_pretrained.png`, `fewshot_curves.png`, `max_sim_hist.png`, `duplicates.png`, "
         "`confident_errors.png`",

@@ -1,5 +1,5 @@
-# Hinweise für Claude Code
+# Notes for Claude Code
 
-Alle Regeln für KI-Assistenten stehen in `AGENTS.md` (eine Quelle für alle Werkzeuge):
+All rules for AI assistants are in `AGENTS.md` (one source for all tools):
 
 @AGENTS.md

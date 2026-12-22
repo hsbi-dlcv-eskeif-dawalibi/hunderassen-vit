@@ -1,22 +1,22 @@
-# Abgaben Meilenstein 1 und 2
+# Submissions of milestones 1 and 2
 
-| Meilenstein | Abgabe | Gliederung |
+| Milestone | Submission | Outline |
 |---|---|---|
-| Station 1 „Adaptation“ | PDF, max. 6 Seiten, CVPR-Template + Git-Link (Tag `ms1`) | [MS1.md](MS1.md) |
-| Station 2 „Compression“ | PDF, max. 6 Seiten, CVPR-Template + Git-Link (Tag `ms2`) | [MS2.md](MS2.md) |
+| Station 1 "Adaptation" | PDF, at most 6 pages, CVPR template + git link (tag `ms1`) | [MS1.md](MS1.md) |
+| Station 2 "Compression" | PDF, at most 6 pages, CVPR template + git link (tag `ms2`) | [MS2.md](MS2.md) |
 
-**Ablauf**
-1. Trainings laufen lassen (`make station1`) und analysieren (`make why`, `make explain`).
-2. Zahlen aus `results/ms1/REPORT.md` und `results/summary.md` in die Gliederung übertragen.
-3. Paper im CVPR-Template (LaTeX) schreiben: Vorlage in [`paper/ms1/`](../../paper/ms1) (CVPR2026-v1,
-   Abschnitte nach Folie 16, Tabellen und Abbildungen werden automatisch aus `results/` eingebunden),
-   bauen mit `make paper`. Die Gliederung gibt Abschnitte, Abbildungen und Kernaussagen vor.
-4. Checkliste am Ende der Gliederung abhaken, Abgabestand taggen: `make tag MS=ms1`, dann
-   `git push origin ms1`. Nachweis aller Anforderungen: [`docs/REQUIREMENTS.md`](../REQUIREMENTS.md).
+**Procedure**
+1. Run the trainings (`make station1`) and analyse them (`make why`, `make explain`).
+2. Transfer numbers from `results/ms1/REPORT.md` and `results/summary.md` into the outline.
+3. Write the paper in the CVPR template (LaTeX): template in [`paper/ms1/`](../../paper/ms1) (CVPR2026-v1,
+   sections according to slide 16, tables and figures are included automatically from `results/`; the paper is
+   written in German), build with `make paper`. The outline specifies sections, figures and key statements.
+4. Tick the checklist at the end of the outline, tag the submitted state: `make tag MS=ms1`, then
+   `git push origin ms1`. Evidence for all requirements: [`docs/REQUIREMENTS.md`](../REQUIREMENTS.md).
 
-**Quellenregel:** Jede übernommene Idee, Abbildung oder Formel bekommt eine Quelle (Modulregel).
+**Source rule:** every adopted idea, figure or formula gets a reference (module rule).
 
-**Aufbau des Papers** (Vorgabe Folie 16): Abstract (100-150 Wörter), Einleitung (½-¾ Seite, konkrete
-Beiträge), Stand der Forschung (¾-1 Seite, mind. 5 wissenschaftliche Quellen), Methode (1-1½),
-Ergebnisse (1-1½), Diskussion (1-1½). Referenzen und Anhang zählen nicht zu den 6 Seiten. Der Quellcode
-muss dokumentiert sein, Modelle und Bilder gehören nicht ins Repo.
+**Structure of the paper** (slide 16): abstract (100-150 words), introduction (½-¾ page, concrete
+contributions), related work (¾-1 page, at least 5 scientific references), method (1-1½),
+results (1-1½), discussion (1-1½). References and appendix do not count towards the 6 pages. The source code
+must be documented; models and images do not belong in the repo.

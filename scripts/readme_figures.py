@@ -23,7 +23,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=REPO_ROOT / "docs" / "assets")
     args = parser.parse_args()
     outputs = (
-        plot_efficiency(RESULTS_DIR / "ms1" / "methods.csv", args.out / "hunderassen-vit-effizienz.png"),
+        plot_efficiency(RESULTS_DIR / "ms1" / "methods.csv", args.out / "hunderassen-vit-efficiency.png"),
         plot_gradcam_grid(RESULTS_DIR / "explain" / "head_examples.png", args.out / "hunderassen-vit-gradcam.png"),
     )
     for out in outputs:

@@ -1,10 +1,10 @@
-# Ergebnisse
+# Results
 
-Hier landen die Ergebnisse, die in Papern und Folien verwendet werden:
+This folder holds the results that are used in the papers and slides:
 
-| Datei | Erzeugt durch |
+| File | Produced by |
 |---|---|
-| `summary.md`, `summary.csv` | `make summary`: Mittelwert ± Std je Konfiguration über alle Seeds |
-| `figures/` | Abbildungen für Paper und Folien (aus `runs/<name>/saliency_*.png` usw. kopieren) |
+| `summary.md`, `summary.csv` | `make summary`: mean ± std per configuration over all seeds |
+| `figures/` | figures for paper and slides (copy from `runs/<name>/saliency_*.png` etc.) |
 
-Einzelne Läufe (`runs/`) werden nicht committet, nur die zusammengefassten Ergebnisse.
+Individual runs (`runs/`) are not committed, only the summarised results.

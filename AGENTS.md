@@ -1,67 +1,68 @@
-# AGENTS.md: Anleitung für KI-Assistenten
+# AGENTS.md: guide for AI assistants
 
-Diese Datei richtet sich an KI-Assistenten (Claude Code, Codex, Copilot, Cursor …), die in diesem
-Repository arbeiten. Menschen finden dasselbe ausführlicher in [`README.md`](README.md) und
+This file is meant for AI assistants (Claude Code, Codex, Copilot, Cursor …) working in this
+repository. Humans find the same in more detail in [`README.md`](README.md) and
 [`docs/`](docs).
 
-## Projekt in einem Satz
+## The project in one sentence
 
-ViTs und CNNs auf den **25 Hunderassen von Oxford-IIIT Pet**. Dieser Stand ist **Meilenstein 2**:
-Station 1 „Adaptation“ (Linear Probing, LoRA, volles Fine-Tuning vs. vortrainierte CNNs) mit den
-Zusatzblöcken `make why` (warum > 90 %?) und `make explain` (Erklärungskarten) sowie Station 2
-„Compression“ (Knowledge Distillation des besten ViT in DeiT-Ti und DeiT-S, `make station2`). Station 3
-folgt in einem späteren Stand. Modul *Deep Learning for Computer Vision*, HSBI, WS 2026/27.
+ViTs and CNNs on the **25 dog breeds of Oxford-IIIT Pet**. This state is **milestone 2**:
+station 1 "Adaptation" (linear probing, LoRA, full fine-tuning vs. pretrained CNNs) with the
+additional blocks `make why` (why > 90 %?) and `make explain` (explanation maps), and station 2
+"Compression" (knowledge distillation of the best ViT into DeiT-Ti and DeiT-S, `make station2`). Station 3
+follows in a later state. Module *Deep Learning for Computer Vision*, HSBI, winter semester 2026/27.
 
-## Vor jeder Aufgabe lesen
+## Read before every task
 
-| Datei | Wozu |
+| File | Purpose |
 |---|---|
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Module, Datenfluss, Ablauf, wo man was ändert |
-| [`docs/CONTEXT.md`](docs/CONTEXT.md) | Modul, Vorlesungen, Forschungsfragen, Hypothesen, Methodik |
-| [`docs/TECHNICAL.md`](docs/TECHNICAL.md) | Setup, Config-Schema, CLI, Troubleshooting |
-| [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md) | Anforderung des Moduls → Umsetzung → Ergebnisdatei (bei Änderungen pflegen) |
-| [`docs/milestones/`](docs/milestones) | Gliederungen und Checklisten der Abgaben |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | verbindliche Repo-Regeln |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | modules, data flow, pipeline, where to change what |
+| [`docs/CONTEXT.md`](docs/CONTEXT.md) | module, lectures, research questions, hypotheses, methodology |
+| [`docs/TECHNICAL.md`](docs/TECHNICAL.md) | setup, config schema, CLI, troubleshooting |
+| [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md) | module requirement → implementation → result file (keep up to date when things change) |
+| [`docs/milestones/`](docs/milestones) | outlines and checklists of the submissions |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | binding repository rules |
 
-## Befehle
+## Commands
 
 ```bash
-make setup                 # einmal: venv, PyTorch, Paket, Datensatz, Tests
-make test                  # pytest auf der CPU, ohne Downloads (vor jedem Commit)
-make lint                  # ruff check + format --check (vor jedem Commit)
-make smoke                 # ganze Pipeline auf Mini-Teilmenge (Minuten)
-make all                   # Station 1 + 2 + why + explain + Reports (GPU, mehrere Stunden)
+make setup                 # once: venv, PyTorch, package, dataset, tests
+make test                  # pytest on the CPU, without downloads (before every commit)
+make lint                  # ruff check + format --check (before every commit)
+make smoke                 # whole pipeline on a tiny subset (minutes)
+make all                   # station 1 + 2 + why + explain + reports (GPU, several hours)
 make station1|why|explain
-make paper                 # Paper bauen (latexmk oder tectonic)
+make paper                 # build the paper (latexmk or tectonic)
 python scripts/train.py configs/<...>.yaml --set key=value
 ```
 
-## Arbeitsweise
+## Way of working
 
-- Mit dem Team **auf Deutsch** kommunizieren; Code, Docstrings und Commit-Messages **auf Englisch**.
+- Communicate with the team **in German**; write code, docstrings, commit messages and documentation
+  **in English**. The papers in `paper/` are written in German.
 - **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`, `style:`, `exp:`),
-  klein und thematisch. **Direkt auf `main` committen und pushen, keine Pull Requests.**
-- Gemeinsamer Code → `src/animal_vit/`, Experimente → YAML in `configs/`, CLI → `scripts/`.
-  Keine Logik in Notebooks. Pfade nur über `animal_vit.paths`.
-- Schwere Abhängigkeiten (torch, transformers) **innerhalb** der Funktionen importieren, damit Tests und
-  Hilfsmodule leicht bleiben.
-- Neue Funktion → Test in `tests/` (ohne Downloads, Mini-Modelle aus `tests/conftest.py`).
-- Reports (`scripts/report_*.py`) erzeugen Zahlen **und** Texte. Aussagen nur, wenn der Unterschied die
-  Seed-Streuung übersteigt (siehe `report_tools.paired_delta`, `distillation_analysis.compare_independent`).
+  small and focused. **Commit and push directly to `main`, no pull requests.**
+- Shared code → `src/animal_vit/`, experiments → YAML in `configs/`, CLI → `scripts/`.
+  No logic in notebooks. Paths only via `animal_vit.paths`.
+- Import heavy dependencies (torch, transformers) **inside** the functions, so that tests and
+  helper modules stay lightweight.
+- New function → test in `tests/` (without downloads, mini models from `tests/conftest.py`).
+- Reports (`scripts/report_*.py`) produce numbers **and** text. Make statements only if the difference
+  exceeds the spread across seeds (see `report_tools.paired_delta`, `distillation_analysis.compare_independent`).
 
-## Wissenschaftliche Regeln
+## Scientific rules
 
-- Modellauswahl **nur auf `validation`**, `test` einmal am Ende. Hyperparameter (z. B. CNN-Lernrate)
-  ebenfalls auf Validation wählen.
-- 3 Seeds, Mittelwert ± Std, Accuracy **und** Macro-F1.
-- CNNs immer **vortrainiert** anpassen (Vorgabe des Dozenten); Training ohne Pretraining nur als
-  Vergleich (`make why`).
-- Zahlen in Paper, Folien und Gliederungen nur aus `results/` übernehmen, nie erfinden.
+- Model selection **only on `validation`**, `test` once at the end. Choose hyperparameters (e.g. the CNN
+  learning rate) on validation as well.
+- 3 seeds, mean ± std, accuracy **and** macro-F1.
+- Always adapt CNNs **pretrained** (requirement of the lecturer); training without pretraining only as a
+  comparison (`make why`).
+- Take numbers in papers, slides and outlines only from `results/`, never invent them.
 
-## Grenzen
+## Limits
 
-- Git-Historie nicht umschreiben, keine Commits oder Autorenangaben entfernen.
-- Keine Datensätze, Modellgewichte oder Zugangsdaten committen (`data/`, `runs/` sind ignoriert).
-- Externe Quellen im Code, in den Docs und in den Papern angeben (Modulregel).
-- GPU-Läufe nicht als erfolgreich melden, ohne die Ausgabe gesehen zu haben.
-- Abbildungen (`*.png`, `*.pdf`) liegen in Git LFS; ohne `git lfs` sind es nur Platzhalter-Textdateien.
+- Do not rewrite the Git history, do not remove commits or author information.
+- Do not commit datasets, model weights or credentials (`data/`, `runs/` are ignored).
+- Name external sources in the code, in the docs and in the papers (module rule).
+- Do not report GPU runs as successful without having seen their output.
+- Figures (`*.png`, `*.pdf`) are stored in Git LFS; without `git lfs` they are only placeholder text files.

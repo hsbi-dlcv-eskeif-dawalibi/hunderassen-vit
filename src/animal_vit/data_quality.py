@@ -1,4 +1,4 @@
-"""Data quality check for station 1 ("Prüfen Sie die Qualität Ihrer Daten", lecture 01).
+"""Data quality check for station 1 ("check the quality of your data", lecture 01).
 
 For every image of the selected breeds this module records file format, colour mode, size,
 an MD5 hash (exact duplicates) and the share of the image covered by the pet (from the trimap).
@@ -7,7 +7,7 @@ an MD5 hash (exact duplicates) and the share of the image covered by the pet (fr
 ``results/data_quality/``.
 
 Nothing is deleted or changed here: the report lists problems, and the decision
-("Datenbereinigung soweit notwendig") is documented in the paper.
+("data cleaning as far as necessary") is documented in the paper.
 """
 
 from __future__ import annotations
@@ -112,35 +112,35 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def findings(summary: dict[str, Any]) -> list[str]:
-    """Plain-language findings (German) for the report; each one is something to mention in the paper."""
+    """Plain-language findings for the report; each one is something to mention in the paper."""
     out = []
     b = summary["balance"]
     out.append(
-        f"Klassenbalance: {b['min']}–{b['max']} Bilder pro Rasse (Verhältnis {b['ratio_max_min']:.2f}), "
-        + ("nahezu balanciert." if b["ratio_max_min"] < 1.2 else "unbalanciert, Macro-F1 mitberichten.")
+        f"Class balance: {b['min']}–{b['max']} images per breed (ratio {b['ratio_max_min']:.2f}), "
+        + ("nearly balanced." if b["ratio_max_min"] < 1.2 else "imbalanced, also report macro-F1.")
     )
     non_rgb = {m: n for m, n in summary["modes"].items() if m != "RGB"}
     if non_rgb:
-        out.append(f"Farbmodi ungleich RGB: {non_rgb}. Werden beim Laden nach RGB konvertiert.")
+        out.append(f"Colour modes other than RGB: {non_rgb}. Converted to RGB when loading.")
     if summary["gray_content"]:
-        out.append(f"{summary['gray_content']} Bilder sind inhaltlich Graustufen (alle Kanäle gleich).")
+        out.append(f"{summary['gray_content']} images are grayscale in content (all channels equal).")
     s = summary["size"]
     out.append(
-        f"Bildgröße im Median {s['width_median']:.0f}×{s['height_median']:.0f} px; "
-        f"{s[f'short_side_below_{SMALL_SIDE}']} Bilder mit kürzerer Seite < {SMALL_SIDE} px (werden hochskaliert)."
+        f"Median image size {s['width_median']:.0f}×{s['height_median']:.0f} px; "
+        f"{s[f'short_side_below_{SMALL_SIDE}']} images with a shorter side < {SMALL_SIDE} px (are upscaled)."
     )
     p = summary["pet_fraction"]
     if p["mean"] is not None:
         out.append(
-            f"Das Tier bedeckt im Mittel {100 * p['mean']:.0f} % des Bildes; "
-            f"{p[f'below_{SMALL_PET_FRACTION}']} Bilder mit < {100 * SMALL_PET_FRACTION:.0f} % (Hintergrund dominiert)."
+            f"The animal covers {100 * p['mean']:.0f} % of the image on average; "
+            f"{p[f'below_{SMALL_PET_FRACTION}']} images with < {100 * SMALL_PET_FRACTION:.0f} % (background dominates)."
         )
     if summary["duplicates"]:
         out.append(
-            f"{len(summary['duplicates'])} Gruppen exakter Duplikate, davon "
-            f"{len(summary['duplicates_across_splits'])} über Splits hinweg (Leakage-Risiko) und "
-            f"{len(summary['duplicates_with_different_labels'])} mit unterschiedlichen Labels."
+            f"{len(summary['duplicates'])} groups of exact duplicates, of which "
+            f"{len(summary['duplicates_across_splits'])} across splits (leakage risk) and "
+            f"{len(summary['duplicates_with_different_labels'])} with different labels."
         )
     else:
-        out.append("Keine exakten Duplikate gefunden.")
+        out.append("No exact duplicates found.")
     return out
