@@ -139,6 +139,13 @@ Testsplit, Mittelwert ± Standardabweichung über 3 Seeds; Teacher: ViT-B/16 mit
 So lernt der Student vom Teacher (Hinton et al. 2015): Der Teacher bleibt eingefroren; seine weichen
 Wahrscheinlichkeiten zeigen dem Student auch, welche Rassen sich ähneln.
 
+<p align="center">
+  <img src="docs/assets/hunderassen-vit-distillation.png" alt="Distillation: Teacher und Student sehen dasselbe Bild, der Loss mischt Cross-Entropy und KL-Divergenz" width="100%">
+</p>
+
+<details>
+<summary>Diagrammquelle (Mermaid)</summary>
+
 ```mermaid
 %%{init: {"flowchart": {"curve": "basis"}}}%%
 flowchart LR
@@ -163,6 +170,8 @@ flowchart LR
     class KL,CE s1
     class L loss
 ```
+
+</details>
 
 Details: [Report Station 2](results/ms2/REPORT.md) · Paper: `make paper-ms2`.
 
@@ -189,6 +198,13 @@ make all          # Station 1 + 2 + why + explain + Reports (GPU, mehrere Stunde
 
 Was die Befehle nacheinander erzeugen (jeder Schritt baut auf den Ergebnissen des vorigen auf):
 
+<p align="center">
+  <img src="docs/assets/hunderassen-vit-make-targets.png" alt="Make-Targets: make data, make station1, make station2 sowie make why und make explain bis results und paper" width="100%">
+</p>
+
+<details>
+<summary>Diagrammquelle (Mermaid)</summary>
+
 ```mermaid
 %%{init: {"flowchart": {"curve": "basis"}}}%%
 flowchart LR
@@ -208,6 +224,8 @@ flowchart LR
     class C s2
     class R loss
 ```
+
+</details>
 
 Abgebrochene Läufe einfach neu starten: Fertige Läufe werden übersprungen.
 

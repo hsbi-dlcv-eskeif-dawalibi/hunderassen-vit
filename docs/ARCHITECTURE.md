@@ -6,6 +6,13 @@ Setup und Config-Schema stehen in [`TECHNICAL.md`](TECHNICAL.md), der fachliche 
 
 ## 1. Überblick
 
+<p align="center">
+  <img src="assets/hunderassen-vit-training-pipeline.png" alt="Von der Config zum Paper: configs, train.py, run_experiment, runs, Berichte, results und paper" width="100%">
+</p>
+
+<details>
+<summary>Diagrammquelle (Mermaid)</summary>
+
 ```mermaid
 flowchart LR
     A[configs/*.yaml] --> B[scripts/train.py]
@@ -17,6 +24,8 @@ flowchart LR
     E --> G[(results/<br/>REPORT.md, Abbildungen, tables.tex)]
     G --> H[paper/ms1<br/>make paper]
 ```
+
+</details>
 
 - **Eine Pipeline für alle Modelle.** ViT, ResNet und ConvNeXt laufen über
   `AutoModelForImageClassification` und denselben Hugging-Face-`Trainer`, mit identischem Protokoll.
@@ -45,6 +54,13 @@ flowchart LR
 
 ## 3. Paket `animal_vit`
 
+<p align="center">
+  <img src="assets/hunderassen-vit-modules.png" alt="Modul-Abhaengigkeiten im Paket animal_vit" width="100%">
+</p>
+
+<details>
+<summary>Diagrammquelle (Mermaid)</summary>
+
 ```mermaid
 flowchart TB
     paths --> config
@@ -64,6 +80,8 @@ flowchart TB
     clip_zeroshot --> why
     report_tools --> reports[scripts/report_*.py]
 ```
+
+</details>
 
 | Modul | Aufgabe | Station |
 |---|---|---|
@@ -88,6 +106,13 @@ flowchart TB
 
 ## 4. Ablauf (Meilensteine 1 und 2)
 
+<p align="center">
+  <img src="assets/hunderassen-vit-make-stations.png" alt="Die Make-Schritte von Station 1 und Station 2 im Detail" width="100%">
+</p>
+
+<details>
+<summary>Diagrammquelle (Mermaid)</summary>
+
 ```mermaid
 flowchart LR
     subgraph S1[Station 1: Adaptation]
@@ -108,6 +133,8 @@ flowchart LR
     c1 --> c3
     c2 --> c3
 ```
+
+</details>
 
 `scripts/select_teacher.py` wählt das beste Modell **nur nach Validation-Accuracy** (Gleichstand →
 kleinerer Validation-Loss) und schreibt `results/ms1/best_models.json`; `explain`, `why` und Station 2
