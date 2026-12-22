@@ -231,6 +231,18 @@ Abgebrochene Läufe einfach neu starten: Fertige Läufe werden übersprungen.
 
 ---
 
+## 🐳 Docker
+
+Das Image enthält die CPU-Umgebung mit Code und Konfigurationen. Es wird ab Version v1.1.0 mit jeder Version
+veröffentlicht. Datensatz und Modellgewichte werden zur Laufzeit geladen; für GPU-Läufe gilt weiterhin `make setup`.
+
+```bash
+docker run --rm -it ghcr.io/hsbi-dlcv-eskeif-dawalibi/hunderassen-vit:latest make help
+docker run --rm -it -v "$PWD/data:/app/data" -v "$PWD/runs:/app/runs" ghcr.io/hsbi-dlcv-eskeif-dawalibi/hunderassen-vit:latest python scripts/train.py configs/debug.yaml
+```
+
+---
+
 ## 🗂️ Struktur
 
 ```
