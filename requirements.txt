@@ -3,7 +3,7 @@
 torch>=2.2
 torchvision>=0.17
 transformers>=4.48,<5
-datasets>=2.18,<5
+datasets>=5.0.1,<6
 accelerate>=0.30
 numpy>=1.26
 pandas>=2.0
