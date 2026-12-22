@@ -1,0 +1,25 @@
+# Version updates. Dependabot only opens pull requests; merging stays manual, because a new
+# version of a training library can change results (see the transformers 5 upgrade).
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: monthly
+    # Open a pull request only when a new release is outside the allowed range, for example a new
+    # major version of a package with an upper bound. Releases the ranges already allow need no change.
+    versioning-strategy: increase-if-necessary
+    commit-message:
+      prefix: build
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
+      include: scope
