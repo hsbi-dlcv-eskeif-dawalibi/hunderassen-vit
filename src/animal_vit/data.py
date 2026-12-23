@@ -6,7 +6,7 @@ Supported datasets (``data.name`` in the config):
     Oxford-IIIT Pet: 37 cat and dog breeds, ~7.4k images, CC BY-SA 4.0
     (Parkhi et al., CVPR 2012). The project uses only the **25 dog breeds**
     (``data.species: dogs``, ~2.5k trainval / ~2.5k test images): breeds of one species
-    look alike, which makes the task fine-grained (recommendation of the lecturer).
+    look alike, which makes the task fine-grained.
     The official ``trainval`` split is divided into train/validation with a seeded,
     stratified split; the official ``test`` split is used only for the final
     evaluation. Every image comes with a
@@ -49,11 +49,11 @@ def build_transforms(size: int, mean: Sequence[float], std: Sequence[float], aug
 
     - ``none``:   resize + center crop (identical to evaluation)
     - ``light``:  random resized crop (scale 0.6-1) + horizontal flip. Project default:
-      plausible transformations only (lecture 01) and not "too much" augmentation for
-      fine-tuning a pretrained model (lecture 02, "Strategien").
+      plausible transformations only and not too much augmentation for
+      fine-tuning a pretrained model.
     - ``strong``: ``light`` + RandAugment (Cubuk et al., CVPRW 2020) + Random Erasing, i.e.
       CutOut (DeVries & Taylor 2017; Zhong et al., AAAI 2020). AugReg-style augmentation for
-      small datasets (Steiner et al., TMLR 2022, lecture 03).
+      small datasets (Steiner et al., TMLR 2022).
 
     Dogs have a meaningful up/down orientation, so there is no vertical flip and no hue
     jitter: fur colour is a breed cue.
@@ -203,7 +203,7 @@ def _breed_key(name: str) -> str:
 def species_classes(class_names: Sequence[str], species: str) -> list[int]:
     """Indices of the Oxford-IIIT Pet classes that belong to ``species``.
 
-    The professor recommended a single species to make the task fine-grained (breeds of one
+    A single species makes the task fine-grained (breeds of one
     animal look alike), so the project uses ``"dogs"`` (25 breeds) by default.
     """
     if species not in SPECIES:

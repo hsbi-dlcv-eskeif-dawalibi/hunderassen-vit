@@ -1,4 +1,4 @@
-"""Training pipeline (Hugging Face ``Trainer``) shared by all models and milestones.
+"""Training pipeline (Hugging Face ``Trainer``) shared by all models and stations.
 
 Pipeline of :func:`run_experiment`::
 
@@ -70,7 +70,7 @@ def _trainer_class():
                - lambda_out * H(prediction)          (output-entropy regularisation)
                - lambda_att * H(attention)           (attention-entropy regularisation)
 
-        Knowledge distillation follows lecture 03 / Hinton et al. (2015): the student
+        Knowledge distillation follows Hinton et al. (2015): the student
         matches the temperature-softened teacher distribution via KL divergence.
         """
 
@@ -345,7 +345,7 @@ def run_experiment(cfg: ExperimentConfig) -> dict:
         **teacher_kwargs,
     )
     train_output = trainer.train()
-    # Wall-clock training time: one of the criteria for comparing fine-tuning strategies (MS1).
+    # Wall-clock training time: one of the criteria for comparing fine-tuning strategies (station 1).
     info["train_runtime_s"] = train_output.metrics.get("train_runtime")
     if cfg.modifications.trainable == "lora":
         # Fold B A into W: the saved model is a plain Hugging Face model (no extra inference cost,

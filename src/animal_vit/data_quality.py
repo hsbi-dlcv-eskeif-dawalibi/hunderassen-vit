@@ -1,4 +1,4 @@
-"""Data quality check for station 1 ("check the quality of your data", lecture 01).
+"""Data quality check for station 1.
 
 For every image of the selected breeds this module records file format, colour mode, size,
 an MD5 hash (exact duplicates) and the share of the image covered by the pet (from the trimap).
@@ -7,7 +7,7 @@ an MD5 hash (exact duplicates) and the share of the image covered by the pet (fr
 ``results/data_quality/``.
 
 Nothing is deleted or changed here: the report lists problems, and the decision
-("data cleaning as far as necessary") is documented in the paper.
+about cleaning is documented in the paper.
 """
 
 from __future__ import annotations
@@ -112,7 +112,7 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def findings(summary: dict[str, Any]) -> list[str]:
-    """Plain-language findings for the report; each one is something to mention in the paper."""
+    """Plain-language findings for the report."""
     out = []
     b = summary["balance"]
     out.append(

@@ -1,7 +1,7 @@
 # Common tasks. Run `make help` for an overview.
 #
 #   make setup        # once: environment, packages, dataset
-#   make all          # EVERYTHING of milestones 1 and 2: data, runs, reports, why, explain, summary (resumable)
+#   make all          # EVERYTHING of stations 1 and 2: data, runs, reports, why, explain, summary (resumable)
 #   make smoke        # the same pipeline in minutes on a tiny subset (checks that everything runs)
 #   make station1     # station 1 (adaptation): runs, augmentation, cost, report, paper
 #   make station2     # station 2 (compression): distillation into DeiT-Ti / DeiT-S, report, paper
@@ -68,7 +68,7 @@ debug:           ## Smoke-test the training pipeline on a tiny subset
 	$(PYTHON) scripts/train.py configs/debug.yaml
 
 # ================================================================ everything
-all:             ## EVERYTHING of milestones 1 and 2: data, stations 1 and 2, why, explain, summary, results bundle (resumable)
+all:             ## EVERYTHING of stations 1 and 2: data, stations 1 and 2, why, explain, summary, results bundle (resumable)
 	$(MAKE) data data-report
 	$(MAKE) ms1 ms1-augment ms1-benchmark report-ms1
 	$(MAKE) best-models why explain
@@ -202,8 +202,8 @@ paper-ms2:       ## Build the station 2 paper (CVPR 2026 template) -> paper/ms2/
 	$(PYTHON) scripts/paper_figures_ms2.py --runs $(RUNS)
 	cd paper/ms2 && $(LATEX)
 
-tag:             ## Tag the submitted state, e.g. make tag MS=ms1 (git link in the paper), then git push --tags
-	git tag -a $(MS) -m "Submission $(MS)" && echo "tagged $(MS) - publish with: git push origin $(MS)"
+tag:             ## Tag the state a paper refers to, e.g. make tag MS=ms1, then git push --tags
+	git tag -a $(MS) -m "State of $(MS)" && echo "tagged $(MS) - publish with: git push origin $(MS)"
 
 # ================================================================ development
 test:            ## Run the unit and pipeline tests (CPU)

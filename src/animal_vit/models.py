@@ -230,7 +230,7 @@ def set_trainable(model, mode: str = "all") -> tuple[int, int]:
     """Freeze parameters according to ``mode`` and return ``(trainable, total)``.
 
     - ``"all"``       full fine-tuning (default in every original experiment)
-    - ``"head"``      classifier only (lecture 03: strategy for < 10k images)
+    - ``"head"``      classifier only (strategy for < 10k images)
     - ``"last_n:k"``  classifier + last ``k`` encoder blocks
     """
     if mode != "all":

@@ -2,7 +2,7 @@
 
 Generated automatically by `scripts/report_explain.py` (`make explain`). Models: the teachers of station 2 (best ViT and best CNN by validation) and the second CNN, seed 1 each.
 
-> **Lecture reference:** attention and attention visualisation (lecture 03), "What does the model really learn?" and "high accuracy does not prove that the right thing was learned" (lecture 04). The head analysis uses the annotations of the dataset, the deletion curve checks whether an explanation holds.
+> **Background:** attention visualisation and the question what a model has really learned, since high accuracy does not prove that the right thing was learned. The head analysis uses the annotations of the dataset, the deletion curve checks whether an explanation holds.
 
 ## 1. Why A and not B? Contrastive maps
 
@@ -55,20 +55,20 @@ Overlap (IoU) of the most important 20 % of the image (Grad-CAM) between two mod
 | ViT LoRA r=4 | ResNet-50 | 0.16 | 250 |
 | ConvNeXt-T | ResNet-50 | 0.28 | 250 |
 
-## 5. Findings (material for the discussion)
+## 5. Findings
 
-Derived from the numbers; wording and weighting are your job.
+Derived from the numbers.
 
-- **Contrastive maps:** describe in the figures *which* image parts separate A from B (head shape, snout, ears, coat, build). Oxford-IIIT Pet has no annotations for ears or eyes; this assignment is your qualitative observation and should be supported by several examples. If Grad-CAM and occlusion agree, the statement is more reliable.
+- **Contrastive maps:** the figures show which image parts separate A from B. Oxford-IIIT Pet has no annotations for ears or eyes, so naming those parts is a qualitative observation; it is more reliable where Grad-CAM and occlusion agree.
 - **Faithfulness (ViT LoRA r=4):** Occlusion is the most faithful (area 0.638 compared with 0.916 for random deletion, 30 % smaller). All methods lie below the random reference: the marked regions contribute more to the decision than random ones. The larger the gap, the more the map may be interpreted.
 - **Faithfulness (ConvNeXt-T):** Occlusion is the most faithful (area 0.590 compared with 0.885 for random deletion, 33 % smaller). All methods lie below the random reference: the marked regions contribute more to the decision than random ones. The larger the gap, the more the map may be interpreted.
 - **Faithfulness (ResNet-50):** Grad-CAM is the most faithful (area 0.118 compared with 0.626 for random deletion, 81 % smaller). All methods lie below the random reference: the marked regions contribute more to the decision than random ones. The larger the gap, the more the map may be interpreted.
 - **Caution (ResNet-50):** random painting alone already lowers the confidence strongly (87 % → 10 %). The model is therefore generally sensitive to grey areas (cf. the variant "dog only on grey" in station 3). So only compare the areas of this model with each other, not with other models.
 - **Head:** with the most faithful method of each model (section 2), the saliency on the head is ConvNeXt-T 3.7× (Occlusion), ViT LoRA r=4 3.4× (Occlusion), ResNet-50 3.1× (Grad-CAM) above its share of the area. All models therefore rely on the head to a similar degree. Breeds differ mainly at the head (snout, ears, eye region); this is the same region a human uses too. The background is below 1, in line with the background tests in station 3.
 - **Methods contradict each other (ViT LoRA r=4):** head focus with Grad-CAM 1.3×, with occlusion 3.4×. Grad-CAM is known to be unreliable for ViTs (Chefer et al., CVPR 2021); here the method that does better in the deletion test counts.
-- **Agreement:** ViT LoRA r=4 and ConvNeXt-T overlap with only IoU 0.15 (hardly more than two random maps, chance ≈ 0.11). Equal accuracy therefore does not mean that the models use the same image parts; this fits the guiding question "What do vision transformers see?". Limitation: the agreement is based on Grad-CAM, which does worst for the ViT in the deletion test; moreover the maps differ in resolution (ViT 14×14 patches, CNNs 7×7). That the two CNNs agree more with each other than with the ViT is the more robust result.
+- **Agreement:** ViT LoRA r=4 and ConvNeXt-T overlap with only IoU 0.15 (hardly more than two random maps, chance ≈ 0.11). Equal accuracy therefore does not mean that the models use the same image parts. Limitation: the agreement is based on Grad-CAM, which does worst for the ViT in the deletion test; moreover the maps differ in resolution (ViT 14×14 patches, CNNs 7×7). That the two CNNs agree more with each other than with the ViT is the more robust result.
 
-## Sources (cite in the paper)
+## Sources
 
 - Selvaraju et al., Grad-CAM, ICCV 2017; implementation: Gildenblat et al., pytorch-grad-cam (github.com/jacobgil/pytorch-grad-cam)
 - Zeiler & Fergus, Visualizing and Understanding Convolutional Networks, ECCV 2014 (Occlusion); implementation: Kokhlikyan et al., Captum, 2020 (captum.ai)

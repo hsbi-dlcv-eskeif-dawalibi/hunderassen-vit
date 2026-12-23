@@ -1,8 +1,8 @@
 """Report of ``make explain``: why this breed and not the other?
 
 Reads ``results/explain/`` (written by ``scripts/explain.py``) and writes ``REPORT.md`` with
-``deletion_curves.png``. Every number comes from the CSV files; the findings are material for the
-discussion, not finished text.
+``deletion_curves.png``. Every number comes from the CSV files; the findings are derived
+from the numbers.
 
 Example::
 
@@ -53,10 +53,9 @@ def section_contrastive(out: Path, findings: list[str]) -> list[str]:
     ]
     if figs:
         findings.append(
-            "- **Contrastive maps:** describe in the figures *which* image parts separate A from B (head shape, "
-            "snout, ears, coat, build). Oxford-IIIT Pet has no annotations for ears or eyes; this "
-            "assignment is your qualitative observation and should be supported by several examples. If "
-            "Grad-CAM and occlusion agree, the statement is more reliable."
+            "- **Contrastive maps:** the figures show which image parts separate A from B. Oxford-IIIT Pet has no "
+            "annotations for ears or eyes, so naming those parts is a qualitative observation; it is more "
+            "reliable where Grad-CAM and occlusion agree."
         )
     return lines
 
@@ -243,7 +242,7 @@ def section_agreement(out: Path, findings: list[str]) -> list[str]:
             findings.append(
                 f"- **Agreement:** {lo.model_a} and {lo.model_b} overlap with only IoU {lo.iou_top20:.2f} "
                 f"({verdict}, chance ≈ {random_iou:.2f}). Equal accuracy therefore does not mean that the models "
-                'use the same image parts; this fits the guiding question "What do vision transformers see?". '
+                "use the same image parts. "
                 "Limitation: the agreement is based on Grad-CAM, which does worst for the ViT in the deletion "
                 "test; moreover the maps differ in resolution (ViT 14×14 patches, CNNs 7×7). That the "
                 "two CNNs agree more with each other than with the ViT is the more robust result."
@@ -265,9 +264,9 @@ def main() -> None:
         "Generated automatically by `scripts/report_explain.py` (`make explain`). Models: the teachers of station 2 "
         "(best ViT and best CNN by validation) and the second CNN, seed 1 each.",
         "",
-        '> **Lecture reference:** attention and attention visualisation (lecture 03), "What does the model '
-        'really learn?" and "high accuracy does not prove that the right thing was learned" (lecture 04). The '
-        "head analysis uses the annotations of the dataset, the deletion curve checks whether an explanation holds.",
+        "> **Background:** attention visualisation and the question what a model has really learned, since high "
+        "accuracy does not prove that the right thing was learned. The head analysis uses the annotations of the "
+        "dataset, the deletion curve checks whether an explanation holds.",
     ]
     lines += section_contrastive(out, findings)
     lines += section_faithfulness(out, findings, areas)
@@ -276,13 +275,13 @@ def main() -> None:
 
     lines += [
         "",
-        "## 5. Findings (material for the discussion)",
+        "## 5. Findings",
         "",
-        "Derived from the numbers; wording and weighting are your job.",
+        "Derived from the numbers.",
         "",
         *findings,
     ]
-    lines += ["", "## Sources (cite in the paper)", "", *[f"- {s}" for s in SOURCES]]
+    lines += ["", "## Sources", "", *[f"- {s}" for s in SOURCES]]
     lines += [
         "",
         "## Files",

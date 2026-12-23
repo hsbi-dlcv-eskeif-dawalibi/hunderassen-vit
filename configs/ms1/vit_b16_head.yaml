@@ -1,6 +1,6 @@
 # Station 1 "Adaptation" - ViT-B/16 linear probing.
-# Backbone frozen, only the new classifier head is trained (slides: "ViT: linear probing ...
-# retrain only the head"; lecture 03: strategy for small datasets < 10k images).
+# Backbone frozen, only the new classifier head is trained (the usual
+# strategy for small datasets).
 # A frozen backbone needs a larger learning rate for the new head than full fine-tuning.
 #
 #   make ms1-vit      # all ViT adaptation methods x SEEDS

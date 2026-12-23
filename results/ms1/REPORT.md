@@ -80,19 +80,17 @@ Most frequent confusions (over all seeds):
 | Chihuahua | Miniature Pinscher | 10 |
 | American Bulldog | Boxer | 10 |
 
-## 5b. Findings and possible explanations (material for the discussion)
+## 5b. Findings and possible explanations
 
-Derived from the results: finding, possible reason with source, what has to be argued in the paper. Wording and weighing are your job.
+Derived from the results: each finding with a possible reason and its source. The explanations are hypotheses, not proofs.
 
 - **LoRA vs. linear probing:** ViT LoRA r=8 compared with linear probing +0.17 pp (within the seed spread). Possible explanation: linear probing can only reweight the frozen ImageNet features; LoRA additionally adapts the attention and can work out fine breed differences (Hu et al. 2022). If the gap is small, the ImageNet features are already good for dogs (ImageNet contains about 120 dog breeds; cf. Kornblith et al. 2019).
-- **LoRA vs. full fine-tuning:** +0.82 pp (larger than the seed spread) with 0.37 % of the trainable parameters. Possible explanation: the required adaptation has a low rank (Hu et al. 2022); full fine-tuning is more likely to overfit on about 2,250 images. Check the learning curves (validation_curves.png).
+- **LoRA vs. full fine-tuning:** +0.82 pp (larger than the seed spread) with 0.37 % of the trainable parameters. Possible explanation: the required adaptation has a low rank (Hu et al. 2022); full fine-tuning is more likely to overfit on about 2,250 images. Learning curves: `validation_curves.png`.
 - **LoRA rank:** r=4: 96.1 % → r=8: 96.2 % → r=16: 96.0 %. If the accuracy hardly rises, a small rank is enough (diminishing returns, hypothesis A3); what matters then is *which* layers are adapted.
 - **Target layers:** all linear layers vs. query/value only (r = 8): -0.39 pp (within the seed spread). Hu et al. (2022) adapt only query/value; more layers give more degrees of freedom, but also more parameters.
-- **ViT vs. CNN:** best ViT (ViT LoRA r=8) compared with best CNN (ConvNeXt-T (CNN)) +1.42 pp (larger than the seed spread). For context: different pretraining (ViT ImageNet-21k, CNNs ImageNet-1k), the inductive bias of CNNs helps with little data (lecture 03), ConvNeXt adopts design decisions of transformers (Liu et al. 2022).
-- **Augmentation:** order light (96.2 %) > none (96.0 %) > strong (95.9 %). Possible explanation: with little data, augmentation acts as regularisation (lecture 01, Steiner et al. 2022); too strong augmentation changes breed features (coat colour, shape) and hurts (lecture 02: "avoid too much augmentation").
-- **Errors:** most frequent confusion American Pit Bull Terrier → Staffordshire Bull Terrier (62×). Justify with example images: visually similar breeds, puppies, unusual perspectives?
-
-**Questions the discussion should answer:** Which method is best and why? Is LoRA worth it compared with linear probing and full fine-tuning (accuracy per parameter, training time)? Are the differences larger than the spread across seeds? On which data would a different method win?
+- **ViT vs. CNN:** best ViT (ViT LoRA r=8) compared with best CNN (ConvNeXt-T (CNN)) +1.42 pp (larger than the seed spread). For context: different pretraining (ViT ImageNet-21k, CNNs ImageNet-1k), the inductive bias of CNNs helps with little data, ConvNeXt adopts design decisions of transformers (Liu et al. 2022).
+- **Augmentation:** order light (96.2 %) > none (96.0 %) > strong (95.9 %). Possible explanation: with little data, augmentation acts as regularisation (Steiner et al. 2022); too strong augmentation changes breed features (coat colour, shape) and hurts.
+- **Errors:** most frequent confusion American Pit Bull Terrier → Staffordshire Bull Terrier (62×). Candidate reasons: visually similar breeds, puppies, unusual perspectives.
 
 ## 6. Files
 

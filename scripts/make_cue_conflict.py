@@ -1,7 +1,7 @@
 """Generate shape-vs-texture cue-conflict images with neural style transfer.
 
 Each image keeps the *content* (shape) of a test image of breed A and takes the *style*
-(texture) of a test image of a different breed B (Gatys et al., lecture 05). Output:
+(texture) of a test image of a different breed B (Gatys et al. 2016). Output:
 ``data/cue_conflict/<id>.png`` plus ``index.csv`` with shape and texture labels.
 
 Style transfer is an optimisation per image (~5-10 s on a GPU), so a balanced subset

@@ -62,7 +62,7 @@ class LoRAConfig:
 
 @dataclass
 class ModificationConfig:
-    """Changes to the model: fine-tuning strategy (MS1), component swaps (MS2), attention tweaks."""
+    """Changes to the model: fine-tuning strategy (station 1), component swaps (extra analysis), attention tweaks."""
 
     #: Attention temperature T in softmax(QK^T / (sqrt(d_k) * T)); 1.0 = unchanged.
     attention_temperature: float = 1.0
@@ -80,23 +80,23 @@ class ModificationConfig:
     trainable: str = "all"
     #: LoRA settings, only used with ``trainable: lora``.
     lora: LoRAConfig = field(default_factory=LoRAConfig)
-    #: MS2 component swap - position embeddings: ``"learned"`` (pretrained, default),
+    #: Component swap - position embeddings: ``"learned"`` (pretrained, default),
     #: ``"none"`` (zeroed + frozen: the encoder sees a bag of patches) or ``"shuffled"``
     #: (pretrained vectors assigned to random positions).
     positional_embedding: str = "learned"
-    #: MS2 component swap - patch embedding: ``"linear"`` (pretrained 16x16 projection)
+    #: Component swap - patch embedding: ``"linear"`` (pretrained 16x16 projection)
     #: or ``"conv_stem"`` (small convolutional stem, Xiao et al. 2021, trained from scratch).
     patch_embedding: str = "linear"
 
 
 @dataclass
 class DistillationConfig:
-    """Knowledge distillation from a trained teacher run (station 2, lecture 03)."""
+    """Knowledge distillation from a trained teacher run (station 2)."""
 
     #: Path to a trained teacher (run directory of scripts/train.py, i.e. ``runs/<name>``
     #: or its ``model/`` subfolder). ``None`` disables distillation.
     teacher: str | None = None
-    #: Weight of the hard-label loss: L = alpha * CE + (1 - alpha) * T^2 * KL (lecture 03).
+    #: Weight of the hard-label loss: L = alpha * CE + (1 - alpha) * T^2 * KL (Hinton et al. 2015).
     alpha: float = 0.5
     #: Softmax temperature for the soft targets.
     temperature: float = 4.0
@@ -116,7 +116,7 @@ class DataConfig:
     #: ``"oxford_pets"`` (default) or ``"image_folder"`` (generic ImageFolder, offline tests).
     name: str = "oxford_pets"
     #: Oxford-IIIT Pet only: ``"dogs"`` (25 breeds, project default), ``"cats"`` (12) or ``"all"`` (37).
-    #: One species makes the task fine-grained (recommendation of the lecturer).
+    #: One species makes the task fine-grained.
     species: str = "dogs"
     #: Augmentation preset for the training split: ``"none"``, ``"light"`` or ``"strong"``.
     augmentation: str = "light"

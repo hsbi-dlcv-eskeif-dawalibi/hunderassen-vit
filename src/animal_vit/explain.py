@@ -1,6 +1,6 @@
 """Why this breed and not the other? Explanation methods and checks for ``make explain``.
 
-Standard methods come from two libraries (cite them in the paper):
+Standard methods come from two libraries:
 
 - **Grad-CAM** (Selvaraju et al., ICCV 2017) via ``pytorch-grad-cam`` (Gildenblat et al.,
   https://github.com/jacobgil/pytorch-grad-cam).

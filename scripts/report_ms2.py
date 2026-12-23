@@ -1,4 +1,4 @@
-"""Station 2 report ("Compression"): everything needed for the paper, from ``runs/ms2_*``.
+"""Station 2 report ("Compression"): tables, figures and findings from ``runs/ms2_*``.
 
 Runs are classified from their ``config.json`` (student, teacher family, alpha, T, share of
 training data), so run names do not matter. Comparisons with and without distillation are
@@ -829,17 +829,16 @@ def interpretation(
     gains, teacher_diff, by_cond, cond, t_acc, t_params, tsum, best_T, t_clear, frac_gain, breed_diff, latency,
     max_epochs,
 ) -> list[str]:  # fmt: skip
-    """Data-driven findings with candidate explanations and sources, as material for the discussion.
+    """Data-driven findings with candidate explanations and sources.
 
-    The statements are derived from the numbers; they are hypotheses to check and to argue in the paper,
-    not finished text.
+    The statements are derived from the numbers; the explanations are hypotheses, not proofs.
     """
     out = [
         "",
-        "## 9. Findings and possible explanations (material for the discussion)",
+        "## 9. Findings and possible explanations",
         "",
-        "Derived from the results. Every line names the finding, a possible reason with source and what "
-        "you should check or justify in the paper. Wording and weighing are your job.",
+        "Derived from the results: each finding with a possible reason and its source. The explanations are "
+        "hypotheses, not proofs.",
         "",
     ]
     teacher_txt = "unknown" if is_missing(t_acc) else f"{100 * t_acc:.1f} %"
@@ -852,14 +851,13 @@ def interpretation(
             out.append(
                 f"- **{student}: distillation helps (+{pp:.2f} pp, > 2·SE).** Possible explanation: the soft "
                 'teacher distributions contain similarities between breeds ("dark knowledge", Hinton et al. 2015) '
-                "that hard labels do not have. Check: are the breeds with the largest gain visually similar to "
-                "other breeds (confusions in station 1)?"
+                "that hard labels do not have."
             )
         elif eff == "negative":
             out.append(
                 f"- **{student}: distillation hurts ({pp:.2f} pp).** Possible explanations: the student inherits "
                 f"errors of the teacher (teacher accuracy {teacher_txt}); students often match the teacher "
-                "distribution poorly (Stanton et al. 2021). Check: accuracy of the teacher, choice of α/T (section 4)."
+                "distribution poorly (Stanton et al. 2021). Choice of α/T: section 4."
             )
         else:
             out.append(
@@ -868,7 +866,6 @@ def interpretation(
                 "Possible reasons: training too "
                 "short (distillation needs long, consistent runs, Beyer et al. 2022); capacity gap "
                 f"between teacher and student (Cho & Hariharan 2019); teacher accuracy {teacher_txt}. "
-                'Important: "no effect" is a valid result if it is justified.'
             )
     g_ti, g_s = gains.get(("DeiT-Ti", "ViT")), gains.get(("DeiT-S", "ViT"))
     if g_ti and g_s:
@@ -905,7 +902,7 @@ def interpretation(
                     out.append(
                         f"- **{s} + KD surpasses its CNN teacher** ({100 * s_acc:.2f} % vs. {acc_c:.2f} %). "
                         "Touvron et al. (2021) observe this too: the student learns from labels *and* teacher and is "
-                        "not limited to the teacher accuracy. An interesting point for the discussion."
+                        "not limited to the teacher accuracy."
                     )
         elif any(v.startswith("no, the reverse") for v in verdicts.values()):
             out.append(
@@ -919,12 +916,12 @@ def interpretation(
                 f"CNN {acc_c:.1f} %). The DeiT claim (Touvron et al. 2021) that a CNN teacher passes its "
                 "inductive bias on to the ViT cannot be confirmed here. Possible reasons: our students are "
                 f"already ImageNet-pretrained (in DeiT they learned from scratch), and {epochs_txt} are short for "
-                "distillation (Beyer et al. 2022). An honest null result."
+                "distillation (Beyer et al. 2022). A null result."
             )
     if best_T is not None and not t_clear:
         out.append(
             f"- **Temperature/α:** the differences in the sweep are smaller than the spread across seeds of DeiT-Ti "
-            f"(best T on average: {best_T:g}). Honest statement: on this dataset distillation is robust to "
+            f"(best T on average: {best_T:g}). On this dataset distillation is robust to "
             "α and T; a recommendation would need several seeds per cell."
         )
     elif best_T is not None:
@@ -944,7 +941,7 @@ def interpretation(
         if verdict.startswith("indistinguishable"):
             text = (
                 "not reliably different. Interpretation: the spread across seeds with little data is large; the "
-                "expected effect (the teacher replaces missing data) cannot be shown here, an honest null result."
+                "expected effect (the teacher replaces missing data) cannot be shown here, a null result."
             )
         elif verdict == "yes":
             text = "larger. Interpretation: the teacher partly replaces missing training data."
@@ -959,9 +956,9 @@ def interpretation(
     if not is_missing(t_acc) and not is_missing(t_params) and s_kd in by_cond.index:
         r = by_cond.loc[s_kd]
         out.append(
-            f"- **Is the compression worth it?** DeiT-S + KD reaches {100 * r['accuracy_mean'] / t_acc:.0f} % of the "
-            f"teacher accuracy with {t_params / r['total_params_mean']:.1f}× fewer parameters. Weigh this against "
-            "the latencies in section 6: for which use (e.g. a mobile device) is this enough?"
+            f"- **Compression:** DeiT-S + KD reaches {100 * r['accuracy_mean'] / t_acc:.0f} % of the "
+            f"teacher accuracy with {t_params / r['total_params_mean']:.1f}× fewer parameters. Latencies: "
+            "section 6."
         )
         s_lat, t_lat = latency.get("DeiT-S"), latency.get("Teacher ViT")
         if s_lat is not None and t_lat is not None and s_lat >= 0.9 * t_lat:
@@ -969,20 +966,18 @@ def interpretation(
                 f"- **Latency hardly drops** (DeiT-S {s_lat:.2f} ms vs. teacher {t_lat:.2f} ms, batch 1), although "
                 "GFLOPs drop many times over: at batch 1 on the GPU the overhead per layer dominates, and "
                 "DeiT-S has as many blocks (12) as ViT-B. The advantage shows on CPU/mobile devices or "
-                "in throughput with large batches; mention it in the paper."
+                "in throughput with large batches."
             )
     if breed_diff is not None and len(breed_diff):
         top = ", ".join(breed_diff[breed_diff > 0].tail(3)[::-1].index) or "none"
         low = ", ".join(breed_diff[breed_diff < 0].head(3).index) or "none"
         out.append(
-            f"- **Breeds:** KD gains mainly for {top}, losses for {low}. Justify with example images "
-            "(similarity to other breeds, image quality, number of training images)."
+            f"- **Breeds:** KD gains mainly for {top}, losses for {low}. Possible factors: "
+            "similarity to other breeds, image quality, number of training images."
         )
     out += [
         "",
-        "**Questions the discussion should answer:** Why does distillation help here (or not)? Is the "
-        "effect larger than the spread across seeds? What does this mean for using small models? Which "
-        "limitations does the experiment have (one dataset, short runs, logit distillation only)?",
+        "**Limitations:** one dataset, short runs, logit distillation only.",
     ]
     return out
 

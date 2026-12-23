@@ -1,8 +1,8 @@
-"""Attention manipulations used in milestone 2 (and reused on DeiT/BEiT in milestone 3).
+"""Attention manipulations of the extra analyses.
 
 All functions operate in place on a Hugging Face image classifier.
 
-Lecture background (03 - Transformer): scaled dot-product attention
+Background: scaled dot-product attention
 
     A = softmax(Q K^T / sqrt(d_k)),   out = A V
 

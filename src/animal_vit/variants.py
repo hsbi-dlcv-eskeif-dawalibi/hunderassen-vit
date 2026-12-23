@@ -16,7 +16,7 @@ Variant            What stays                                                  Q
 
 Inspired by the "Backgrounds Challenge" (Xiao et al., ICLR 2021) and the patch-shuffle
 experiments of Naseer et al. (*Intriguing Properties of Vision Transformers*, NeurIPS
-2021). Lecture link: 04 (bias, "what does the model really learn?") and 05 (texture).
+2021).
 """
 
 from __future__ import annotations

@@ -1,12 +1,12 @@
-"""Milestone 2: swap components of a pretrained ViT/DeiT.
+"""Extra analysis: swap components of a pretrained ViT/DeiT.
 
-The task of milestone 2 is to *replace components of the ViT architecture* and study the
-effect. This module replaces the two components that decide how a ViT turns an image
+Components of the ViT architecture are replaced and the effect is studied. This module
+replaces the two components that decide how a ViT turns an image
 into tokens - the parts that most clearly separate a ViT from a CNN:
 
 Position embeddings (``modifications.positional_embedding``)
     A transformer treats its input as a *set*; spatial layout only enters through the
-    position embeddings (lecture 03, "Positional Encoding").
+    position embeddings.
 
     - ``learned``  - pretrained embeddings (baseline)
     - ``none``     - embeddings zeroed and frozen: the encoder sees a bag of patches.
@@ -90,7 +90,7 @@ def set_patch_embedding(model, mode: str) -> None:
 def apply_components(
     model, positional_embedding: str = "learned", patch_embedding: str = "linear", seed: int = 0
 ) -> None:
-    """Apply both MS2 component swaps to a ViT in place.
+    """Apply both component swaps to a ViT in place.
 
     The patch embedding is replaced first, then the position embeddings are changed
     (``seed`` controls the permutation of ``"shuffled"``).

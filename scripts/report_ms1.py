@@ -1,4 +1,4 @@
-"""Station 1 report: everything needed to write the paper, from all ``runs/ms1_*`` directories.
+"""Station 1 report: tables, figures and findings from all ``runs/ms1_*`` directories.
 
 Runs are grouped by name without the seed suffix (``ms1_vit_b16_lora_r8_s2`` -> ``ms1_vit_b16_lora_r8``)
 and reported as mean +- standard deviation over the seeds. Output in ``results/ms1/``:
@@ -440,7 +440,7 @@ def main() -> None:
 
 
 def interpretation(main_methods, aug_methods, conf) -> list[str]:
-    """Data-driven findings with candidate explanations and sources, as material for the discussion."""
+    """Data-driven findings with candidate explanations and sources."""
 
     def acc(g):
         """Mean test accuracy of group ``g`` (``None`` if the group did not run)."""
@@ -458,10 +458,10 @@ def interpretation(main_methods, aug_methods, conf) -> list[str]:
 
     out = [
         "",
-        "## 5b. Findings and possible explanations (material for the discussion)",
+        "## 5b. Findings and possible explanations",
         "",
-        "Derived from the results: finding, possible reason with source, what has to be argued in the paper. "
-        "Wording and weighing are your job.",
+        "Derived from the results: each finding with a possible reason and its source. The explanations are "
+        "hypotheses, not proofs.",
         "",
     ]
     lora = [g for g in main_methods.index if "lora" in g]
@@ -483,7 +483,7 @@ def interpretation(main_methods, aug_methods, conf) -> list[str]:
             f"- **LoRA vs. full fine-tuning:** {gap_text(best_lora, full)} with {share:.2f} % of the trainable "
             "parameters. Possible explanation: the required adaptation has a low rank (Hu et al. 2022); full "
             "fine-tuning is more likely to overfit on about 2,250 images. "
-            "Check the learning curves (validation_curves.png)."
+            "Learning curves: `validation_curves.png`."
         )
     ranks = [(int(re.search(r"lora_r(\d+)$", g).group(1)), g) for g in lora if re.search(r"lora_r\d+$", g)]
     if len(ranks) > 1:
@@ -507,7 +507,7 @@ def interpretation(main_methods, aug_methods, conf) -> list[str]:
             f"- **ViT vs. CNN:** best ViT ({main_methods.loc[bv, 'label']}) compared with best CNN "
             f"({main_methods.loc[bc, 'label']}) {gap_text(bv, bc)}. For context: different pretraining "
             "(ViT ImageNet-21k, CNNs ImageNet-1k), the inductive bias of CNNs helps with little data "
-            "(lecture 03), ConvNeXt adopts design decisions of transformers (Liu et al. 2022)."
+            "ConvNeXt adopts design decisions of transformers (Liu et al. 2022)."
         )
     if len(aug_methods):
         rows = {re.search(r"_aug_(none|strong)$", g).group(1): r["accuracy_mean"] for g, r in aug_methods.iterrows()}
@@ -528,9 +528,9 @@ def interpretation(main_methods, aug_methods, conf) -> list[str]:
             out.append(
                 "- **Augmentation:** order "
                 + " > ".join(f"{k} ({100 * v:.1f} %)" for k, v in order if v is not None)
-                + ". Possible explanation: with little data, augmentation acts as regularisation (lecture 01, "
+                + ". Possible explanation: with little data, augmentation acts as regularisation ("
                 "Steiner et al. 2022); too strong augmentation changes breed features (coat colour, shape) and "
-                'hurts (lecture 02: "avoid too much augmentation").'
+                "hurts."
             )
     for _, r in main_methods.iterrows():
         ece, epoch = r.get("ece_mean"), r.get("best_epoch_mean")
@@ -540,21 +540,15 @@ def interpretation(main_methods, aug_methods, conf) -> list[str]:
                 "If the best epoch is at the end of training and the validation loss is still high "
                 "(`runs/<name>/history.json`), the model has not converged: learning rate or number of epochs do "
                 "not fit the architecture (CNN head and BatchNorm usually need a higher learning rate than a ViT). "
-                "The comparison with the ViT is then unfair; readjust the learning rate on validation "
-                "(`make ms1-cnn-lr`) or name it as a limitation."
+                "The comparison with the ViT is then unfair unless the learning rate is tuned on validation "
+                "(`make ms1-cnn-lr`)."
             )
     if conf is not None and len(conf):
         top = conf.iloc[0]
         out.append(
             f"- **Errors:** most frequent confusion {top['true']} → {top['predicted']} ({top['count']}×). "
-            "Justify with example images: visually similar breeds, puppies, unusual perspectives?"
+            "Candidate reasons: visually similar breeds, puppies, unusual perspectives."
         )
-    out += [
-        "",
-        "**Questions the discussion should answer:** Which method is best and why? Is LoRA worth it compared "
-        "with linear probing and full fine-tuning (accuracy per parameter, training time)? Are the "
-        "differences larger than the spread across seeds? On which data would a different method win?",
-    ]
     return out
 
 

@@ -1,6 +1,6 @@
 # Architecture
 
-How the repository is structured, how the data flows through the pipeline and where to change what.
+How the repository is structured and how the data flows through the pipeline.
 The research questions and methodology are in [`CONTEXT.md`](CONTEXT.md).
 
 ## 1. Overview
@@ -55,7 +55,7 @@ flowchart LR
 | `tests/` | pytest, CPU, without downloads (mini ViT from `conftest.py`) | ✅ |
 | `results/` | reports, figures, tables per station + `summary.md` | ✅ (images via LFS) |
 | `paper/ms1`, `paper/ms2` | papers of station 1 and 2 in the CVPR 2026 template (LaTeX, German) | ✅ |
-| `docs/` | context, technical docs, architecture, requirements, outlines, RunPod | ✅ |
+| `docs/` | context, architecture, station summaries, figures | ✅ |
 | `data/` | Oxford-IIIT Pet (download via `make data`) | ❌ |
 | `runs/` | training runs including weights | ❌ |
 
@@ -115,7 +115,7 @@ flowchart TB
 | `data_quality.py` | data quality (balance, colour modes, sizes, duplicates, share of the dog) | 1 |
 | `components.py`, `attention.py`, `style_transfer.py` | optional analyses (`configs/extra`, `make analysis`) | – |
 
-## 4. Pipeline (milestones 1 and 2)
+## 4. Pipeline (stations 1 and 2)
 
 <p align="center">
   <img src="assets/hunderassen-vit-make-stations.png" alt="The make steps of station 1 and station 2 in detail" width="100%">
@@ -165,20 +165,9 @@ with and without distillation are therefore paired by seed.
    `load_run` and add files to the same folder (`variants.csv`, `efficiency.json`, ...); `explain` loads runs the
    same way but writes to `results/explain/`.
 
-## 6. Where do I change what?
+## 6. Quality
 
-| I want … | File |
-|---|---|
-| a new experiment | new YAML in `configs/`, target in the `Makefile` |
-| a different model | `model.checkpoint` in the YAML (any HF image classifier) |
-| a new adaptation method | `src/animal_vit/` (like `lora.py`) + field in `config.py` + test |
-| a new evaluation per run | script in `scripts/`, reads `runs/<name>/` via `load_run` |
-| a new statement in the report | the matching `section_*`/`check_*` function in `scripts/report_*.py` (one section = one function), significance via `report_tools.paired_delta` |
-| text or numbers in the paper | `paper/ms*/sec/*.tex` (in German); tables come from `results/ms*/tables.tex` |
-
-## 7. Quality
-
-- `make test`: 83 tests on the CPU, including an end-to-end run with a mini ViT and a folder dataset.
+- `make test`: tests on the CPU, including an end-to-end run with a mini ViT and a folder dataset.
 - `make lint`: `ruff` (style, imports, bugbear), line length 120.
 - GitHub Actions (`.github/workflows/ci.yml`) runs both on every push.
 - `make smoke`: the complete pipeline on a tiny subset in minutes.
