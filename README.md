@@ -4,9 +4,9 @@
 
 # 🐕 Hunderassen-ViT
 
-**Vision Transformers on 25 dog breeds: adapting and explaining them**
+**An experiment with Vision Transformers on 25 dog breeds: adapting, compressing and explaining them**
 
-Course project in the module *Deep Learning for Computer Vision* · M.Sc. Computer Science · Hochschule Bielefeld (HSBI) · winter semester 2026/27
+Hochschule Bielefeld (HSBI), Campus Minden · 2026
 
 [![CI](https://github.com/hsbi-dlcv-eskeif-dawalibi/hunderassen-vit/actions/workflows/ci.yml/badge.svg)](https://github.com/hsbi-dlcv-eskeif-dawalibi/hunderassen-vit/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
@@ -83,7 +83,7 @@ validation split, and differences are only interpreted if they are larger than t
 | 🧩 **LoRA implemented from scratch** | Our own adapters in [`lora.py`](src/animal_vit/lora.py) (Hu et al. 2022), tested and merged into the weights after training: the same inference cost as the base ViT. |
 | 🔍 **Explanations that are checked** | Grad-CAM, occlusion and contrastive maps ("why A and not B?"), evaluated with the deletion test instead of just pretty heatmaps. |
 | 🕵️ **Cross-check for leakage** | A near-duplicate search with CLIP between test and training, runs without pretraining and ImageNet heads without training explain the > 90 %. |
-| 📝 **Reports write themselves** | `scripts/report_*.py` produce tables, figures and findings directly from the runs, plus the LaTeX tables for the paper. |
+| 📝 **Generated reports** | `scripts/report_*.py` produce tables, figures and findings directly from the runs, plus the LaTeX tables for the paper. |
 | ✅ **Software quality** | Automated tests on the CPU, GitHub Actions on every push, Ruff and pre-commit, docstrings for every public function. |
 
 ---
@@ -198,7 +198,7 @@ hunderassen-vit/
 
 | Document | Content |
 |:--|:--|
-| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | modules, data flow, pipeline, where to change what |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | modules, data flow and pipeline |
 | [CONTEXT.md](docs/CONTEXT.md) | research questions, hypotheses, data, models, methodology |
 | [milestones/](docs/milestones) | setup, results and findings of each station |
 | [LITERATURE.md](docs/LITERATURE.md) | literature check of the station 2 paper |
@@ -246,7 +246,3 @@ Metadata in [`CITATION.cff`](CITATION.cff) (GitHub shows "Cite this repository" 
 Prof. Dr.-Ing. Jan Rexilius for the module *Deep Learning for Computer Vision*, the Visual Geometry Group
 (Oxford) for Oxford-IIIT Pet and the projects behind **PyTorch**, **Hugging Face Transformers**,
 **scikit-learn**, **pytorch-grad-cam** and **Captum**.
-
-<div align="center">
-<sub>Hochschule Bielefeld · Campus Minden · Deep Learning for Computer Vision · Prof. Dr.-Ing. Jan Rexilius</sub>
-</div>

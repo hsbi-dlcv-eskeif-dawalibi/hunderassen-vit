@@ -18,15 +18,10 @@
 
 ## 1. Context
 
-| | |
-|---|---|
-| **Module** | Deep Learning for Computer Vision |
-| **Degree programme** | M.Sc. Computer Science, Hochschule Bielefeld (Campus Minden) |
-| **Lecturer** | Prof. Dr.-Ing. Jan Rexilius |
-| **Project topic** | *"Understanding and practical application of ViT architectures"* |
-| **Team** | Wael Eskeif, Mohammad Tarek Dawalibi |
+Wael Eskeif and Mohammad Tarek Dawalibi run this experiment at Hochschule Bielefeld (Campus Minden).
+Its topic is the understanding and practical application of Vision Transformer architectures.
 
-The study has three stations: adaptation of a pretrained ViT, compression by knowledge distillation, and
+The experiment has three stations: adaptation of a pretrained ViT, compression by knowledge distillation, and
 generalization with CLIP. Stations 1 and 2 are complete (section 5); station 3 will follow.
 
 ---
@@ -60,17 +55,19 @@ does not say *what* a model bases its decision on. We measure this with three to
 | **Cue-conflict images** (style transfer) | Does the model decide by shape or by texture? |
 | **Saliency** (attention rollout, Grad-CAM) + foreground focus | Where does the model look? |
 
-### Hypotheses of the additional analyses (earlier planning)
+### Hypotheses of the additional analyses
 
-| # | Hypothesis | Tested in |
-|---|---|---|
-| **H1** | ViTs and CNNs reach a comparable accuracy on Oxford-IIIT Pet (difference < 2 percentage points). | MS1 |
-| **H2** | ViTs have a **higher shape bias** and are more robust against patch shuffle than CNNs. | MS1 |
-| **H3** | CNNs react more strongly to background replacement (`mixed_random`) than ViTs. | MS1 |
-| **H4** | Without position embeddings the accuracy of the ViT drops only a little, but its shape bias clearly. Without spatial order only texture remains. | MS2 |
-| **H5** | A conv stem makes the ViT more CNN-like: lower shape bias, stronger background dependence. | MS2 |
-| **H6** | Swin (local window attention) behaves between ViT and CNN in the analyses. | MS3 |
-| **H7** | A DeiT distilled from ConvNeXt inherits not only accuracy but also the "way of seeing" of the teacher (shape bias, foreground focus). | MS3 |
+These belong to the optional analyses of section 5 and are not part of the stations.
+
+| # | Hypothesis |
+|---|---|
+| **H1** | ViTs and CNNs reach a comparable accuracy on Oxford-IIIT Pet (difference < 2 percentage points). |
+| **H2** | ViTs have a **higher shape bias** and are more robust against patch shuffle than CNNs. |
+| **H3** | CNNs react more strongly to background replacement (`mixed_random`) than ViTs. |
+| **H4** | Without position embeddings the accuracy of the ViT drops only a little, but its shape bias clearly. Without spatial order only texture remains. |
+| **H5** | A conv stem makes the ViT more CNN-like: lower shape bias, stronger background dependence. |
+| **H6** | Swin (local window attention) behaves between ViT and CNN in the analyses. |
+| **H7** | A DeiT distilled from ConvNeXt inherits not only accuracy but also the "way of seeing" of the teacher (shape bias, foreground focus). |
 
 The hypotheses are deliberately worded so that they can be refuted. A "no" is just as
 valid a result as a "yes".
@@ -118,8 +115,8 @@ All models are ImageNet-pretrained and fine-tuned with the same pipeline (Huggin
 
 | Model | Checkpoint | Type | Parameters | Role |
 |---|---|---|---|---|
-| ResNet-50 | `microsoft/resnet-50` | CNN, residual blocks | 25 M | MS1: classic CNN |
-| ConvNeXt-T | `facebook/convnext-tiny-224` | modernised CNN | 28 M | MS1: strong CNN; MS3: **teacher** |
+| ResNet-50 | `microsoft/resnet-50` | CNN, residual blocks | 25 M | station 1: classic CNN |
+| ConvNeXt-T | `facebook/convnext-tiny-224` | modernised CNN | 28 M | station 1: strong CNN; station 2: CNN **teacher** |
 | ViT-B/16 | `google/vit-base-patch16-224` | ViT, global attention | 86 M | station 1: linear probing, LoRA, full fine-tuning; station 2: **teacher** |
 | DeiT-Ti/16 | `facebook/deit-tiny-patch16-224` | small ViT | 5.7 M | station 2: **student** (15× smaller than the teacher) |
 | DeiT-S/16 | `facebook/deit-small-patch16-224` | small ViT | 22 M | station 2: **student** (4× smaller) |
@@ -209,7 +206,7 @@ External libraries (pytorch-grad-cam, Captum) and AI assistance are named in the
 ### Optional additional analyses
 
 Removing/shuffling position embeddings, conv stem and Swin-T (`configs/extra/`) as well as shape bias and
-saliency stem from the earlier planning. They are runnable but do not belong to any station.
+saliency are optional analyses. They are runnable but do not belong to any station.
 
 ---
 
@@ -257,8 +254,6 @@ saliency stem from the earlier planning. They are runnable but do not belong to 
 ---
 
 ## 8. Sources
-
-**Lecture:** "Deep Learning for Computer Vision", Prof. Dr.-Ing. Jan Rexilius, HSBI, winter semester 2026/27, slide sets 01–05.
 
 **Dataset:** Parkhi, Vedaldi, Zisserman, Jawahar. *Cats and Dogs.* CVPR 2012.
 

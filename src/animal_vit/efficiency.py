@@ -1,4 +1,4 @@
-"""Model cost: parameters, FLOPs and latency (lecture 02: "reducing complexity").
+"""Model cost: parameters, FLOPs and latency.
 
 FLOPs are counted with ``torch.utils.flop_counter`` (PyTorch >= 2.1, no extra
 dependency); one multiply-add counts as 2 FLOPs. Latency is the median of timed forward

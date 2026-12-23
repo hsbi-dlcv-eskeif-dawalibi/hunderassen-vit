@@ -1,4 +1,4 @@
-# Station 2 "Compression" - student WITH knowledge distillation (lecture 03; Hinton et al. 2015).
+# Station 2 "Compression" - student WITH knowledge distillation (Hinton et al. 2015).
 # DeiT-Ti/16 (5.5 M with our 25-class head, 15.5x smaller than the ViT-B/16 teacher).
 # Teacher: chosen automatically by `make station2` as the station-1 ViT with the best validation
 # accuracy (results/ms1/best_models.json; in our runs LoRA r=4). The student learns from the labels and

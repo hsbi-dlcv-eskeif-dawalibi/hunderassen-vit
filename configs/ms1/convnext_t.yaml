@@ -1,11 +1,10 @@
 # Station 1 "Adaptation": fine-tune on Oxford-IIIT Pet, 25 dog breeds (data.species: dogs).
-# ConvNeXt-T (28 M, ImageNet-1k): CNN modernised towards transformers (lecture 03); also the distillation teacher in MS3
+# ConvNeXt-T (28 M, ImageNet-1k): CNN modernised towards transformers; also the CNN teacher of station 2
 #
 # Run three seeds:
 #   for s in 1 2 3; do python scripts/train.py configs/ms1/convnext_t.yaml --set training.seed=$s name=ms1_convnext_t_s$s; done
 #
-# Station 1 "CNN: Training einer CNN-Architektur": full fine-tuning (trainable: all), same
-# protocol as the ViT runs.
+# Full fine-tuning (trainable: all), same protocol as the ViT runs.
 name: ms1_convnext_t
 model:
   checkpoint: facebook/convnext-tiny-224

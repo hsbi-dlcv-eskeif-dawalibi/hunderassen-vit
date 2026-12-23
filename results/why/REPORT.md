@@ -4,7 +4,7 @@ Generated automatically by `scripts/report_why.py` (`make why`). Test split of t
 
 ## 1. Pretraining: the same architecture without pretrained weights
 
-> **Lecture reference:** Transfer learning instead of training from scratch and the rule of thumb "at least 1000 images per class" (lecture 02, we have about 90); ViTs need a lot of data, CNNs have an inductive bias (lectures 02/03).
+> **Background:** Transfer learning instead of training from scratch: a common rule of thumb asks for at least 1000 images per class (we have about 90); ViTs need a lot of data, CNNs have an inductive bias.
 
 | Architecture | with pretraining (station 1) | without pretraining | Difference | Macro-F1 without | Seeds |
 |---|---|---|---|---|---|
@@ -15,7 +15,7 @@ Same data, splits and evaluation; without pretraining 30 instead of 10 epochs an
 
 ## 2. Prior knowledge: 22 of the 25 breeds are ImageNet-1k classes
 
-> **Lecture reference:** The choice of transfer method depends on the *similarity to the original dataset* (lecture 02); this similarity is measured here. Fine-tuning table for small datasets: "train only the head" (lecture 03).
+> **Background:** The choice of transfer method depends on the *similarity to the original dataset*; this similarity is measured here. On a small dataset with similar content, training only the head is the usual recommendation.
 
 Only American Bulldog, Havanese, Shiba Inu are missing in ImageNet-1k (Russakovsky et al. 2015). The checkpoints of station 1 are trained on ImageNet-1k, so they have already learned these breeds as classes.
 
@@ -41,7 +41,7 @@ F1 per breed group (station runs, mean over seeds):
 
 ## 3. Leakage: near duplicates between test and training
 
-> **Lecture reference:** "High accuracy does not prove that the right thing was learned" (Zhang et al. 2017, lecture 04) and a clean separation of train and test (lecture 02, practical strategies). The search uses image embeddings and similarity like image search and Siamese networks (lecture 05).
+> **Background:** High accuracy does not prove that the right thing was learned (cf. Zhang et al. 2017), so train and test have to be cleanly separated. The search uses image embeddings and similarity, as in image search and Siamese networks.
 
 Cosine similarity (CLIP ViT-B/16) of every test image to the most similar train/validation image:
 
@@ -57,7 +57,7 @@ Of these, same breed as the neighbour: 99 %. Figures: `duplicates.png`, `max_sim
 
 ## 4. Separability: how few images are enough?
 
-> **Lecture reference:** Linear probing / "start with the last layer" (lecture 02, station 1) and embeddings in which similar images lie close together (similarity learning, lecture 05).
+> **Background:** Linear probing (training only the last layer, station 1) and embeddings in which similar images lie close together (similarity learning).
 
 | Features (frozen) + linear probe | k=1 | k=2 | k=4 | k=8 | k=16 | all images |
 |---|---|---|---|---|---|---|
@@ -75,7 +75,7 @@ Frozen features (linear probe, all images) against full fine-tuning from station
 
 ## 5. Where is the remaining error?
 
-> **Lecture reference:** "Check loss and labels" (lecture 02, practical strategies), look at outliers and labelling bias (lecture 04).
+> **Background:** Check loss and labels, and look at outliers and labelling bias.
 
 | Subset | Share of test images | Accuracy (%) |
 |---|---|---|
@@ -84,23 +84,21 @@ Frozen features (linear probe, all images) against full fine-tuning from station
 
 Model: `ms1_vit_b16_lora_r4` (chosen on validation), 3 seeds. Errors within the bully breeds: 59 % of all errors.
 
-Wrong in all seeds: 71 test images. Check the most confident of them (`confident_errors.csv`, `confident_errors.png`) by hand: label errors in the dataset?
+Wrong in all seeds: 71 test images. The most confident of them are in `confident_errors.csv` and `confident_errors.png`.
 
-## 6. Findings (material for the discussion)
+## 6. Findings
 
-Derived from the numbers; wording and weighting are your job.
+Derived from the numbers.
 
 - **Pretraining (ViT-B/16):** with ImageNet weights 95.4 %, without 11.2 % (chance 4 %), difference 84.2 pp (paired over seeds, > 2·SE). Most of the accuracy comes from pretraining, not from the about 2,250 training images. As expected, the drop is stronger for the ViT: without the inductive bias of convolution it needs very much data (Dosovitskiy et al. 2021).
-- **Pretraining (ResNet-50):** with ImageNet weights 94.2 %, without 31.1 % (chance 4 %), difference 63.2 pp (paired over seeds, > 2·SE). Most of the accuracy comes from pretraining, not from the about 2,250 training images. Without pretraining the CNN benefits from its inductive bias (locality, translation invariance; lectures 02/03).
+- **Pretraining (ResNet-50):** with ImageNet weights 94.2 %, without 31.1 % (chance 4 %), difference 63.2 pp (paired over seeds, > 2·SE). Most of the accuracy comes from pretraining, not from the about 2,250 training images. Without pretraining the CNN benefits from its inductive bias (locality, translation invariance).
 - **Prior knowledge:** without a single training image, the ImageNet head of ResNet-50 recognises the 22 breeds with 96.8 %; the trained model reaches 95.9 % on the same breeds. So our training does not learn the task from scratch, it adapts an already existing distinction. This puts the high values of station 1 into perspective and explains why linear probing (only a new head) is so good. Fairness: the ImageNet head only chooses between 22 breeds and does not know the difficult American Bulldog.
 - **Breeds without an ImageNet class** are only slightly worse, and the gap comes mainly from American Bulldog (easily confused with Pit Bull). The models still recognise Havanese and Shiba Inu well: the features transfer to new, similar classes. Limitation: only 3 breeds.
-- **Leakage:** 215 test images (8.6 %) have a very similar training image (≥ 0.95); without them the accuracy changes by -0.34 pp. So the high values are not inflated by duplicates. Look at `duplicates.png`: real duplicates or only similar motifs (same dog, different pose)?
-- **Separability:** with frozen ImageNet ViT features, **one** image per breed is enough for 85 %, 16 images for 95 %. In feature space the breeds are already largely linearly separated; the remaining training images add comparatively little. Comparison with CLIP: which pretraining delivers the more separable features?
-- **Frozen beats full fine-tuning:** ViT-B/16 95.9 % compared with 95.4 %, ResNet-50 96.1 % compared with 94.2 %. Full fine-tuning on about 2,250 images rather shifts the good ImageNet features than improving them (Kumar et al., ICLR 2022: "Fine-Tuning can Distort Pretrained Features"). This supports the recommendation of lecture 03 to train only the head on small datasets. Limitation: the linear probe is a logistic regression with C chosen on validation, fine-tuning ran 10 epochs with a fixed schedule; only one run per probe.
+- **Leakage:** 215 test images (8.6 %) have a very similar training image (≥ 0.95); without them the accuracy changes by -0.34 pp. So the high values are not inflated by duplicates. Closest pairs: `duplicates.png`.
+- **Separability:** with frozen ImageNet ViT features, **one** image per breed is enough for 85 %, 16 images for 95 %. In feature space the breeds are already largely linearly separated; the remaining training images add comparatively little.
+- **Frozen beats full fine-tuning:** ViT-B/16 95.9 % compared with 95.4 %, ResNet-50 96.1 % compared with 94.2 %. Full fine-tuning on about 2,250 images rather shifts the good ImageNet features than improving them (Kumar et al., ICLR 2022: "Fine-Tuning can Distort Pretrained Features"). This supports the common recommendation to train only the head on small datasets. Limitation: the linear probe is a logistic regression with C chosen on validation, fine-tuning ran 10 epochs with a fixed schedule; only one run per probe.
 - **Remaining error:** 16 % of the test images (bully breeds) cause 59 % of all errors; the accuracy there is 84.9 % instead of 98.2 %. These breeds differ mainly in size and proportions, which are hardly visible on a photo without a scale; even the breed standards overlap (American Pit Bull vs. Staffordshire).
-- **Label noise?** 71 test images are wrong in every seed, many of them with high confidence. When looking through `confident_errors.png`, count: wrong label, mixed breed, several dogs, dog hardly visible. Part of the remaining error is then not a weakness of the model but an upper limit of the dataset.
-
-**Check the overall picture:** do pretraining (1), prior knowledge (2) and separability (4) together give a coherent explanation, and does (3) rule out leakage? What does this mean for the significance of 96 % on a dataset whose classes occurred in pretraining? On which dataset would the task be really hard (breeds outside ImageNet, few images, a different domain)?
+- **Label noise?** 71 test images are wrong in every seed, many of them with high confidence. Possible causes are wrong labels, mixed breeds, several dogs or a dog that is hardly visible (`confident_errors.png`); that part of the error would be an upper limit of the dataset rather than a weakness of the model.
 
 ## Files
 

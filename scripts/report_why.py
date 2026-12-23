@@ -41,30 +41,26 @@ OVERLAP_GROUPS = {
     "ms2_deit_tiny": "DeiT-Ti (no KD)",
     "ms3_clip_vit_l14_dog": "CLIP ViT-L/14 zero-shot",
 }
-#: Link of each check to the lectures, printed under each heading.
-LECTURES = {
+#: Background of each check, printed under each heading.
+BACKGROUND = {
     1: (
-        'Transfer learning instead of training from scratch and the rule of thumb "at least 1000 images per class" '
-        "(lecture 02, we have about 90); ViTs need a lot of data, CNNs have an inductive bias "
-        "(lectures 02/03)."
+        "Transfer learning instead of training from scratch: a common rule of thumb asks for at least 1000 images per "
+        "class (we have about 90); ViTs need a lot of data, CNNs have an inductive bias."
     ),
     2: (
-        "The choice of transfer method depends on the *similarity to the original dataset* (lecture 02); "
-        'this similarity is measured here. Fine-tuning table for small datasets: "train only the head" '
-        "(lecture 03)."
+        "The choice of transfer method depends on the *similarity to the original dataset*; this similarity is "
+        "measured here. On a small dataset with similar content, training only the head is the usual recommendation."
     ),
     3: (
-        '"High accuracy does not prove that the right thing was learned" (Zhang et al. 2017, lecture 04) and'
-        " a clean separation of train and test (lecture 02, practical strategies). The search uses image "
-        "embeddings and similarity like image search and Siamese networks (lecture 05)."
+        "High accuracy does not prove that the right thing was learned (cf. Zhang et al. 2017), so train and test "
+        "have to be cleanly separated. The search uses image embeddings and similarity, as in image search and "
+        "Siamese networks."
     ),
     4: (
-        'Linear probing / "start with the last layer" (lecture 02, station 1) and embeddings in '
-        "which similar images lie close together (similarity learning, lecture 05)."
+        "Linear probing (training only the last layer, station 1) and embeddings in which similar images lie close "
+        "together (similarity learning)."
     ),
-    5: (
-        '"Check loss and labels" (lecture 02, practical strategies), look at outliers and labelling bias (lecture 04).'
-    ),
+    5: "Check loss and labels, and look at outliers and labelling bias.",
 }
 DUPLICATE_THRESHOLD = 0.95
 CHANCE = 1 / 25
@@ -86,8 +82,8 @@ def best_vit_group(results_root: Path) -> str:
 
 
 def section_header(number: int, title: str) -> list[str]:
-    """Markdown heading of one check plus its link to the lectures."""
-    return ["", f"## {number}. {title}", "", f"> **Lecture reference:** {LECTURES[number]}", ""]
+    """Markdown heading of one check plus its background."""
+    return ["", f"## {number}. {title}", "", f"> **Background:** {BACKGROUND[number]}", ""]
 
 
 def check_pretraining(runs_dir: Path, out: Path, findings: list[str]) -> list[str]:
@@ -135,7 +131,7 @@ def check_pretraining(runs_dir: Path, out: Path, findings: list[str]) -> list[st
                     "convolution it needs very much data (Dosovitskiy et al. 2021)."
                     if label.startswith("ViT")
                     else "Without pretraining the CNN benefits from its inductive bias (locality, "
-                    "translation invariance; lectures 02/03)."
+                    "translation invariance)."
                 )
             )
         lines += md_table(
@@ -304,9 +300,9 @@ def check_leakage(runs_dir: Path, out: Path, findings: list[str]) -> list[str]:
                 + (
                     "So the high values are not inflated by duplicates. "
                     if abs(a_clean - a_all) < 0.005
-                    else "This is a measurable effect and belongs in the limitations. "
+                    else "This is a measurable effect and a limitation. "
                 )
-                + "Look at `duplicates.png`: real duplicates or only similar motifs (same dog, different pose)?"
+                + "Closest pairs: `duplicates.png`."
             )
         same = (dup.test_breed == dup.neighbour_breed).mean() if len(dup) else float("nan")
         if len(dup):
@@ -376,8 +372,7 @@ def check_separability(runs_dir: Path, out: Path, findings: list[str]) -> list[s
                 f"{100 * vit.loc[1, 'mean']:.0f} %"
                 + (f", 16 images for {100 * vit.loc[16, 'mean']:.0f} %" if 16 in vit.index else "")
                 + ". In feature space the breeds are already largely linearly separated; the remaining "
-                "training images add comparatively little. "
-                "Comparison with CLIP: which pretraining delivers the more separable features?"
+                "training images add comparatively little."
             )
         # Frozen features vs. full fine-tuning of the same backbone (station 1)
         pairs = {
@@ -408,7 +403,7 @@ def check_separability(runs_dir: Path, out: Path, findings: list[str]) -> list[s
                     + ". Full fine-tuning on about 2,250 images rather shifts the good ImageNet features "
                     "than "
                     'improving them (Kumar et al., ICLR 2022: "Fine-Tuning can Distort Pretrained Features"). This '
-                    "supports the recommendation of lecture 03 to train only the head on small datasets. "
+                    "supports the common recommendation to train only the head on small datasets. "
                     "Limitation: the linear probe is a logistic regression with C chosen on validation, "
                     "fine-tuning ran 10 epochs with a fixed schedule; only one run per probe."
                 )
@@ -462,14 +457,14 @@ def check_remaining_error(runs_dir: Path, out: Path, findings: list[str]) -> lis
         always.head(20).to_csv(out / "confident_errors.csv")
         lines += [
             "",
-            f"Wrong in all seeds: {len(always)} test images. Check the most confident of them "
-            "(`confident_errors.csv`, `confident_errors.png`) by hand: label errors in the dataset?",
+            f"Wrong in all seeds: {len(always)} test images. The most confident of them are in "
+            "`confident_errors.csv` and `confident_errors.png`.",
         ]
         findings.append(
             f"- **Label noise?** {len(always)} test images are wrong in every seed, many of them with high "
-            "confidence. When looking through `confident_errors.png`, count: wrong label, mixed breed, several "
-            "dogs, dog hardly visible. Part of the remaining error is then not a weakness of the model but an "
-            "upper limit of the dataset."
+            "confidence. Possible causes are wrong labels, mixed breeds, several dogs or a dog that is hardly "
+            "visible (`confident_errors.png`); that part of the error would be an upper limit of the dataset "
+            "rather than a weakness of the model."
         )
         try:
             plot_errors(always.head(8), out / "confident_errors.png")
@@ -499,18 +494,13 @@ def main() -> None:
 
     lines += [
         "",
-        "## 6. Findings (material for the discussion)",
+        "## 6. Findings",
         "",
-        "Derived from the numbers; wording and weighting are your job.",
+        "Derived from the numbers.",
         "",
         *findings,
     ]
     lines += [
-        "",
-        "**Check the overall picture:** do pretraining (1), prior knowledge (2) and separability (4) together give "
-        "a coherent explanation, and does (3) rule out leakage? What does this mean for the significance of 96 % "
-        "on a dataset whose classes occurred in pretraining? On which dataset would the task be "
-        "really hard (breeds outside ImageNet, few images, a different domain)?",
         "",
         "## Files",
         "",

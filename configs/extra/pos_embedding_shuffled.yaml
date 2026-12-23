@@ -1,4 +1,4 @@
-# Extra analysis (not a station task): component swap 1b: position embeddings shuffled.
+# Extra analysis (not part of a station): component swap 1b: position embeddings shuffled.
 # The pretrained position vectors are randomly permuted across patch positions: the
 # spatial prior from pretraining is wrong and has to be re-learned during fine-tuning.
 # Compare with configs/ms1/vit_b16.yaml and evaluate both with evaluate_variants.py

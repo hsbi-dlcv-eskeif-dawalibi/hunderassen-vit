@@ -1,4 +1,4 @@
-"""Aggregate runs over seeds into the result tables used in papers and slides.
+"""Aggregate runs over seeds into the result tables used in the papers.
 
 Runs are grouped by name with the seed suffix ``_s<k>`` removed
 (``ms1_vit_b16_s1``, ``ms1_vit_b16_s2`` -> ``ms1_vit_b16``). For each group the mean and
@@ -34,7 +34,7 @@ def collect(run: Path) -> dict:
         m = payload["test_metrics"]
         row.update(accuracy=m["accuracy"], f1_macro=m["f1_macro"], ece=m.get("ece"))
         row["val_accuracy"] = payload.get("best_validation_metric")
-        # Cost of the fine-tuning strategy (MS1): trainable parameters and training time.
+        # Cost of the fine-tuning strategy (station 1): trainable parameters and training time.
         if payload.get("trainable_parameters") is not None:
             row["trainable_m"] = payload["trainable_parameters"] / 1e6
         if payload.get("train_runtime_s") is not None:

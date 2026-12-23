@@ -158,21 +158,21 @@ Share of the ViT teacher's errors that the student repeats with the same wrong b
 - **Q6** Distillation helps more with 25 % of the data than with 100 %: indistinguishable (difference -1.11 pp, within the noise) (25 %: -0.56 pp, 100 %: +0.55 pp).
 - **Q6** Distillation helps more with 50 % of the data than with 100 %: indistinguishable (difference +0.16 pp, within the noise) (50 %: +0.71 pp, 100 %: +0.55 pp).
 
-## 9. Findings and possible explanations (material for the discussion)
+## 9. Findings and possible explanations
 
-Derived from the results. Every line names the finding, a possible reason with source and what you should check or justify in the paper. Wording and weighing are your job.
+Derived from the results: each finding with a possible reason and its source. The explanations are hypotheses, not proofs.
 
-- **DeiT-Ti: distillation helps (+0.55 pp, > 2·SE).** Possible explanation: the soft teacher distributions contain similarities between breeds ("dark knowledge", Hinton et al. 2015) that hard labels do not have. Check: are the breeds with the largest gain visually similar to other breeds (confusions in station 1)?
-- **DeiT-S: distillation helps (+0.58 pp, > 2·SE).** Possible explanation: the soft teacher distributions contain similarities between breeds ("dark knowledge", Hinton et al. 2015) that hard labels do not have. Check: are the breeds with the largest gain visually similar to other breeds (confusions in station 1)?
+- **DeiT-Ti: distillation helps (+0.55 pp, > 2·SE).** Possible explanation: the soft teacher distributions contain similarities between breeds ("dark knowledge", Hinton et al. 2015) that hard labels do not have.
+- **DeiT-S: distillation helps (+0.58 pp, > 2·SE).** Possible explanation: the soft teacher distributions contain similarities between breeds ("dark knowledge", Hinton et al. 2015) that hard labels do not have.
 - **Student size:** both students gain equally (DeiT-Ti +0.55 pp, DeiT-S +0.58 pp). Context: the expected dependence on the capacity gap (Cho & Hariharan 2019; Mirzadeh et al. 2020) does not show here; possible reasons: short runs, both students are ImageNet-pretrained.
-- **CNN and ViT teacher are indistinguishable** (DeiT-Ti: indistinguishable (difference -0.08 pp, within the noise); DeiT-S: indistinguishable (difference +0.32 pp, within the noise); teacher accuracy ViT 96.1 %, CNN 94.8 %). The DeiT claim (Touvron et al. 2021) that a CNN teacher passes its inductive bias on to the ViT cannot be confirmed here. Possible reasons: our students are already ImageNet-pretrained (in DeiT they learned from scratch), and at most 15 epochs with early stopping are short for distillation (Beyer et al. 2022). An honest null result.
-- **Temperature/α:** the differences in the sweep are smaller than the spread across seeds of DeiT-Ti (best T on average: 4). Honest statement: on this dataset distillation is robust to α and T; a recommendation would need several seeds per cell.
-- **Amount of data:** gain from KD with 25 % of the images -0.56 pp, with 100 % +0.55 pp. With little data the gain is not reliably different. Interpretation: the spread across seeds with little data is large; the expected effect (the teacher replaces missing data) cannot be shown here, an honest null result.
-- **Is the compression worth it?** DeiT-S + KD reaches 97 % of the teacher accuracy with 4.0× fewer parameters. Weigh this against the latencies in section 6: for which use (e.g. a mobile device) is this enough?
-- **Latency hardly drops** (DeiT-S 3.44 ms vs. teacher 3.38 ms, batch 1), although GFLOPs drop many times over: at batch 1 on the GPU the overhead per layer dominates, and DeiT-S has as many blocks (12) as ViT-B. The advantage shows on CPU/mobile devices or in throughput with large batches; mention it in the paper.
-- **Breeds:** KD gains mainly for Pomeranian, Staffordshire Bull Terrier, English Setter, losses for German Shorthaired, Miniature Pinscher, Wheaten Terrier. Justify with example images (similarity to other breeds, image quality, number of training images).
+- **CNN and ViT teacher are indistinguishable** (DeiT-Ti: indistinguishable (difference -0.08 pp, within the noise); DeiT-S: indistinguishable (difference +0.32 pp, within the noise); teacher accuracy ViT 96.1 %, CNN 94.8 %). The DeiT claim (Touvron et al. 2021) that a CNN teacher passes its inductive bias on to the ViT cannot be confirmed here. Possible reasons: our students are already ImageNet-pretrained (in DeiT they learned from scratch), and at most 15 epochs with early stopping are short for distillation (Beyer et al. 2022). A null result.
+- **Temperature/α:** the differences in the sweep are smaller than the spread across seeds of DeiT-Ti (best T on average: 4). On this dataset distillation is robust to α and T; a recommendation would need several seeds per cell.
+- **Amount of data:** gain from KD with 25 % of the images -0.56 pp, with 100 % +0.55 pp. With little data the gain is not reliably different. Interpretation: the spread across seeds with little data is large; the expected effect (the teacher replaces missing data) cannot be shown here, a null result.
+- **Compression:** DeiT-S + KD reaches 97 % of the teacher accuracy with 4.0× fewer parameters. Latencies: section 6.
+- **Latency hardly drops** (DeiT-S 3.44 ms vs. teacher 3.38 ms, batch 1), although GFLOPs drop many times over: at batch 1 on the GPU the overhead per layer dominates, and DeiT-S has as many blocks (12) as ViT-B. The advantage shows on CPU/mobile devices or in throughput with large batches.
+- **Breeds:** KD gains mainly for Pomeranian, Staffordshire Bull Terrier, English Setter, losses for German Shorthaired, Miniature Pinscher, Wheaten Terrier. Possible factors: similarity to other breeds, image quality, number of training images.
 
-**Questions the discussion should answer:** Why does distillation help here (or not)? Is the effect larger than the spread across seeds? What does this mean for using small models? Which limitations does the experiment have (one dataset, short runs, logit distillation only)?
+**Limitations:** one dataset, short runs, logit distillation only.
 
 ## Files
 

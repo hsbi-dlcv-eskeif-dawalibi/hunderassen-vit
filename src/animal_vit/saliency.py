@@ -1,6 +1,6 @@
 """Where does a model look? Saliency maps and the *foreground focus* metric.
 
-Two methods (lecture 03: attention; lecture 04: "what does the model really learn?"):
+Two methods:
 
 Attention rollout (ViT/DeiT only)
     Abnar & Zuidema, *Quantifying Attention Flow in Transformers*, ACL 2020. The

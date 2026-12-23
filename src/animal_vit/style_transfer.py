@@ -1,11 +1,10 @@
-"""Shape vs. texture: cue-conflict images via neural style transfer (lecture 05).
+"""Shape vs. texture: cue-conflict images via neural style transfer (Gatys et al. 2016).
 
 Geirhos et al. (*ImageNet-trained CNNs are biased towards texture*, ICLR 2019) showed
 that CNNs classify a cat with elephant skin as an elephant, while humans see a cat. We
 build the same kind of *cue-conflict* images inside our dataset: the **content** (shape)
 of a test image of breed A is rendered with the **style** (texture) of an image of breed
-B, using the original optimisation-based style transfer of Gatys et al. (CVPR 2016)
-exactly as presented in lecture 05:
+B, using the original optimisation-based style transfer of Gatys et al. (CVPR 2016):
 
     x* = argmin_x  alpha * L_content(x) + beta * L_style(x)
     L_content = || F_l(x) - F_l(content) ||^2                 (one deep VGG layer)
@@ -27,7 +26,7 @@ STYLE_LAYERS = (1, 6, 11, 20, 29)  # relu1_1, relu2_1, relu3_1, relu4_1, relu5_1
 
 def gram_matrix(features):
     """Normalised Gram matrix G = F F^T of feature maps ``(B, C, H, W)``: which features co-occur
-    (texture). Its difference between images is the style loss (Gatys et al. 2016, lecture 05)."""
+    (texture). Its difference between images is the style loss (Gatys et al. 2016)."""
     b, c, h, w = features.shape
     f = features.view(b, c, h * w)
     return f @ f.transpose(1, 2) / (c * h * w)

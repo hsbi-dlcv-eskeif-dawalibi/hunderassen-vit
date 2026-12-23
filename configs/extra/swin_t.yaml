@@ -1,4 +1,4 @@
-# Extra analysis (not a station task): Swin-T (28 M), hierarchical ViT with shifted-window attention (lecture 03).
+# Extra analysis (not part of a station): Swin-T (28 M), hierarchical ViT with shifted-window attention.
 # Local attention + 2-D feature hierarchy like a CNN. Question: does it behave more like
 # a CNN or like a ViT on background and shape tests?
 name: extra_swin_t

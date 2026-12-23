@@ -1,4 +1,4 @@
-# Extra analysis (not a station task): component swap 1: position embeddings removed.
+# Extra analysis (not part of a station): component swap 1: position embeddings removed.
 # The pretrained position embeddings are zeroed and frozen, so the encoder sees an
 # unordered bag of 196 patches. Small accuracy drop => the ViT classifies breeds from
 # local texture, large drop => it needs the spatial arrangement (shape).

@@ -1,4 +1,4 @@
-# Extra analysis (not a station task): component swap 2: convolutional stem instead of the linear patch embedding.
+# Extra analysis (not part of a station): component swap 2: convolutional stem instead of the linear patch embedding.
 # Four stride-2 3x3 conv blocks + 1x1 projection produce the same 14x14 token grid
 # (Xiao et al., "Early Convolutions Help Transformers See Better", NeurIPS 2021).
 # The stem is trained from scratch, the rest of the ViT stays pretrained, so it gets
