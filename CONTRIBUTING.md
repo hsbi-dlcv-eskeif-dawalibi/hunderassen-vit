@@ -74,7 +74,7 @@ Rules:
 6. Evaluate runs with the report targets (`make report-ms1`, `make why`, `make explain`) and summarise
    them with `make summary`. Commit reports, tables and figures in `results/` (images via
    Git LFS). **No checkpoints, no `runs/`.**
-7. Transfer numbers into the milestone outline (`docs/milestones/`) and into the slides.
+7. Transfer numbers into the station summaries (`docs/milestones/`) and into the slides.
 
 ## 5. What does not belong in the repository
 

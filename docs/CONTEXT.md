@@ -11,7 +11,7 @@
 
 ## Contents
 
-1. [Module and general conditions](#1-module-and-general-conditions)
+1. [Context](#1-context)
 2. [Lecture content and relation to the project](#2-lecture-content-and-relation-to-the-project)
 3. [Research question and hypotheses](#3-research-question-and-hypotheses)
 4. [Dataset](#4-dataset)
@@ -24,49 +24,18 @@
 
 ---
 
-## 1. Module and general conditions
+## 1. Context
 
 | | |
 |---|---|
 | **Module** | Deep Learning for Computer Vision |
 | **Degree programme** | M.Sc. Computer Science, Hochschule Bielefeld (Campus Minden) |
 | **Lecturer** | Prof. Dr.-Ing. Jan Rexilius |
-| **Scope** | 2 weekly hours of lecture + lab, 10 CP |
-| **Form of examination** | Parcoursprüfung (staged examination) with 3 graded stations |
-| **Project topic (given)** | *"Understanding and practical application of ViT architectures"* |
+| **Project topic** | *"Understanding and practical application of ViT architectures"* |
 | **Team** | Wael Eskeif, Mohammad Tarek Dawalibi |
 
-### Tasks of the three stations (lecture 01, as of 15 October 2026, slides 14 and 18–20)
-
-| Station | Guiding question on the slide | Task on the slide | Weight | Submission |
-|---|---|---|---|---|
-| **1 "Adaptation"** | How efficiently can a pretrained ViT be adapted to a new task? | Choose a dataset; ViT with **linear probing** (retrain only the head); ViT with **LoRA** (low-rank adaptation with different parameters); train a **CNN**; compare the models; discuss the results. Note: check data quality, data cleaning as far as necessary, labelling, formatting | 30 % | PDF (max. 6 pages, CVPR template) + git link |
-| **2 "Compression"** | How much can a ViT be shrunk with knowledge distillation without losing much accuracy? | Model from station 1 as **teacher**; considerably smaller ViT as **student**; train the student with and without distillation; compare with station 1 | 30 % | PDF (max. 6 pages, CVPR template) + git link |
-| **3 "Generalization"** | How well can CLIP replace a ViT without task-specific training? | Compare CNN, ViT and **CLIP** (zero-shot, prompts); compare with stations 1 and 2 | 40 % | Talk (max. 10 min) + slides (PDF) + git link |
-
-> This state contains **station 1 and station 2** (section 6); both run with one command: `make all`
-> (local/cluster) or `bash scripts/runpod.sh` (RunPod, see [`RUNPOD.md`](RUNPOD.md)). Station 3 will follow.
-
-**Notes from the lecture on 15 October 2026:** source code must be documented (otherwise no
-points); do not upload models and images; PDF in German or English; the literature should also
-refer to the type of images; the dataset is a reference; results and discussion are
-particularly important ("What do the results mean? Why is one method better?"), poor or
-mediocre performance is not bad if it is explained well; do augmentation; 224×224;
-standard ViT from Hugging Face; take a somewhat larger model in station 1 (teacher for station 2);
-5–10 classes recommended, classes do not have to be equally distributed; only one animal species, so that it
-gets harder. Compute resources: "Your AI Cluster" (contact: Ms Behrens) or Colab
-(resources can be withdrawn, therefore all runs are resumable).
-
-- CVPR template: <https://github.com/cvpr-org/author-kit/releases/tag/CVPR2026-v1(latex)>
-- Do **not** upload training images to ILIAS. Station 3: **no points without presenting on site.**
-
-### Rules (slide 13)
-
-- Teams of at most two people. Exchanging ideas and bugs with other groups is allowed.
-- **No source code of other groups, no code from external sources** (slide: "e.g. websites,
-  generative AI tools such as ChatGPT"). According to clarification (Wael), this targets
-  ChatGPT for security reasons. The use of AI tools is disclosed in the appendix of the paper.
-- **Attribute external sources**, i.e. papers, websites and books in the code and in presentations.
+The study has three stations: adaptation of a pretrained ViT, compression by knowledge distillation, and
+generalization with CLIP. Stations 1 and 2 are complete (section 6); station 3 will follow.
 
 ---
 
@@ -466,8 +435,7 @@ model really learn?" (lecture 04).
 | Is the explanation correct? | deletion test against random deletion | Petsiuk et al. 2018 |
 | Do ViT and CNN look at the same thing? | IoU of the most important 20 % | own evaluation |
 
-External libraries (pytorch-grad-cam, Captum) and AI assistance are named in the paper (slide 13, clarify with
-the lecturer beforehand).
+External libraries (pytorch-grad-cam, Captum) and AI assistance are named in the paper.
 
 ### Optional additional analyses (`make extra`, `make analysis`)
 

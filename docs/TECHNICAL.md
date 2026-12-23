@@ -111,7 +111,7 @@ hunderassen-vit/
 ├── docs/
 │   ├── CONTEXT.md           # project context
 │   ├── TECHNICAL.md         # this document
-│   ├── milestones/          # outline and checklist of the submission (MS1)
+│   ├── milestones/          # setup, results and findings per station
 ├── results/                 # committed results (summary.md, figures)
 ├── tests/                   # pytest (unit + end-to-end with mini models)
 ├── paper/ms1/               # MS1 paper in the CVPR 2026 template (LaTeX, German), `make paper`
