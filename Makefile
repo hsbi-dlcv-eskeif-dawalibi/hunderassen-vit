@@ -6,7 +6,7 @@
 #   make station1     # station 1 (adaptation): runs, augmentation, cost, report, paper
 #   make station2     # station 2 (compression): distillation into DeiT-Ti / DeiT-S, report, paper
 #
-# RunPod: bash scripts/runpod.sh (see docs/RUNPOD.md). Finished runs are always skipped.
+# RunPod: bash scripts/runpod.sh. Finished runs are always skipped.
 
 # Prefer the project's virtual environment (created by `make setup`), else python / python3.
 PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,$(shell command -v python >/dev/null 2>&1 && echo python || echo python3))

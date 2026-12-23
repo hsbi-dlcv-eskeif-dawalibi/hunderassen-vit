@@ -8,7 +8,7 @@
 
 ## Checklist
 
-See [`CONTRIBUTING.md`](https://github.com/hsbi-dlcv-eskeif-dawalibi/hunderassen-vit/blob/HEAD/CONTRIBUTING.md) for the full rules. Tick what applies and strike through what does not.
+Tick what applies and strike through what does not.
 
 - [ ] Commits follow Conventional Commits and are written in English
 - [ ] `make test` passes

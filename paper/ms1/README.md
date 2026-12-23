@@ -1,49 +1,33 @@
-# Paper station 1 (CVPR 2026 Author Kit)
+# Station 1 paper: Adaptation
 
-The paper itself (`main.tex`, `sec/*.tex`) is submitted coursework written in German; this note is in English.
+LaTeX sources of the written report on station 1. It compares linear probing, LoRA and full fine-tuning of
+ViT-B/16 with two pretrained CNNs on the 25 dog breeds of Oxford-IIIT Pet. The paper is written in German; this
+overview is in English.
 
-`cvpr.sty`, `ieeenat_fullname.bst` and `preamble.tex` are taken unchanged from the Author Kit
-[CVPR2026-v1(latex)](https://github.com/cvpr-org/author-kit/releases/tag/CVPR2026-v1(latex)),
-identical to the version in the project folder `author-kit-CVPR2026-v1-latex-`.
-`ieeenat_fullname_unsrt.bst` is a copy of the kit style without sorting: references are numbered in the
-order of their first citation.
+## Contents
 
-```bash
-make paper          # -> paper/ms1/main.pdf (or: cd paper/ms1 && latexmk -pdf main.tex)
-```
+| File | Content |
+|:--|:--|
+| `main.tex` | title, authors and document structure |
+| `sec/0_abstract.tex` | abstract |
+| `sec/1_intro.tex` | motivation and contributions |
+| `sec/2_related.tex` | related work |
+| `sec/3_method.tex` | dataset, models and adaptation methods |
+| `sec/4_results.tex` | results |
+| `sec/5_discussion.tex` | discussion and limitations |
+| `sec/X_appendix.tex` | supplementary material |
+| `main.bib` | references |
 
-## Structure (slide 16, at most 6 pages without references and appendix)
+## Data basis
 
-| File | Section | Length |
-|---|---|---|
-| `sec/0_abstract.tex` | abstract | 100–150 words |
-| `sec/1_intro.tex` | introduction with concrete contributions | ½–¾ page |
-| `sec/2_related.tex` | related work, at least 5 references | ¾–1 page |
-| `sec/3_method.tex` | method: dataset, models, parameters | 1–1½ pages |
-| `sec/4_results.tex` | results | 1–1½ pages |
-| `sec/5_discussion.tex` | discussion | 1–1½ pages |
-| `main.bib` | references (do not count) | |
-| `sec/X_appendix.tex` | appendix in the kit's supplementary format (does not count) | |
+Tables and figures are taken directly from the experiment outputs in [`results/ms1/`](../../results/ms1) and
+[`results/data_quality/`](../../results/data_quality). The numbers in the text come from the
+[station 1 report](../../results/ms1/REPORT.md).
 
-## Including results automatically
+## Template
 
-After `make station1` the following are included without copying anything:
-`results/ms1/tables.tex` (rows of the method table), `results/ms1/efficiency.png`,
-`results/data_quality/examples.png` and `class_counts.png`. If a file is missing, a red TODO appears instead.
-Further figures with `\resultfigure{<path under results/>}{<width>}{<TODO text>}`.
-All numbers in the text come from `results/ms1/REPORT.md`.
+The layout follows the [CVPR 2026 Author Kit](https://github.com/cvpr-org/author-kit/releases/tag/CVPR2026-v1(latex)):
+`cvpr.sty`, `ieeenat_fullname.bst` and `preamble.tex` come from the kit, and `ieeenat_fullname_unsrt.bst` is a
+copy of its bibliography style that numbers references in citation order.
 
-## Rules from the Author Kit (`sec/2_formatting.tex`, `sec/1_intro.tex`)
-
-- Table captions **above** the table, figure captions **below** the figure.
-- References with `\cref{...}` (at the start of a sentence `\Cref{...}`), labels `sec:`, `tab:`, `fig:`, `eq:`.
-- Number all equations (`equation` with `\label`).
-- `\eg`, `\ie`, `\etal` instead of "e.g.", "et al."; `\etal` only from three authors on.
-- Avoid footnotes where possible; figures with `\centering` and width as a multiple of `\linewidth`.
-- Figures must also be readable in grayscale: not only colour, but markers/line styles (the plots of
-  `scripts/report_ms1.py` do this).
-- Final version: `\usepackage{cvpr}` (no ruler, no page numbers). For drafts with page numbers use
-  `\usepackage[pagenumbers]{cvpr}`.
-- Replace every `\TODO{...}` before submission; to check, enable
-  `\renewcommand{\TODO}[1]{}` in `preamble.tex` and make sure nothing is missing.
-- The kit requires English for CVPR; according to the lecturer, German or English is allowed.
+Summary of the station: [MS1.md](../../docs/milestones/MS1.md).

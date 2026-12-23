@@ -50,6 +50,6 @@ def require_data_dir(data_dir: Path = DATA_DIR) -> Path:
     if missing:
         raise FileNotFoundError(
             f"Dataset not found or incomplete at '{data_dir}' (missing: {', '.join(missing)}).\n"
-            "See docs/TECHNICAL.md#3-datensatz."
+            "Expected one folder per split, each with one sub-folder per class."
         )
     return data_dir

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start the whole pipeline on a RunPod GPU pod (see docs/RUNPOD.md).
+# Start the whole pipeline on a RunPod GPU pod.
 #
 # Run inside the pod, in the cloned repository on the persistent volume (/workspace/hunderassen-vit):
 #   bash scripts/runpod.sh                 # make all          (stations 1-3, summary, bundle)
