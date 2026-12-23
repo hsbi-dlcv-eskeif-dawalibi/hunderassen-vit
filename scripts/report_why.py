@@ -41,7 +41,7 @@ OVERLAP_GROUPS = {
     "ms2_deit_tiny": "DeiT-Ti (no KD)",
     "ms3_clip_vit_l14_dog": "CLIP ViT-L/14 zero-shot",
 }
-#: Link of each check to the lectures (docs/CONTEXT.md, section 2), printed under each heading.
+#: Link of each check to the lectures, printed under each heading.
 LECTURES = {
     1: (
         'Transfer learning instead of training from scratch and the rule of thumb "at least 1000 images per class" '

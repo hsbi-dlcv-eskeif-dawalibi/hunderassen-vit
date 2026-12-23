@@ -1,4 +1,4 @@
-# --- data & models (never commit; see docs/TECHNICAL.md) ---
+# --- data & models (never commit) ---
 data/
 models/
 offline_models/

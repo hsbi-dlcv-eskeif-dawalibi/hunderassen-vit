@@ -189,7 +189,7 @@ hunderassen-vit/
 ├── paper/ms1/        paper station 1 (LaTeX, CVPR template, German)
 ├── paper/ms2/        paper station 2 (LaTeX, CVPR template, German)
 ├── tests/            pytest on the CPU, without downloads
-└── docs/             context, architecture, technical docs, station summaries, RunPod
+└── docs/             context, architecture, station summaries
 ```
 
 ---
@@ -199,12 +199,9 @@ hunderassen-vit/
 | Document | Content |
 |:--|:--|
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | modules, data flow, pipeline, where to change what |
-| [CONTEXT.md](docs/CONTEXT.md) | module, lecture content, research questions, hypotheses, methodology |
-| [TECHNICAL.md](docs/TECHNICAL.md) | installation, config schema, CLI, troubleshooting |
+| [CONTEXT.md](docs/CONTEXT.md) | research questions, hypotheses, data, models, methodology |
 | [milestones/](docs/milestones) | setup, results and findings of each station |
 | [LITERATURE.md](docs/LITERATURE.md) | literature check of the station 2 paper |
-| [RUNPOD.md](docs/RUNPOD.md) | all experiments on a rented GPU |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | way of working |
 
 ---
 

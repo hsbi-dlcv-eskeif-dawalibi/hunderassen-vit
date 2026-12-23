@@ -1,8 +1,7 @@
 # Architecture
 
 How the repository is structured, how the data flows through the pipeline and where to change what.
-Setup and config schema are in [`TECHNICAL.md`](TECHNICAL.md), the subject background in
-[`CONTEXT.md`](CONTEXT.md).
+The research questions and methodology are in [`CONTEXT.md`](CONTEXT.md).
 
 ## 1. Overview
 

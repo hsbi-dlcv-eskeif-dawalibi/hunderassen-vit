@@ -17,10 +17,8 @@ follows in a later state. Module *Deep Learning for Computer Vision*, HSBI, wint
 | File | Purpose |
 |---|---|
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | modules, data flow, pipeline, where to change what |
-| [`docs/CONTEXT.md`](docs/CONTEXT.md) | module, lectures, research questions, hypotheses, methodology |
-| [`docs/TECHNICAL.md`](docs/TECHNICAL.md) | setup, config schema, CLI, troubleshooting |
+| [`docs/CONTEXT.md`](docs/CONTEXT.md) | research questions, hypotheses, methodology |
 | [`docs/milestones/`](docs/milestones) | setup, results and findings of each station |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | binding repository rules |
 
 ## Commands
 

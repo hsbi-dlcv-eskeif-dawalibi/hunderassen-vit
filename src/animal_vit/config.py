@@ -33,7 +33,7 @@ class ModelConfig:
     #: Hugging Face checkpoint, e.g. ``google/vit-base-patch16-224``.
     checkpoint: str = "google/vit-base-patch16-224"
     #: Override the patch size. Anything other than the pretrained size re-initialises
-    #: the patch projection (see docs/CONTEXT.md, "Bekannte Probleme").
+    #: the patch projection.
     patch_size: int | None = None
     #: Interpolate position embeddings when the token grid changes.
     interpolate_pos_encoding: bool = False
@@ -161,7 +161,7 @@ class TrainingConfig:
 
 @dataclass
 class ExperimentConfig:
-    """One complete experiment, loaded from ``configs/*.yaml`` (see docs/TECHNICAL.md)."""
+    """One complete experiment, loaded from ``configs/*.yaml``."""
 
     name: str = "experiment"
     description: str = ""
